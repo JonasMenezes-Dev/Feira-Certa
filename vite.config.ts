@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(({ mode }) => {
   const base =
     process.env.VITE_BASE_PATH ??
-    (mode === 'development' ? './' : '/feira-certa/');
+    (mode === 'development' ? './' : '/Feira-Certa/');
 
   return {
     base,
