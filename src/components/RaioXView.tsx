@@ -1,15 +1,22 @@
 import { useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
+  Award,
+  Calculator,
   CheckCircle2,
   Copy,
   Download,
   Link2,
   LockOpen,
   MessageCircle,
+  Receipt,
   RotateCcw,
   Share2,
+  ShoppingBasket,
+  Target,
   Upload,
+  Users,
 } from 'lucide-react';
 import { CATEGORY_IDS, CATEGORY_MAP } from '../domain/categories';
 import { formatBRL } from '../domain/money';
@@ -78,20 +85,25 @@ export function RaioXView({
 
   if (!activeSession) {
     return (
-      <div className="px-4 py-12 text-center space-y-4">
+      <div className="px-4 py-14 text-center space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
+          <Receipt size={26} />
+        </div>
         <h2 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
           Nenhum Raio-X disponível
         </h2>
-        <p className="text-sm text-[var(--ink-apoio)]">
-          Crie uma compra na aba Plano para ver o resumo e compartilhar.
+        <p className="mx-auto max-w-xs text-sm text-[var(--ink-apoio)]">
+          Crie uma compra na aba Plano para acompanhar os indicadores e compartilhar o
+          resumo.
         </p>
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.96 }}
           onClick={onGoToPlan}
-          className="min-h-12 rounded-xl bg-[var(--brand-feira)] px-5 font-medium text-white"
+          className="min-h-12 rounded-2xl bg-[var(--espresso)] px-6 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md"
         >
           Ir para Plano
-        </button>
+        </motion.button>
       </div>
     );
   }
@@ -99,12 +111,55 @@ export function RaioXView({
   const totalSpent = data.inCartCentavos;
   const budgetTotal = activeSession.totalBudgetCentavos;
   const diff = budgetTotal - totalSpent;
+  const pctBudgetUsed =
+    budgetTotal > 0 ? Math.round((totalSpent * 100) / budgetTotal) : 0;
+  const clampedBarPct = Math.min(100, pctBudgetUsed);
+
   const focusPreset = FOCUS_PRESETS[activeSession.focusMode];
   const primaryCat = focusPreset.primaryCategoryId;
-  const primaryShareTenths =
+  const primaryBudgetRow = primaryCat
+    ? budgets.find((b) => b.categoryId === primaryCat)
+    : undefined;
+  const plannedFocusPct = primaryBudgetRow
+    ? Math.round(primaryBudgetRow.weightBps / 100)
+    : primaryCat
+      ? Math.round(focusPreset.weightsBps[primaryCat] / 100)
+      : null;
+  const realizedFocusPct =
     primaryCat && totalSpent > 0
-      ? Math.round((categoryStats[primaryCat].inCartCentavos * 1000) / totalSpent)
+      ? Math.round((categoryStats[primaryCat].inCartCentavos * 100) / totalSpent)
       : 0;
+
+  // 4 indicadores explicados
+  const avgPerItemCentavos =
+    data.inCartCount > 0 ? Math.round(totalSpent / data.inCartCount) : 0;
+  const householdSize = Math.max(1, activeSession.householdSize);
+  const costPerPersonCentavos = Math.round(totalSpent / householdSize);
+
+  const categoriesWithinBudgetCount = CATEGORY_IDS.filter(
+    (id) => categoryStats[id].status !== 'over',
+  ).length;
+
+  // Frase humana no cartão-resumo
+  const humanSummary =
+    totalSpent === 0
+      ? `Seu orçamento de ${formatBRL(budgetTotal)} está pronto — comece marcando itens no carrinho.`
+      : diff >= 0
+        ? `Você usou ${pctBudgetUsed}% do orçamento e ainda sobram ${formatBRL(diff)} para a compra.`
+        : `A compra chegou a ${pctBudgetUsed}% da meta — passou ${formatBRL(Math.abs(diff))} do combinado.`;
+
+  const focusStatusLabel = (() => {
+    if (primaryCat) {
+      const catShort = CATEGORY_MAP[primaryCat].shortName;
+      if (totalSpent === 0) return `Foco ${focusPreset.shortName}: meta de ${plannedFocusPct}%`;
+      const catStatus = categoryStats[primaryCat].status;
+      if (catStatus === 'over') {
+        return `Foco ${catShort}: ${realizedFocusPct}% (acima da meta)`;
+      }
+      return `Foco ${catShort}: ${realizedFocusPct}% de ${plannedFocusPct}% planejado`;
+    }
+    return `Foco ${focusPreset.shortName}: ${categoriesWithinBudgetCount}/9 corredores na meta`;
+  })();
 
   const shareText = async (title: string, text: string, successCopyMsg: string) => {
     try {
@@ -222,102 +277,188 @@ export function RaioXView({
   return (
     <div className="px-4 pt-4 pb-8 space-y-5">
       {/* Cabeçalho Raio-X */}
-      <header>
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-cupom)]">
-            Raio-X & Caixa
-          </h1>
-          <span className="text-xs text-[var(--ink-apoio)]">
-            {activeSession.householdSize}{' '}
-            {activeSession.householdSize === 1 ? 'pessoa' : 'pessoas'} · Foco:{' '}
-            {focusPreset.shortName}
-          </span>
-        </div>
+      <header className="space-y-0.5">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-cupom)]">
+          Raio-X da Compra
+        </h1>
         <p className="text-sm text-[var(--ink-apoio)]">{activeSession.title}</p>
       </header>
 
-      {feedback && (
-        <div
-          role="status"
-          className="rounded-xl border border-[var(--brand-feira)]/30 bg-[var(--status-saudavel-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--brand-feira)]"
-        >
-          {feedback}
-        </div>
-      )}
-
-      {/* Conferência no caixa */}
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-3">
-        <div>
-          <div className="text-xs text-[var(--ink-apoio)]">Total no carrinho</div>
-          <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-cupom)]">
-            {formatBRL(totalSpent)}
-          </div>
-          <div
-            className={`mt-1 text-sm font-medium tabular-nums ${
-              diff >= 0 ? 'text-[var(--status-saudavel)]' : 'text-[var(--status-estouro)]'
-            }`}
+      <AnimatePresence>
+        {feedback && (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-4 py-3 text-sm font-medium text-[var(--espresso)] shadow-warm-sm"
           >
-            {diff >= 0
-              ? `Economizou ${formatBRL(diff)} (meta ${formatBRL(budgetTotal)})`
-              : `${formatBRL(Math.abs(diff))} acima da meta (${formatBRL(budgetTotal)})`}
+            {feedback}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* CARTÃO-RESUMO EM LINGUAGEM HUMANA (ESPRESSO + DOURADO) */}
+      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-4 shadow-warm-hero">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+              Total no carrinho
+            </div>
+            <div className="mt-0.5 font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
+              {formatBRL(totalSpent)}
+            </div>
+          </div>
+          <div className="text-right tabular-nums">
+            <div className="text-xs text-[var(--ink-sobre-escuro)]/70">Meta do mês</div>
+            <div className="mt-0.5 font-display text-lg font-semibold text-[var(--gold-bright)]">
+              {formatBRL(budgetTotal)}
+            </div>
           </div>
         </div>
 
-        {primaryCat && totalSpent > 0 && (
-          <div className="rounded-xl bg-[var(--bg-gondola)] px-3 py-2 text-xs text-[var(--ink-cupom)] tabular-nums">
-            Foco {focusPreset.shortName}:{' '}
-            <strong>
-              {Math.floor(primaryShareTenths / 10)},{primaryShareTenths % 10}%
-            </strong>{' '}
-            gasto em {CATEGORY_MAP[primaryCat].shortName}
+        {/* Barra de progresso do orçamento */}
+        <div className="space-y-1.5">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/12">
+            <motion.div
+              className={`h-full rounded-full ${
+                diff < 0
+                  ? 'bg-[#DF6359]'
+                  : pctBudgetUsed >= 85
+                    ? 'bg-[#E5A037]'
+                    : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
+              }`}
+              initial={{ width: 0 }}
+              animate={{ width: `${clampedBarPct}%` }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            />
           </div>
-        )}
+          <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/90">
+            {humanSummary}
+          </p>
+        </div>
+
+        {/* Selo explícito do Foco do Mês */}
+        <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold)]/15 px-3 py-2 text-xs font-semibold text-[var(--gold-bright)] tabular-nums">
+          <Target size={15} className="shrink-0" />
+          <span>{focusStatusLabel}</span>
+        </div>
 
         {data.pendingCount > 0 && activeSession.status !== 'completed' && (
-          <div className="flex items-center gap-2 rounded-xl bg-[var(--status-atencao-bg)] px-3 py-2 text-xs text-[var(--status-atencao)]">
+          <div className="flex items-center gap-2 rounded-2xl bg-[#E5A037]/18 px-3 py-2 text-xs text-[#F7CA79]">
             <AlertTriangle size={15} className="shrink-0" />
             <span>
-              Ainda existem {data.pendingCount}{' '}
+              Ainda faltam {data.pendingCount}{' '}
               {data.pendingCount === 1 ? 'item pendente' : 'itens pendentes'} fora do
               carrinho.
             </span>
           </div>
         )}
-
-        <button
-          type="button"
-          disabled={isBusy}
-          onClick={() => void handleToggleComplete()}
-          className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 font-medium transition-colors ${
-            activeSession.status === 'completed'
-              ? 'border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
-              : 'bg-[var(--brand-feira)] text-white active:bg-[var(--brand-feira-hover)]'
-          }`}
-        >
-          {activeSession.status === 'completed' ? (
-            <>
-              <LockOpen size={17} />
-              <span>Reabrir compra</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 size={17} />
-              <span>Encerrar compra e salvar preços</span>
-            </>
-          )}
-        </button>
       </section>
 
-      {/* Ranking das 9 categorias ("Onde você gastou mais") */}
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
-        <div className="border-b border-[var(--border-etiqueta)] px-4 py-3">
+      {/* 4 INDICADORES EXPLICADOS (GRID 2×2 ACOLHEDOR) */}
+      <section className="space-y-2.5">
+        <h2 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
+          Entenda sua compra
+        </h2>
+        <div className="grid grid-cols-2 gap-2.5">
+          {/* 1. Média por produto */}
+          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+                <ShoppingBasket size={15} />
+              </span>
+              <span>Média por produto</span>
+            </div>
+            <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
+              {formatBRL(avgPerItemCentavos)}
+            </div>
+            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+              {data.inCartCount > 0
+                ? `Valor médio de cada um dos ${data.inCartCount} itens no carrinho`
+                : 'Valor médio de cada item assim que entrar no carrinho'}
+            </p>
+          </div>
+
+          {/* 2. Custo por pessoa */}
+          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+                <Users size={15} />
+              </span>
+              <span>Custo por pessoa</span>
+            </div>
+            <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
+              {formatBRL(costPerPersonCentavos)}
+            </div>
+            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+              {householdSize === 1
+                ? 'Calculado para 1 pessoa morando na casa'
+                : `Dividido pelas ${householdSize} pessoas da casa`}
+            </p>
+          </div>
+
+          {/* 3. Peso do Foco */}
+          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+                <Target size={15} />
+              </span>
+              <span>Peso do Foco</span>
+            </div>
+            <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
+              {primaryCat && plannedFocusPct !== null
+                ? `${realizedFocusPct}% de ${plannedFocusPct}%`
+                : `${categoriesWithinBudgetCount}/9 na meta`}
+            </div>
+            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+              {primaryCat
+                ? `Quanto da compra foi para ${CATEGORY_MAP[primaryCat].shortName}`
+                : `Corredores dentro do teto no modo ${focusPreset.shortName}`}
+            </p>
+          </div>
+
+          {/* 4. Previsão no caixa */}
+          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+                <Calculator size={15} />
+              </span>
+              <span>Previsão no caixa</span>
+            </div>
+            <div
+              className={`font-display text-xl font-bold tabular-nums ${
+                data.projectedTotalCentavos > budgetTotal
+                  ? 'text-[var(--status-estouro)]'
+                  : 'text-[var(--ink-cupom)]'
+              }`}
+            >
+              {formatBRL(data.projectedTotalCentavos)}
+            </div>
+            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+              {data.pendingCount > 0
+                ? `Carrinho + estimativa dos ${data.pendingCount} ${
+                    data.pendingCount === 1 ? 'item que falta' : 'itens que faltam'
+                  }`
+                : 'Todos os itens da lista já estão no carrinho'}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ONDE O DINHEIRO FOI (RANKING DAS CATEGORIAS) */}
+      <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+        <div className="border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/40 px-4 py-3.5">
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
-            Onde você gastou mais
+            Onde o dinheiro foi
           </h2>
+          <p className="text-xs text-[var(--ink-apoio)]">
+            Realizado comparado com a meta de cada corredor
+          </p>
         </div>
 
-        <ul className="divide-y divide-[var(--border-etiqueta)]">
-          {rankedCategories.map((row, idx) => {
+        <ul className="divide-y divide-[var(--border-etiqueta)]/70">
+          {rankedCategories.map((row) => {
             const meta = CATEGORY_MAP[row.catId];
             const shareTenths =
               totalSpent > 0
@@ -334,47 +475,56 @@ export function RaioXView({
                 ? 'bg-[var(--status-estouro)]'
                 : row.status === 'warning' || row.status === 'critical'
                   ? 'bg-[var(--status-atencao)]'
-                  : 'bg-[var(--status-saudavel)]';
+                  : 'bg-gradient-to-r from-[var(--gold)] to-[var(--status-saudavel)]';
 
             return (
-              <li key={row.catId} className="px-4 py-3 space-y-1.5">
+              <li key={row.catId} className="px-4 py-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-4 text-xs tabular-nums text-[var(--ink-apoio)]">
-                      {idx + 1}.
+                    <span
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                      style={{ backgroundColor: meta.bgColor }}
+                    >
+                      <CategoryIcon categoryId={row.catId} size={15} />
                     </span>
-                    <CategoryIcon categoryId={row.catId} size={15} className="shrink-0" />
-                    <span className="truncate font-medium text-[var(--ink-cupom)]">
-                      {meta.name}
-                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-[var(--ink-cupom)]">
+                        {meta.name}
+                      </div>
+                      <div className="text-[11px] tabular-nums text-[var(--ink-apoio)]">
+                        {Math.floor(shareTenths / 10)},{shareTenths % 10}% do total gasto
+                      </div>
+                    </div>
                   </div>
-                  <span className="shrink-0 font-semibold tabular-nums text-[var(--ink-cupom)]">
-                    {formatBRL(row.spent)}
-                  </span>
+                  <div className="shrink-0 text-right tabular-nums">
+                    <div className="font-bold text-[var(--ink-cupom)]">
+                      {formatBRL(row.spent)}
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-apoio)]">
+                      meta {formatBRL(row.limit)}
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs tabular-nums text-[var(--ink-apoio)]">
-                  <span>
-                    {Math.floor(shareTenths / 10)},{shareTenths % 10}% do total
-                  </span>
-                  <span
-                    className={
-                      row.diff < 0
-                        ? 'font-medium text-[var(--status-estouro)]'
-                        : 'text-[var(--ink-apoio)]'
-                    }
-                  >
-                    {row.diff >= 0
-                      ? `Meta: ${formatBRL(row.limit)}`
-                      : `+${formatBRL(Math.abs(row.diff))} acima da meta`}
-                  </span>
-                </div>
-
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-gondola)]">
-                  <div
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-secundaria)]">
+                  <motion.div
                     className={`h-full rounded-full ${barColor}`}
-                    style={{ width: `${barPct}%` }}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${barPct}%` }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   />
+                </div>
+
+                <div
+                  className={`text-xs font-medium tabular-nums ${
+                    row.diff < 0
+                      ? 'text-[var(--status-estouro)]'
+                      : 'text-[var(--status-saudavel)]'
+                  }`}
+                >
+                  {row.diff >= 0
+                    ? `Dentro da meta · sobram ${formatBRL(row.diff)}`
+                    : `Passou ${formatBRL(Math.abs(row.diff))} da meta`}
                 </div>
               </li>
             );
@@ -382,99 +532,140 @@ export function RaioXView({
         </ul>
       </section>
 
-      {/* Top 5 itens que mais pesaram */}
+      {/* TOP 5 ITENS QUE MAIS PESARAM */}
       {topItems.length > 0 && (
-        <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
-          <div className="border-b border-[var(--border-etiqueta)] px-4 py-3">
+        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+          <div className="flex items-center gap-2 border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/40 px-4 py-3.5">
+            <Award size={18} className="text-[var(--gold)]" />
             <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
               Top {topItems.length} itens que mais pesaram
             </h2>
           </div>
-          <ul className="divide-y divide-[var(--border-etiqueta)]">
-            {topItems.map((item, idx) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between gap-2 px-4 py-3 text-sm"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-4 text-xs tabular-nums text-[var(--ink-apoio)]">
-                    {idx + 1}.
-                  </span>
-                  <div className="min-w-0">
-                    <div className="truncate font-medium text-[var(--ink-cupom)]">
-                      {item.name}
-                    </div>
-                    <div className="text-xs text-[var(--ink-apoio)]">
-                      {CATEGORY_MAP[item.categoryId].shortName}
+          <ul className="divide-y divide-[var(--border-etiqueta)]/70">
+            {topItems.map((item, idx) => {
+              const isMedal = idx < 3;
+              return (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold tabular-nums ${
+                        idx === 0
+                          ? 'bg-[var(--espresso)] text-[var(--gold-bright)]'
+                          : isMedal
+                            ? 'bg-[var(--gold-soft)] text-[var(--espresso)]'
+                            : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-[var(--ink-cupom)]">
+                        {item.name}
+                      </div>
+                      <div className="text-xs text-[var(--ink-apoio)]">
+                        {CATEGORY_MAP[item.categoryId].shortName}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <span className="shrink-0 font-semibold tabular-nums text-[var(--ink-cupom)]">
-                  {formatBRL(item.totalCentavos)}
-                </span>
-              </li>
-            ))}
+                  <span className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
+                    {formatBRL(item.totalCentavos)}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
-      {/* Compartilhamento Mãe <-> Filho (Custo Zero) */}
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2.5">
+      {/* CONFERÊNCIA NO CAIXA & COMPARTILHAMENTO */}
+      <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-3 shadow-warm-sm">
         <div className="flex items-center gap-2">
-          <Share2 size={17} className="text-[var(--brand-feira)]" />
+          <Share2 size={17} className="text-[var(--gold)]" />
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
-            Compartilhar e backup
+            Conferência no caixa e envio
           </h2>
         </div>
 
-        <button
+        <motion.button
           type="button"
-          onClick={handleShareSummaryWhatsApp}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-feira)] px-4 text-sm font-medium text-white active:bg-[var(--brand-feira-hover)]"
+          whileTap={{ scale: 0.97 }}
+          disabled={isBusy}
+          onClick={() => void handleToggleComplete()}
+          className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors ${
+            activeSession.status === 'completed'
+              ? 'border border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)] text-[var(--ink-cupom)]'
+              : 'bg-[var(--espresso)] text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]'
+          }`}
         >
-          <MessageCircle size={17} />
+          {activeSession.status === 'completed' ? (
+            <>
+              <LockOpen size={17} />
+              <span>Reabrir compra para edição</span>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={17} className="text-[var(--gold-bright)]" />
+              <span>Encerrar compra e salvar preços</span>
+            </>
+          )}
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.97 }}
+          onClick={handleShareSummaryWhatsApp}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--espresso)]"
+        >
+          <MessageCircle size={17} className="text-[var(--gold)]" />
           <span>Enviar resumo no WhatsApp</span>
-        </button>
+        </motion.button>
 
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={() => void handleShareLink()}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 text-sm font-medium text-[var(--ink-cupom)]"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
           >
-            <Link2 size={16} />
+            <Link2 size={16} className="text-[var(--gold)]" />
             <span>Link da lista</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={handleShareListWhatsApp}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 text-sm font-medium text-[var(--ink-cupom)]"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
           >
-            <Copy size={16} />
+            <Copy size={16} className="text-[var(--gold)]" />
             <span>Copiar lista</span>
-          </button>
+          </motion.button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={() => void handleExportBackup()}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
           >
             <Download size={15} />
             <span>Exportar backup</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             disabled={isBusy}
             onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
           >
             <Upload size={15} />
             <span>Importar backup</span>
-          </button>
+          </motion.button>
           <input
             ref={fileInputRef}
             type="file"
@@ -488,15 +679,16 @@ export function RaioXView({
           />
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.97 }}
           disabled={isBusy}
           onClick={() => void handleCloneNextMonth()}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 text-sm font-medium text-[var(--brand-feira)]"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 text-sm font-semibold text-[var(--espresso)]"
         >
-          <RotateCcw size={16} />
-          <span>Reaproveitar lista para próxima compra</span>
-        </button>
+          <RotateCcw size={16} className="text-[var(--gold)]" />
+          <span>Repetir compra para o próximo mês</span>
+        </motion.button>
       </section>
     </div>
   );

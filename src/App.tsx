@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { BarChart3, ClipboardCheck, ShoppingCart, Undo2 } from 'lucide-react';
 import { ImportView } from './components/ImportView';
 import { MarketView } from './components/MarketView';
@@ -80,100 +81,146 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-gondola)]">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--bg-gondola)] sm:border-x sm:border-[var(--border-etiqueta)]">
-        <PwaUpdateBanner />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-dvh bg-[var(--bg-gondola)]">
+        <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--bg-gondola)] sm:border-x sm:border-[var(--border-etiqueta)] sm:shadow-warm-md">
+          <PwaUpdateBanner />
 
-        <main className="flex-1 pb-[calc(4.5rem+var(--safe-bottom))]">
-          {data.isLoading ? (
-            <div className="px-4 py-12 text-center text-sm text-[var(--ink-apoio)]">
-              Carregando suas compras...
-            </div>
-          ) : route === 'importar' ? (
-            <ImportView
-              encodedData={query.get('d')}
-              onImportedSession={(sessionId) => {
-                handleSelectSession(sessionId);
-                navigate('mercado');
-              }}
-              onCancel={() => navigate('plano')}
-            />
-          ) : route === 'mercado' ? (
-            <MarketView
-              data={data}
-              onGoToPlan={() => navigate('plano')}
-              onItemDeleted={handleItemDeleted}
-            />
-          ) : route === 'raio-x' ? (
-            <RaioXView
-              data={data}
-              onSelectSession={handleSelectSession}
-              onGoToMarket={() => navigate('mercado')}
-              onGoToPlan={() => navigate('plano')}
-            />
-          ) : (
-            <PlanView
-              sessions={data.sessions}
-              activeSession={data.activeSession}
-              budgets={data.budgets}
-              inCartCentavos={data.inCartCentavos}
-              onSelectSession={handleSelectSession}
-              onGoToMarket={() => navigate('mercado')}
-            />
-          )}
-        </main>
+          <main className="flex-1 pb-[calc(5.25rem+var(--safe-bottom))]">
+            {data.isLoading ? (
+              <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center">
+                <div className="h-9 w-9 animate-spin rounded-full border-2 border-[var(--border-etiqueta)] border-t-[var(--gold)]" />
+                <p className="text-sm font-medium text-[var(--ink-apoio)]">
+                  Preparando suas compras...
+                </p>
+              </div>
+            ) : (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={route}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {route === 'importar' ? (
+                    <ImportView
+                      encodedData={query.get('d')}
+                      onImportedSession={(sessionId) => {
+                        handleSelectSession(sessionId);
+                        navigate('mercado');
+                      }}
+                      onCancel={() => navigate('plano')}
+                    />
+                  ) : route === 'mercado' ? (
+                    <MarketView
+                      data={data}
+                      onGoToPlan={() => navigate('plano')}
+                      onItemDeleted={handleItemDeleted}
+                    />
+                  ) : route === 'raio-x' ? (
+                    <RaioXView
+                      data={data}
+                      onSelectSession={handleSelectSession}
+                      onGoToMarket={() => navigate('mercado')}
+                      onGoToPlan={() => navigate('plano')}
+                    />
+                  ) : (
+                    <PlanView
+                      sessions={data.sessions}
+                      activeSession={data.activeSession}
+                      budgets={data.budgets}
+                      inCartCentavos={data.inCartCentavos}
+                      onSelectSession={handleSelectSession}
+                      onGoToMarket={() => navigate('mercado')}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            )}
+          </main>
 
-        {/* Toast Desfazer (5s) */}
-        {undoToast && (
-          <div
-            role="status"
-            className="fixed inset-x-0 bottom-[calc(5rem+var(--safe-bottom))] z-40 mx-auto max-w-[430px] px-4"
-          >
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--ink-cupom)] px-4 py-3 text-sm text-white shadow-lg">
-              <span className="truncate">"{undoToast.itemName}" excluído.</span>
-              <button
-                type="button"
-                onClick={() => void handleUndoDelete()}
-                className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-white/15 px-3 font-semibold text-white active:bg-white/25"
+          {/* Toast Desfazer (5s) com mola */}
+          <AnimatePresence>
+            {undoToast && (
+              <motion.div
+                role="status"
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                className="fixed inset-x-0 bottom-[calc(5.4rem+var(--safe-bottom))] z-40 mx-auto max-w-[430px] px-4"
               >
-                <Undo2 size={15} />
-                <span>Desfazer</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Navegação inferior fixa (3 abas na zona do polegar) */}
-        {route !== 'importar' && (
-          <nav
-            aria-label="Navegação principal"
-            className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[var(--safe-bottom)]"
-          >
-            <div className="grid grid-cols-3">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = route === item.id;
-                return (
-                  <button
-                    key={item.id}
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/30 bg-[var(--espresso)] px-4 py-3 text-sm text-[var(--ink-sobre-escuro)] shadow-warm-hero">
+                  <span className="truncate">
+                    "{undoToast.itemName}" removido.
+                  </span>
+                  <motion.button
                     type="button"
-                    onClick={() => navigate(item.id)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
-                      active
-                        ? 'text-[var(--brand-feira)]'
-                        : 'text-[var(--ink-apoio)]'
-                    }`}
+                    whileTap={{ scale: 0.94 }}
+                    onClick={() => void handleUndoDelete()}
+                    className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--gold)]/20 px-3 font-semibold text-[var(--gold-bright)] active:bg-[var(--gold)]/30"
                   >
-                    <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        )}
+                    <Undo2 size={15} />
+                    <span>Desfazer</span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Navegação inferior fixa com pílula deslizante animada */}
+          {route !== 'importar' && (
+            <nav
+              aria-label="Navegação principal"
+              className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)]/95 px-3 pt-2 pb-[calc(0.5rem+var(--safe-bottom))] backdrop-blur-md shadow-warm-md"
+            >
+              <div className="grid grid-cols-3 gap-1.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = route === item.id;
+                  return (
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => navigate(item.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-colors ${
+                        active
+                          ? 'text-[var(--ink-sobre-escuro)]'
+                          : 'text-[var(--ink-apoio)] hover:text-[var(--ink-cupom)]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="activeNavPill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-2xl bg-[var(--espresso)] shadow-warm-sm"
+                        />
+                      )}
+                      <motion.span
+                        animate={active ? { y: -1, scale: 1.08 } : { y: 0, scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+                        className={`relative z-10 ${
+                          active ? 'text-[var(--gold-bright)]' : ''
+                        }`}
+                      >
+                        <Icon size={19} strokeWidth={active ? 2.3 : 1.85} />
+                      </motion.span>
+                      <span className="relative z-10">{item.label}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 }

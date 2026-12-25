@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -10,6 +11,7 @@ import {
   Minus,
   Plus,
   ShoppingCart,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import {
@@ -272,76 +274,86 @@ export function PlanView({
               Plano do mês e metas por corredor
             </p>
           </div>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={openCreateForm}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-sm font-medium text-[var(--brand-feira)] active:bg-[var(--bg-gondola)]"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-3.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
-            <Plus size={16} />
+            <Plus size={16} className="text-[var(--gold)]" />
             <span>Nova compra</span>
-          </button>
+          </motion.button>
         </header>
 
-        {/* Cartão-resumo estilo cupom do plano ativo */}
-        <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
-          <div className="border-b border-[var(--border-etiqueta)] p-4">
+        {/* Cartão Hero Espresso do Plano Ativo + Lista de Categorias */}
+        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
+          <div className="hero-espresso p-5 space-y-4">
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
+              <div className="min-w-0">
+                <h2 className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
                   {activeSession.title}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--ink-apoio)]">
-                  <span className="inline-flex items-center gap-1">
-                    <Users size={13} />
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/75">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5">
+                    <Users size={12} className="text-[var(--gold-bright)]" />
                     {activeSession.householdSize}{' '}
                     {activeSession.householdSize === 1 ? 'pessoa' : 'pessoas'}
                   </span>
-                  <span>Foco: {FOCUS_PRESETS[activeSession.focusMode].shortName}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold)]/20 px-2.5 py-0.5 font-medium text-[var(--gold-bright)]">
+                    <Sparkles size={12} />
+                    Foco: {FOCUS_PRESETS[activeSession.focusMode].shortName}
+                  </span>
                   {activeSession.status === 'completed' && (
-                    <span className="rounded-full bg-[var(--status-saudavel-bg)] px-2 py-0.5 font-medium text-[var(--status-saudavel)]">
+                    <span className="rounded-full bg-[var(--status-saudavel)]/30 px-2.5 py-0.5 font-medium text-[#AEE3C2]">
                       Encerrada
                     </span>
                   )}
                 </div>
               </div>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.92 }}
                 onClick={openEditForm}
                 aria-label="Editar plano"
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] text-[var(--ink-cupom)]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--ink-sobre-escuro)] hover:bg-white/15"
               >
                 <Edit3 size={16} />
-              </button>
+              </motion.button>
             </div>
 
-            <div className="mt-4 flex items-end justify-between gap-2">
+            <div className="flex items-end justify-between gap-2 pt-1">
               <div>
-                <div className="text-xs text-[var(--ink-apoio)]">Orçamento total</div>
-                <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-cupom)]">
+                <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+                  Orçamento total
+                </div>
+                <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
                   {formatBRL(activeSession.totalBudgetCentavos)}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xs text-[var(--ink-apoio)]">Já no carrinho</div>
-                <div className="font-display text-lg font-semibold tabular-nums text-[var(--brand-feira)]">
+                <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+                  Já no carrinho
+                </div>
+                <div className="font-display text-lg font-bold tabular-nums text-[var(--gold-bright)]">
                   {formatBRL(inCartCentavos)}
                 </div>
               </div>
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={onGoToMarket}
-              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-feira)] px-4 font-medium text-white active:bg-[var(--brand-feira-hover)]"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--gold)] px-4 font-semibold text-[var(--espresso)] shadow-warm-sm active:opacity-90"
             >
               <ShoppingCart size={18} />
               <span>Abrir modo mercado</span>
               <ArrowRight size={16} />
-            </button>
+            </motion.button>
           </div>
 
-          {/* Lista-cupom das 9 categorias */}
-          <ul className="divide-y divide-[var(--border-etiqueta)]">
+          {/* Lista das 9 categorias */}
+          <ul className="divide-y divide-[var(--border-etiqueta)]/70">
             {CATEGORIES.map((cat) => {
               const b = budgetByCat.get(cat.id);
               const allocated = b?.allocatedCentavos ?? 0;
@@ -353,28 +365,27 @@ export function PlanView({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
                       style={{ backgroundColor: cat.bgColor }}
                     >
                       <CategoryIcon categoryId={cat.id} size={16} />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-[var(--ink-cupom)]">
+                      <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
                         {cat.name}
                       </div>
                       <div className="text-xs text-[var(--ink-apoio)] tabular-nums">
                         {pct}% do orçamento
                         {b && b.rebalancedDeltaCentavos !== 0 && (
-                          <span className="ml-1.5 text-[var(--brand-feira)]">
-                            (ajustado{' '}
-                            {b.rebalancedDeltaCentavos > 0 ? '+' : ''}
+                          <span className="ml-1.5 font-medium text-[var(--gold)]">
+                            (ajustado {b.rebalancedDeltaCentavos > 0 ? '+' : ''}
                             {formatBRL(b.rebalancedDeltaCentavos)})
                           </span>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="shrink-0 font-semibold tabular-nums text-[var(--ink-cupom)]">
+                  <div className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
                     {formatBRL(allocated)}
                   </div>
                 </li>
@@ -384,13 +395,13 @@ export function PlanView({
         </section>
 
         {/* Tradução física realista */}
-        <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2.5">
+        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2.5 shadow-warm-sm">
           <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             O que esse plano cobre na prática
           </h3>
           <ul className="space-y-2 text-sm text-[var(--ink-apoio)]">
             {activeHints.map((hint) => (
-              <li key={hint.categoryId} className="flex items-start gap-2">
+              <li key={hint.categoryId} className="flex items-start gap-2.5">
                 <CategoryIcon
                   categoryId={hint.categoryId}
                   size={16}
@@ -410,10 +421,10 @@ export function PlanView({
         {/* Histórico local de compras */}
         {otherSessions.length > 0 && (
           <section className="space-y-2">
-            <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
+            <h3 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
               Compras anteriores
             </h3>
-            <ul className="divide-y divide-[var(--border-etiqueta)] rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
+            <ul className="divide-y divide-[var(--border-etiqueta)]/70 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
               {otherSessions.map((s) => (
                 <li
                   key={s.id}
@@ -436,15 +447,16 @@ export function PlanView({
                       <span>{s.householdSize}p</span>
                     </div>
                   </button>
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.95 }}
                     disabled={isSaving}
                     onClick={() => void handleCloneSession(s)}
-                    className="flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 text-xs font-medium text-[var(--brand-feira)]"
+                    className="flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3 text-xs font-semibold text-[var(--espresso)]"
                   >
-                    <Copy size={13} />
+                    <Copy size={13} className="text-[var(--gold)]" />
                     <span>Repetir</span>
-                  </button>
+                  </motion.button>
                 </li>
               ))}
             </ul>
@@ -469,13 +481,14 @@ export function PlanView({
           </p>
         </div>
         {activeSession && (
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={() => setFormMode('view')}
-            className="min-h-11 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-sm font-medium text-[var(--ink-apoio)]"
+            className="min-h-11 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3.5 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
           >
             Voltar
-          </button>
+          </motion.button>
         )}
       </header>
 
@@ -483,7 +496,7 @@ export function PlanView({
       <div className="space-y-1.5">
         <label
           htmlFor="plan-title"
-          className="block text-sm font-medium text-[var(--ink-cupom)]"
+          className="block text-sm font-semibold text-[var(--ink-cupom)]"
         >
           Nome da compra
         </label>
@@ -493,79 +506,99 @@ export function PlanView({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Ex.: Mercado de Dezembro"
-          className="min-h-12 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3.5 text-[var(--ink-cupom)] focus:border-[var(--brand-feira)] focus:outline-none"
+          className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
-      {/* 2. Pessoas na casa */}
+      {/* 2. Pessoas na casa (layoutId animado) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-[var(--ink-cupom)]">
+          <span className="text-sm font-semibold text-[var(--ink-cupom)]">
             Quantas pessoas moram na casa?
           </span>
           <span className="text-xs text-[var(--ink-apoio)]">
             Ajusta pisos e quantidades
           </span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/65 p-1.5">
           {[1, 2, 3, 4, 5].map((n) => {
             const isSelected = n === 5 ? householdSize >= 5 : householdSize === n;
             return (
-              <button
+              <motion.button
                 key={n}
                 type="button"
+                whileTap={{ scale: 0.93 }}
                 onClick={() => setHouseholdSize(n === 5 ? Math.max(5, householdSize) : n)}
-                className={`min-h-12 rounded-xl border font-display text-lg font-bold transition-colors ${
-                  isSelected
-                    ? 'border-[var(--brand-feira)] bg-[var(--brand-feira)] text-white'
-                    : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                className={`relative min-h-11 rounded-xl font-display text-lg font-bold transition-colors ${
+                  isSelected ? 'text-[var(--gold-bright)]' : 'text-[var(--ink-cupom)]'
                 }`}
               >
-                {n === 5 ? '5+' : n}
-              </button>
+                {isSelected && (
+                  <motion.span
+                    layoutId="householdPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-[var(--espresso)] shadow-warm-sm"
+                  />
+                )}
+                <span className="relative z-10">{n === 5 ? '5+' : n}</span>
+              </motion.button>
             );
           })}
         </div>
-        {householdSize >= 5 && (
-          <div className="flex items-center justify-between rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3.5 py-2">
-            <span className="text-sm text-[var(--ink-apoio)]">Número exato de pessoas</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setHouseholdSize((h) => Math.max(5, h - 1))}
-                aria-label="Diminuir pessoas"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]"
-              >
-                <Minus size={16} />
-              </button>
-              <span className="w-8 text-center font-display text-lg font-bold tabular-nums">
-                {householdSize}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setHouseholdSize((h) => Math.min(MAX_HOUSEHOLD_SIZE, h + 1))
-                }
-                aria-label="Aumentar pessoas"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]"
-              >
-                <Plus size={16} />
-              </button>
-            </div>
-          </div>
-        )}
+
+        <AnimatePresence initial={false}>
+          {householdSize >= 5 && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="flex items-center justify-between rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3.5 py-2 shadow-warm-sm">
+                <span className="text-sm text-[var(--ink-apoio)]">
+                  Número exato de pessoas
+                </span>
+                <div className="flex items-center gap-2">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => setHouseholdSize((h) => Math.max(5, h - 1))}
+                    aria-label="Diminuir pessoas"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]"
+                  >
+                    <Minus size={16} />
+                  </motion.button>
+                  <span className="w-8 text-center font-display text-lg font-bold tabular-nums">
+                    {householdSize}
+                  </span>
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() =>
+                      setHouseholdSize((h) => Math.min(MAX_HOUSEHOLD_SIZE, h + 1))
+                    }
+                    aria-label="Aumentar pessoas"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]"
+                  >
+                    <Plus size={16} />
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* 3. Orçamento total */}
       <div className="space-y-2">
         <label
           htmlFor="plan-budget"
-          className="block text-sm font-medium text-[var(--ink-cupom)]"
+          className="block text-sm font-semibold text-[var(--ink-cupom)]"
         >
           Orçamento total (R$)
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-display text-lg font-semibold text-[var(--ink-apoio)]">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-display text-lg font-semibold text-[var(--gold)]">
             R$
           </span>
           <input
@@ -575,35 +608,36 @@ export function PlanView({
             value={budgetInput}
             onChange={(e) => setBudgetInput(e.target.value)}
             placeholder="1.200,00"
-            className="min-h-14 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pl-11 pr-4 font-display text-2xl font-bold tabular-nums text-[var(--ink-cupom)] focus:border-[var(--brand-feira)] focus:outline-none"
+            className="min-h-14 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pl-12 pr-4 font-display text-2xl font-bold tabular-nums text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
         <div className="grid grid-cols-4 gap-1.5">
           {QUICK_BUDGETS.map((val) => {
             const selected = parsedBudgetCentavos === val;
             return (
-              <button
+              <motion.button
                 key={val}
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() =>
                   setBudgetInput(formatBRL(val).replace(/^R\$\s*/, ''))
                 }
-                className={`min-h-11 rounded-xl border text-xs font-semibold tabular-nums ${
+                className={`min-h-11 rounded-xl border text-xs font-semibold tabular-nums transition-colors ${
                   selected
-                    ? 'border-[var(--brand-feira)] bg-[var(--status-saudavel-bg)] text-[var(--brand-feira)]'
+                    ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--espresso)]'
                     : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                 }`}
               >
                 {formatBRL(val).replace(',00', '')}
-              </button>
+              </motion.button>
             );
           })}
         </div>
       </div>
 
-      {/* 4. Foco do mês */}
+      {/* 4. Foco do mês (destaque animado layoutId) */}
       <div className="space-y-2">
-        <span className="block text-sm font-medium text-[var(--ink-cupom)]">
+        <span className="block text-sm font-semibold text-[var(--ink-cupom)]">
           Foco do mês
         </span>
         <div className="grid grid-cols-2 gap-2">
@@ -611,9 +645,10 @@ export function PlanView({
             const preset = FOCUS_PRESETS[modeId];
             const selected = focusMode === modeId;
             return (
-              <button
+              <motion.button
                 key={modeId}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => {
                   setFocusMode(modeId);
                   if (modeId !== 'personalizado') {
@@ -624,77 +659,107 @@ export function PlanView({
                     setCustomPctMap(next);
                   }
                 }}
-                className={`rounded-xl border p-3 text-left transition-colors ${
+                className={`relative overflow-hidden rounded-2xl border p-3.5 text-left transition-colors ${
                   selected
-                    ? 'border-[var(--brand-feira)] bg-[var(--status-saudavel-bg)]'
-                    : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)]'
+                    ? 'border-[var(--gold)] text-[var(--ink-sobre-escuro)]'
+                    : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
                 }`}
               >
-                <div
-                  className={`text-sm font-semibold ${
-                    selected ? 'text-[var(--brand-feira)]' : 'text-[var(--ink-cupom)]'
-                  }`}
-                >
-                  {preset.shortName}
+                {selected && (
+                  <motion.span
+                    layoutId="focusModeHighlight"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="hero-espresso absolute inset-0"
+                  />
+                )}
+                <div className="relative z-10">
+                  <div
+                    className={`text-sm font-bold ${
+                      selected ? 'text-[var(--gold-bright)]' : 'text-[var(--ink-cupom)]'
+                    }`}
+                  >
+                    {preset.shortName}
+                  </div>
+                  <div
+                    className={`mt-0.5 text-xs leading-snug ${
+                      selected
+                        ? 'text-[var(--ink-sobre-escuro)]/80'
+                        : 'text-[var(--ink-apoio)]'
+                    }`}
+                  >
+                    {preset.description}
+                  </div>
                 </div>
-                <div className="mt-0.5 text-xs leading-snug text-[var(--ink-apoio)]">
-                  {preset.description}
-                </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
       </div>
 
       {/* Ajuste de pesos no modo Personalizado */}
-      {focusMode === 'personalizado' && (
-        <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-[var(--ink-cupom)]">
-              Ajustar pesos por categoria
-            </h3>
-            <span className="text-xs text-[var(--ink-apoio)]">
-              Auto-normalizado para 100%
-            </span>
-          </div>
-          <div className="space-y-2.5">
-            {CATEGORIES.map((cat) => (
-              <div key={cat.id} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[var(--ink-cupom)]">
-                    {cat.shortName}
-                  </span>
-                  <span className="tabular-nums text-[var(--ink-apoio)]">
-                    {Math.round(
-                      (previewResult.allocations[cat.id].weightBps ?? 0) / 100,
-                    )}
-                    % · {formatBRL(previewResult.allocations[cat.id].allocatedCentavos)}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={60}
-                  value={customPctMap[cat.id] ?? 0}
-                  onChange={(e) => {
-                    const val = Number.parseInt(e.target.value, 10);
-                    setCustomPctMap((prev) => ({ ...prev, [cat.id]: val }));
-                  }}
-                  className="w-full accent-[var(--brand-feira)]"
-                />
+      <AnimatePresence initial={false}>
+        {focusMode === 'personalizado' && (
+          <motion.section
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-3 shadow-warm-sm">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-[var(--ink-cupom)]">
+                  Ajustar pesos por categoria
+                </h3>
+                <span className="text-xs text-[var(--ink-apoio)]">
+                  Auto-normalizado para 100%
+                </span>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+              <div className="space-y-2.5">
+                {CATEGORIES.map((cat) => (
+                  <div key={cat.id} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-[var(--ink-cupom)]">
+                        {cat.shortName}
+                      </span>
+                      <span className="tabular-nums text-[var(--ink-apoio)]">
+                        {Math.round(
+                          (previewResult.allocations[cat.id].weightBps ?? 0) / 100,
+                        )}
+                        % ·{' '}
+                        {formatBRL(previewResult.allocations[cat.id].allocatedCentavos)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={60}
+                      value={customPctMap[cat.id] ?? 0}
+                      onChange={(e) => {
+                        const val = Number.parseInt(e.target.value, 10);
+                        setCustomPctMap((prev) => ({ ...prev, [cat.id]: val }));
+                      }}
+                      className="w-full accent-[var(--gold)]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       {/* 5. Prévia instantânea das 9 categorias + avisos */}
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
-        <div className="border-b border-[var(--border-etiqueta)] px-4 py-3 flex items-center justify-between">
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
+      >
+        <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/45 px-4 py-3">
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             Distribuição sugerida
           </h2>
-          <span className="font-display text-sm font-bold tabular-nums text-[var(--brand-feira)]">
+          <span className="font-display text-sm font-bold tabular-nums text-[var(--gold)]">
             {formatBRL(previewResult.totalBudgetCentavos)}
           </span>
         </div>
@@ -730,7 +795,7 @@ export function PlanView({
           </div>
         )}
 
-        <ul className="divide-y divide-[var(--border-etiqueta)]">
+        <ul className="divide-y divide-[var(--border-etiqueta)]/70">
           {CATEGORIES.map((cat) => {
             const alloc = previewResult.allocations[cat.id];
             const pct = (alloc.weightBps / 100).toFixed(0);
@@ -741,23 +806,25 @@ export function PlanView({
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <CategoryIcon categoryId={cat.id} size={15} className="shrink-0" />
-                  <span className="truncate text-[var(--ink-cupom)]">{cat.name}</span>
+                  <span className="truncate font-medium text-[var(--ink-cupom)]">
+                    {cat.name}
+                  </span>
                   <span className="shrink-0 text-xs tabular-nums text-[var(--ink-apoio)]">
                     {pct}%
                   </span>
                 </div>
-                <span className="shrink-0 font-semibold tabular-nums text-[var(--ink-cupom)]">
+                <span className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
                   {formatBRL(alloc.allocatedCentavos)}
                 </span>
               </li>
             );
           })}
         </ul>
-      </section>
+      </motion.section>
 
       {/* Tradução física realista */}
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2">
-        <h3 className="text-sm font-semibold text-[var(--ink-cupom)]">
+      <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+        <h3 className="font-display text-sm font-bold text-[var(--ink-cupom)]">
           Referência prática ({householdSize}{' '}
           {householdSize === 1 ? 'pessoa' : 'pessoas'})
         </h3>
@@ -779,15 +846,16 @@ export function PlanView({
         </p>
       )}
 
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.97 }}
         disabled={isSaving}
         onClick={() => void handleSubmitForm()}
-        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-feira)] px-4 font-display text-base font-bold text-white active:bg-[var(--brand-feira-hover)] disabled:opacity-50"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-display text-base font-bold text-[var(--ink-sobre-escuro)] shadow-warm-hero active:bg-[var(--espresso-soft)] disabled:opacity-50"
       >
-        <Check size={20} />
+        <Check size={20} className="text-[var(--gold-bright)]" />
         <span>{isEditing ? 'Salvar alterações do plano' : 'Começar compra do mês'}</span>
-      </button>
+      </motion.button>
     </div>
   );
 }

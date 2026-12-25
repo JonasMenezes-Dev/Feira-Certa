@@ -1,22 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta canônica Feira Certa (Seção 4.2) */
-  --bg-gondola: #F5F7F6;
-  --surface-folha: #FFFFFF;
-  --ink-cupom: #18201E;
-  --ink-apoio: #4B5B56;
-  --border-etiqueta: #D8E0DC;
-  --brand-feira: #0F4C3A;
-  --brand-feira-hover: #0B3A2C;
+  /* Paleta Empório Aconchegante — Marrom Claro, Espresso & Dourado */
+  --bg-gondola: #F4EBE0;
+  --surface-folha: #FCF7F0;
+  --surface-secundaria: #ECE0D1;
+  --border-etiqueta: #DFCEBA;
 
-  /* Estados semânticos WCAG AA+ */
-  --status-saudavel: #157A4B;
-  --status-saudavel-bg: #E8F5EE;
-  --status-atencao: #B45309;
-  --status-atencao-bg: #FEF3E2;
-  --status-estouro: #B91C1C;
-  --status-estouro-bg: #FDECEC;
+  /* Marrom Escuro / Espresso */
+  --brand-feira: #2B1B12;
+  --brand-feira-hover: #3D271A;
+  --espresso: #2B1B12;
+  --espresso-soft: #3D271A;
+  --ink-sobre-escuro: #FAF3E8;
+
+  /* Texto quente */
+  --ink-cupom: #24160E;
+  --ink-apoio: #6E523F;
+
+  /* Dourado Empório */
+  --gold: #C89236;
+  --gold-bright: #E2B35B;
+  --gold-soft: #F5E6C8;
+
+  /* Estados semânticos harmonizados (WCAG AA+) */
+  --status-saudavel: #2E6B47;
+  --status-saudavel-bg: #E4F0E8;
+  --status-atencao: #B87314;
+  --status-atencao-bg: #FAF0DC;
+  --status-estouro: #A82E26;
+  --status-estouro-bg: #F9E4E2;
+
+  /* Sombras quentes */
+  --shadow-warm-sm: 0 2px 8px rgba(43, 27, 18, 0.06), 0 1px 2px rgba(43, 27, 18, 0.04);
+  --shadow-warm-md: 0 8px 24px rgba(43, 27, 18, 0.09), 0 2px 6px rgba(43, 27, 18, 0.05);
+  --shadow-warm-hero: 0 12px 28px rgba(43, 27, 18, 0.22), 0 2px 6px rgba(43, 27, 18, 0.12);
 
   /* Tipografia */
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
@@ -37,12 +55,18 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
     background-color: var(--bg-gondola);
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(200, 146, 54, 0.08) 0%,
+      rgba(244, 235, 224, 0) 55%
+    );
     color: var(--ink-cupom);
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
@@ -61,6 +85,23 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+.shadow-warm-sm {
+  box-shadow: var(--shadow-warm-sm);
+}
+
+.shadow-warm-md {
+  box-shadow: var(--shadow-warm-md);
+}
+
+.shadow-warm-hero {
+  box-shadow: var(--shadow-warm-hero);
+}
+
+.hero-espresso {
+  background: linear-gradient(155deg, #3D271A 0%, #2B1B12 60%, #22140D 100%);
+  color: var(--ink-sobre-escuro);
 }
 
 .safe-area-top {

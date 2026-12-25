@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { AlertTriangle, Check, Download, Users } from 'lucide-react';
 import { CATEGORY_MAP } from '../domain/categories';
 import { formatBRL } from '../domain/money';
@@ -82,21 +83,22 @@ export function ImportView({
 
   if (decoded.error || !decoded.payload) {
     return (
-      <div className="px-4 py-10 space-y-4 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]">
+      <div className="px-4 py-12 space-y-4 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] shadow-warm-sm">
           <AlertTriangle size={24} />
         </div>
         <h1 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
           Link inválido
         </h1>
         <p className="text-sm text-[var(--ink-apoio)]">{decoded.error}</p>
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.96 }}
           onClick={onCancel}
-          className="min-h-12 rounded-xl bg-[var(--brand-feira)] px-5 font-medium text-white"
+          className="min-h-12 rounded-2xl bg-[var(--espresso)] px-6 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm"
         >
           Voltar para o início
-        </button>
+        </motion.button>
       </div>
     );
   }
@@ -114,31 +116,33 @@ export function ImportView({
         </p>
       </header>
 
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2">
-        <div className="font-display text-lg font-bold text-[var(--ink-cupom)]">
+      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-2 shadow-warm-hero">
+        <div className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
           {p.t}
         </div>
-        <div className="flex flex-wrap gap-3 text-xs text-[var(--ink-apoio)] tabular-nums">
+        <div className="flex flex-wrap gap-3 text-xs text-[var(--ink-sobre-escuro)]/80 tabular-nums">
           <span className="inline-flex items-center gap-1">
-            <Users size={13} />
+            <Users size={13} className="text-[var(--gold-bright)]" />
             {p.h} {p.h === 1 ? 'pessoa' : 'pessoas'}
           </span>
-          <span>Meta: {formatBRL(p.b)}</span>
+          <span className="font-semibold text-[var(--gold-bright)]">
+            Meta: {formatBRL(p.b)}
+          </span>
           <span>Foco: {FOCUS_PRESETS[p.f].shortName}</span>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
-        <div className="border-b border-[var(--border-etiqueta)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-apoio)]">
+      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+        <div className="border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/50 px-4 py-2.5 text-xs font-semibold text-[var(--ink-apoio)]">
           {p.i.length} {p.i.length === 1 ? 'item incluído' : 'itens incluídos'}
         </div>
-        <ul className="max-h-72 overflow-y-auto divide-y divide-[var(--border-etiqueta)]">
+        <ul className="max-h-72 overflow-y-auto divide-y divide-[var(--border-etiqueta)]/70">
           {p.i.map((row, idx) => (
             <li
               key={`${row.n}-${idx}`}
-              className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm"
+              className="flex items-center justify-between gap-2 px-4 py-3 text-sm"
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <CategoryIcon categoryId={row.c} size={15} className="shrink-0" />
                 <span className="truncate font-medium text-[var(--ink-cupom)]">
                   {row.n}
@@ -161,24 +165,30 @@ export function ImportView({
         </p>
       )}
 
-      <div className="space-y-2">
-        <button
+      <div className="space-y-2.5">
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.97 }}
           disabled={isImporting}
           onClick={() => void handleImport()}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-feira)] px-4 font-medium text-white active:bg-[var(--brand-feira-hover)] disabled:opacity-50"
+          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:bg-[var(--espresso-soft)] disabled:opacity-50"
         >
-          {isImporting ? <Download size={18} /> : <Check size={18} />}
+          {isImporting ? (
+            <Download size={18} className="text-[var(--gold-bright)]" />
+          ) : (
+            <Check size={18} className="text-[var(--gold-bright)]" />
+          )}
           <span>Importar como nova compra</span>
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.98 }}
           onClick={onCancel}
-          className="min-h-12 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-sm font-medium text-[var(--ink-apoio)]"
+          className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-sm font-medium text-[var(--ink-apoio)]"
         >
           Cancelar
-        </button>
+        </motion.button>
       </div>
     </div>
   );

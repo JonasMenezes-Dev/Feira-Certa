@@ -35,8 +35,8 @@ export default defineConfig(({ mode }) => {
           scope: base,
           display: 'standalone',
           orientation: 'portrait',
-          theme_color: '#0F4C3A',
-          background_color: '#F5F7F6',
+          theme_color: '#2B1B12',
+          background_color: '#F4EBE0',
           icons: [
             {
               src: 'icons/icon-192.png',

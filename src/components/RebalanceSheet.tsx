@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowRight, Check, Scale, X } from 'lucide-react';
 import { suggestRebalance, type CategorySpendSnapshot } from '../domain/budgetEngine';
 import { CATEGORY_MAP } from '../domain/categories';
@@ -45,21 +46,31 @@ export function RebalanceSheet({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C110B]/55 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
+      <motion.div
         role="dialog"
         aria-modal="true"
         aria-label="Rebalancear orçamento"
-        className="w-full max-w-[430px] rounded-t-2xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 pt-4 pb-[calc(1.25rem+var(--safe-bottom))]"
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+        className="w-full max-w-[430px] rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 pt-3 pb-[calc(1.25rem+var(--safe-bottom))] shadow-warm-hero"
       >
+        <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+
         <div className="flex items-center justify-between pb-3 border-b border-[var(--border-etiqueta)]">
           <div className="flex items-center gap-2">
-            <Scale size={20} className="text-[var(--brand-feira)]" />
+            <Scale size={20} className="text-[var(--gold)]" />
             <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
               Rebalancear categorias
             </h2>
@@ -68,7 +79,7 @@ export function RebalanceSheet({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--ink-apoio)] hover:bg-[var(--bg-gondola)]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
           >
             <X size={20} />
           </button>
@@ -85,12 +96,12 @@ export function RebalanceSheet({
           </p>
 
           {suggestion.transfers.length === 0 ? (
-            <div className="rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] p-3.5 text-sm text-[var(--ink-apoio)]">
+            <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] p-3.5 text-sm text-[var(--ink-apoio)]">
               Não há sobras livres nas outras categorias sem comprometer itens pendentes
               da lista. Você pode ajustar o orçamento total na aba Plano.
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--border-etiqueta)] rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]">
+            <ul className="divide-y divide-[var(--border-etiqueta)]/70 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] overflow-hidden">
               {suggestion.transfers.map((t) => {
                 const fromMeta = CATEGORY_MAP[t.fromCategoryId];
                 return (
@@ -103,12 +114,15 @@ export function RebalanceSheet({
                       <span className="truncate font-medium text-[var(--ink-cupom)]">
                         {fromMeta.shortName}
                       </span>
-                      <ArrowRight size={14} className="shrink-0 text-[var(--ink-apoio)]" />
-                      <span className="truncate font-medium text-[var(--brand-feira)]">
+                      <ArrowRight
+                        size={14}
+                        className="shrink-0 text-[var(--ink-apoio)]"
+                      />
+                      <span className="truncate font-semibold text-[var(--gold)]">
                         {targetMeta.shortName}
                       </span>
                     </div>
-                    <span className="shrink-0 font-semibold tabular-nums text-[var(--ink-cupom)]">
+                    <span className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
                       {formatBRL(t.amountCentavos)}
                     </span>
                   </li>
@@ -126,24 +140,26 @@ export function RebalanceSheet({
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={onClose}
-            className="min-h-12 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-sm font-medium text-[var(--ink-apoio)]"
+            className="min-h-12 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-sm font-medium text-[var(--ink-apoio)]"
           >
             Agora não
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             disabled={suggestion.transfers.length === 0 || isApplying}
             onClick={() => void handleApply()}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-feira)] px-4 text-sm font-medium text-white active:bg-[var(--brand-feira-hover)] disabled:opacity-40"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)] disabled:opacity-40"
           >
-            <Check size={16} />
+            <Check size={16} className="text-[var(--gold-bright)]" />
             <span>Aplicar ajuste</span>
-          </button>
+          </motion.button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
