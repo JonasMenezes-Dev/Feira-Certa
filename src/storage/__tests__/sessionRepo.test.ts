@@ -7,7 +7,9 @@ import {
   cloneSessionForNewMonth,
   completeSession,
   createSession,
+  getLearnedCategoriesMap,
   getSessionWithDetails,
+  saveLearnedCategory,
   updateItem,
 } from '../sessionRepo';
 import {
@@ -137,5 +139,21 @@ describe('sessionRepo & share — Persistência ACID, Idempotência e Compartilh
     );
     expect(waText).toContain('Feira Certa');
     expect(waText).toContain('R$ 10,20');
+  });
+
+  it('persiste e recupera categorias aprendidas localmente (Dexie v2)', async () => {
+    testDb = new FeiraCertaDatabase(`test-learned-${Date.now()}`);
+
+    await saveLearnedCategory('2x Ração do Thor 3kg', 'outros', testDb);
+    await saveLearnedCategory('Creme de Leite 200g', 'mercearia', testDb);
+
+    const learnedMap = await getLearnedCategoriesMap(testDb);
+    expect(learnedMap.get('racao do thor')).toBe('outros');
+    expect(learnedMap.get('creme de leite')).toBe('mercearia');
+
+    // Sobrescreve aprendizado existente
+    await saveLearnedCategory('Creme de leite', 'laticinios', testDb);
+    const updatedMap = await getLearnedCategoriesMap(testDb);
+    expect(updatedMap.get('creme de leite')).toBe('laticinios');
   });
 });

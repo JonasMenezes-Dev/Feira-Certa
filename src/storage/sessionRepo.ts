@@ -1,5 +1,6 @@
 import { generateCategoryBudgets } from '../domain/budgetEngine';
 import { CATEGORY_IDS } from '../domain/categories';
+import { normalizeProductKey } from '../domain/categorizer';
 import { normalizeItemName } from '../domain/listParser';
 import {
   assertValidCentavos,
@@ -908,6 +909,38 @@ export async function getUserCategoryHistoryMap(
   const map: Record<string, CategoryId> = {};
   for (const entry of entries) {
     map[entry.normalizedName] = entry.categoryId;
+  }
+  return map;
+}
+
+/**
+ * Grava a preferência manual de categoria do usuário para um produto,
+ * permitindo que futuras entradas sejam auto-categorizadas instantaneamente.
+ */
+export async function saveLearnedCategory(
+  productName: string,
+  categoryId: CategoryId,
+  database: FeiraCertaDatabase = db,
+): Promise<void> {
+  const normalizedName = normalizeProductKey(productName);
+  if (!normalizedName) return;
+  await database.learnedCategories.put({
+    normalizedName,
+    categoryId,
+    updatedAt: Date.now(),
+  });
+}
+
+/**
+ * Retorna o mapa completo de categorias aprendidas pelo usuário.
+ */
+export async function getLearnedCategoriesMap(
+  database: FeiraCertaDatabase = db,
+): Promise<Map<string, CategoryId>> {
+  const entries = await database.learnedCategories.toArray();
+  const map = new Map<string, CategoryId>();
+  for (const entry of entries) {
+    map.set(entry.normalizedName, entry.categoryId);
   }
   return map;
 }

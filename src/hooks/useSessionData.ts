@@ -35,6 +35,7 @@ export interface ActiveSessionData {
   readonly items: readonly ShoppingItem[];
   readonly priceHistoryMap: Readonly<Record<string, Centavos>>;
   readonly categoryHistoryMap: Readonly<Record<string, CategoryId>>;
+  readonly learnedCategoriesMap: ReadonlyMap<string, CategoryId>;
   readonly inCartCentavos: Centavos;
   readonly pendingEstimatedCentavos: Centavos;
   readonly pendingWithoutEstimateCount: number;
@@ -85,7 +86,23 @@ function estimatePendingItemCentavos(
   });
 }
 
+export function useLearnedCategories(): ReadonlyMap<string, CategoryId> {
+  const learnedRaw = useLiveQuery(async () => {
+    return db.learnedCategories.toArray();
+  }, []);
+
+  return useMemo(() => {
+    const map = new Map<string, CategoryId>();
+    if (!learnedRaw) return map;
+    for (const entry of learnedRaw) {
+      map.set(entry.normalizedName, entry.categoryId);
+    }
+    return map;
+  }, [learnedRaw]);
+}
+
 export function useSessionData(selectedSessionId: string | null): ActiveSessionData {
+  const learnedCategoriesMap = useLearnedCategories();
   const sessionsRaw = useLiveQuery(async () => {
     const all = await db.sessions.toArray();
     return all
@@ -234,6 +251,7 @@ export function useSessionData(selectedSessionId: string | null): ActiveSessionD
       items,
       priceHistoryMap,
       categoryHistoryMap,
+      learnedCategoriesMap,
       inCartCentavos,
       pendingEstimatedCentavos,
       pendingWithoutEstimateCount,
@@ -248,5 +266,5 @@ export function useSessionData(selectedSessionId: string | null): ActiveSessionD
       categorySnapshots,
       overBudgetCategories,
     };
-  }, [sessionsRaw, activeSession, budgetsRaw, itemsRaw, historyRaw]);
+  }, [sessionsRaw, activeSession, budgetsRaw, itemsRaw, historyRaw, learnedCategoriesMap]);
 }

@@ -601,6 +601,7 @@ export function MarketView({
           defaultCategoryId={
             selectedCategory === 'all' ? 'mercearia' : selectedCategory
           }
+          learnedCategoriesMap={data.learnedCategoriesMap}
           categoryStats={categoryStats}
           onClose={() => setSheetState({ open: false, item: null })}
           onDeleted={onItemDeleted}
@@ -613,6 +614,7 @@ export function MarketView({
           sessionId={activeSession.id}
           existingItems={items}
           categoryHistoryMap={data.categoryHistoryMap}
+          learnedCategoriesMap={data.learnedCategoriesMap}
           onClose={() => setPasteModalOpen(false)}
         />
       )}

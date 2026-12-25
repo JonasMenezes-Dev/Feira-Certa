@@ -1,3 +1,4 @@
+import { classifyProduct } from './categorizer';
 import { calculateItemTotalCentavos, parseBRLToCentavos } from './money';
 import type {
   CategoryId,
@@ -62,125 +63,6 @@ const EMOJI_CATEGORY_HINTS: readonly (readonly [RegExp, CategoryId])[] = [
   [/[🧼🧽🧹🧺]/u, 'limpeza'],
   [/[🧻🪥🧴🪒]/u, 'higiene'],
   [/[🍚🍝🥫🧂]/u, 'mercearia'],
-];
-
-/** Expressões compostas avaliadas ANTES de palavras isoladas (Seção 6, estágio 6). */
-const COMPOUND_CATEGORY_RULES: readonly (readonly [string, CategoryId])[] = [
-  ['creme de leite', 'laticinios'],
-  ['leite condensado', 'mercearia'],
-  ['leite de coco', 'mercearia'],
-  ['peito de peru', 'laticinios'],
-  ['peito de frango', 'acougue'],
-  ['coxa de frango', 'acougue'],
-  ['file de frango', 'acougue'],
-  ['carne moida', 'acougue'],
-  ['carne seca', 'acougue'],
-  ['agua sanitaria', 'limpeza'],
-  ['sabao em po', 'limpeza'],
-  ['sabao liquido', 'limpeza'],
-  ['papel higienico', 'higiene'],
-  ['papel toalha', 'limpeza'],
-  ['creme dental', 'higiene'],
-  ['pasta de dente', 'higiene'],
-  ['fio dental', 'higiene'],
-  ['escova de dente', 'higiene'],
-  ['pao de queijo', 'padaria'],
-  ['pao de forma', 'padaria'],
-  ['pao frances', 'padaria'],
-  ['molho de tomate', 'mercearia'],
-  ['extrato de tomate', 'mercearia'],
-  ['oleo de soja', 'mercearia'],
-  ['azeite de oliva', 'mercearia'],
-  ['farinha de trigo', 'mercearia'],
-  ['queijo mussarela', 'laticinios'],
-  ['queijo prato', 'laticinios'],
-  ['queijo minas', 'laticinios'],
-  ['queijo ralado', 'laticinios'],
-  ['agua mineral', 'bebidas'],
-  ['agua com gas', 'bebidas'],
-  ['suco de', 'bebidas'],
-  ['cha mate', 'bebidas'],
-  ['saco de lixo', 'limpeza'],
-  ['esponja de aco', 'limpeza'],
-  ['bombril', 'limpeza'],
-];
-
-const KEYWORD_CATEGORY_RULES: readonly (readonly [CategoryId, readonly string[]])[] = [
-  [
-    'acougue',
-    [
-      'patinho', 'picanha', 'alcatra', 'acem', 'musculo', 'paleta', 'coxao',
-      'contrafile', 'maminha', 'fraldinha', 'costela', 'cupim', 'lagarto',
-      'frango', 'sobrecoxa', 'asa', 'salsicha', 'linguica', 'bacon', 'calabresa',
-      'lombo', 'bisteca', 'pernil', 'porco', 'suino', 'peixe', 'tilapia',
-      'salmao', 'merluza', 'sardinha', 'ovo', 'ovos', 'carne', 'bife', 'hamburguer',
-    ],
-  ],
-  [
-    'laticinios',
-    [
-      'leite', 'mussarela', 'queijo', 'requeijao', 'manteiga', 'margarina',
-      'iogurte', 'presunto', 'mortadela', 'salame', 'ricota', 'nata',
-      'chantilly', 'danone', 'yakult', 'coalhada', 'cheddar', 'parmesao',
-    ],
-  ],
-  [
-    'padaria',
-    [
-      'pao', 'aveia', 'achocolatado', 'toddy', 'nescau', 'granola', 'cereal',
-      'sucrilhos', 'bolo', 'torrada', 'bisnaguinha', 'biscoito', 'bolacha',
-      'croissant', 'sonho', 'brioche', 'tapioca', 'cuscuz', 'geleia', 'mel',
-    ],
-  ],
-  [
-    'mercearia',
-    [
-      'arroz', 'feijao', 'macarrao', 'espaguete', 'cafe', 'acucar', 'oleo',
-      'azeite', 'sal', 'farinha', 'fuba', 'amido', 'maizena', 'vinagre',
-      'tempero', 'caldo', 'shoyu', 'ketchup', 'mostarda', 'maionese', 'atum',
-      'milho', 'ervilha', 'azeitona', 'palmito', 'fermento', 'pipoca',
-      'lentilha', 'grao de bico', 'chocolate', 'cacau', 'gelatina', 'pudim',
-      'miojo', 'molho', 'extrato',
-    ],
-  ],
-  [
-    'hortifruti',
-    [
-      'tomate', 'batata', 'cebola', 'alho', 'cenoura', 'beterraba', 'chuchu',
-      'abobrinha', 'abobora', 'pepino', 'pimentao', 'alface', 'rucula', 'couve',
-      'repolho', 'brocolis', 'espinafre', 'cheiro verde', 'coentro', 'salsinha',
-      'cebolinha', 'banana', 'maca', 'laranja', 'limao', 'mamao', 'melancia',
-      'melao', 'uva', 'morango', 'abacaxi', 'manga', 'pera', 'kiwi', 'abacate',
-      'goiaba', 'tangerina', 'mexerica', 'mandioca', 'inhame', 'quiabo', 'vagem',
-    ],
-  ],
-  [
-    'bebidas',
-    [
-      'refrigerante', 'coca', 'guarana', 'fanta', 'sprite', 'pepsi', 'suco',
-      'cerveja', 'vinho', 'agua', 'energetico', 'isotonico', 'gatorade',
-      'cha', 'h2oh', 'schweppes', 'tonica', 'kombucha',
-    ],
-  ],
-  [
-    'limpeza',
-    [
-      'detergente', 'sabao', 'amaciante', 'desinfetante', 'alvejante',
-      'cloro', 'candida', 'multiuso', 'veja', 'esponja', 'bucha', 'vassoura',
-      'rodo', 'pano', 'flanela', 'limpa vidro', 'lustra moveis', 'inseticida',
-      'naftalina', 'alcool', 'papel aluminio', 'filme pvc', 'guardanapo',
-      'saco lixo', 'desengordurante', 'saponaceo',
-    ],
-  ],
-  [
-    'higiene',
-    [
-      'sabonete', 'shampoo', 'condicionador', 'desodorante', 'absorvente',
-      'fralda', 'algodao', 'cotonete', 'lenco umedecido', 'barbear',
-      'gilete', 'prestobarba', 'hidratante', 'protetor solar', 'enxaguante',
-      'listerine', 'escova', 'pente', 'perfume', 'talco', 'acetona',
-    ],
-  ],
 ];
 
 const PACKAGED_PRODUCT_HINTS: readonly string[] = [
@@ -256,42 +138,28 @@ function splitSegmentSafely(line: string): string[] {
 }
 
 function classifyItem(
+  displayName: string,
   normalizedName: string,
+  learnedMap?: ReadonlyMap<string, CategoryId>,
   userHistoryCategories?: Readonly<Record<string, CategoryId>>,
   hintCategory?: CategoryId | null,
 ): { categoryId: CategoryId; confidence: 'high' | 'medium' | 'low' } {
-  // 1. Expressões compostas
-  for (const [phrase, catId] of COMPOUND_CATEGORY_RULES) {
-    if (normalizedName.includes(phrase)) {
-      return { categoryId: catId, confidence: 'high' };
-    }
+  const result = classifyProduct(displayName, learnedMap);
+  if (result.source === 'learned' || result.source === 'rule') {
+    return { categoryId: result.categoryId, confidence: 'high' };
   }
 
-  // 2. Palavras-chave / radicais
-  const tokens = normalizedName.split(' ');
-  for (const [catId, keywords] of KEYWORD_CATEGORY_RULES) {
-    for (const kw of keywords) {
-      if (kw.includes(' ')) {
-        if (normalizedName.includes(kw)) {
-          return { categoryId: catId, confidence: 'high' };
-        }
-      } else if (tokens.includes(kw) || tokens.some((t) => t.startsWith(kw) && t.length <= kw.length + 2)) {
-        return { categoryId: catId, confidence: 'high' };
-      }
-    }
-  }
-
-  // 3. Histórico local do usuário
+  // Fallback 1: histórico legado de preços
   if (userHistoryCategories && userHistoryCategories[normalizedName]) {
     return { categoryId: userHistoryCategories[normalizedName], confidence: 'medium' };
   }
 
-  // 4. Hint de seção ou emoji
+  // Fallback 2: hint de seção ou emoji
   if (hintCategory) {
     return { categoryId: hintCategory, confidence: 'medium' };
   }
 
-  // 5. Fallback
+  // Fallback 3: outros
   return { categoryId: 'outros', confidence: 'low' };
 }
 
@@ -334,6 +202,7 @@ function isWeighableProduct(normalized: string, categoryId: CategoryId): boolean
 
 export interface ParseListOptions {
   readonly existingDedupeKeys?: ReadonlySet<string>;
+  readonly learnedMap?: ReadonlyMap<string, CategoryId>;
   readonly userHistoryCategories?: Readonly<Record<string, CategoryId>>;
 }
 
@@ -520,7 +389,9 @@ export function parseWhatsAppList(
 
       // Estágio 6: Auto-categorização
       const { categoryId, confidence } = classifyItem(
+        fixedName,
         normalizedName,
+        options?.learnedMap,
         options?.userHistoryCategories,
         emojiHint ?? currentSectionHint,
       );

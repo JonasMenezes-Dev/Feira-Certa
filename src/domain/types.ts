@@ -114,6 +114,12 @@ export interface PriceHistoryEntry {
   readonly idempotencyKey: string;
 }
 
+export interface LearnedCategoryEntry {
+  readonly normalizedName: string;
+  readonly categoryId: CategoryId;
+  readonly updatedAt: number;
+}
+
 export interface FocusPreset {
   readonly id: FocusModeId;
   readonly name: string;

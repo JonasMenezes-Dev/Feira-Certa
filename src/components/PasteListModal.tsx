@@ -4,13 +4,15 @@ import { CATEGORY_IDS, CATEGORY_MAP } from '../domain/categories';
 import { parseWhatsAppList } from '../domain/listParser';
 import { formatBRL } from '../domain/money';
 import type { CategoryId, ParsedListItem, ShoppingItem } from '../domain/types';
-import { addParsedItems } from '../storage/sessionRepo';
+import { useLearnedCategories } from '../hooks/useSessionData';
+import { addParsedItems, saveLearnedCategory } from '../storage/sessionRepo';
 import { CategoryIcon } from './CategoryIcon';
 
 interface PasteListModalProps {
   readonly sessionId: string;
   readonly existingItems: readonly ShoppingItem[];
   readonly categoryHistoryMap: Readonly<Record<string, CategoryId>>;
+  readonly learnedCategoriesMap?: ReadonlyMap<string, CategoryId>;
   readonly onClose: () => void;
   readonly onImported?: (count: number) => void;
 }
@@ -19,9 +21,12 @@ export function PasteListModal({
   sessionId,
   existingItems,
   categoryHistoryMap,
+  learnedCategoriesMap,
   onClose,
   onImported,
 }: PasteListModalProps) {
+  const liveLearnedMap = useLearnedCategories();
+  const learnedMap = learnedCategoriesMap ?? liveLearnedMap;
   const [rawText, setRawText] = useState('');
   const [categoryOverrides, setCategoryOverrides] = useState<
     Record<number, CategoryId>
@@ -42,9 +47,10 @@ export function PasteListModal({
     () =>
       parseWhatsAppList(rawText, {
         existingDedupeKeys,
+        learnedMap,
         userHistoryCategories: categoryHistoryMap,
       }),
-    [rawText, existingDedupeKeys, categoryHistoryMap],
+    [rawText, existingDedupeKeys, learnedMap, categoryHistoryMap],
   );
 
   const resolvedItems: readonly ParsedListItem[] = useMemo(
@@ -88,10 +94,11 @@ export function PasteListModal({
     }
   };
 
-  const cycleCategory = (index: number, current: CategoryId) => {
+  const cycleCategory = (index: number, itemName: string, current: CategoryId) => {
     const pos = CATEGORY_IDS.indexOf(current);
     const next = CATEGORY_IDS[(pos + 1) % CATEGORY_IDS.length] ?? 'outros';
     setCategoryOverrides((prev) => ({ ...prev, [index]: next }));
+    void saveLearnedCategory(itemName, next);
   };
 
   const handleConfirm = async () => {
@@ -240,7 +247,7 @@ export function PasteListModal({
 
                       <button
                         type="button"
-                        onClick={() => cycleCategory(idx, item.categoryId)}
+                        onClick={() => cycleCategory(idx, item.name, item.categoryId)}
                         className="flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 text-xs font-medium text-[var(--ink-cupom)] active:bg-[var(--border-etiqueta)]"
                       >
                         <CategoryIcon categoryId={item.categoryId} size={13} />

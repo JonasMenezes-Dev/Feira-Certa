@@ -13,6 +13,10 @@ import {
 import { getBudgetStatus } from '../domain/budgetEngine';
 import { CATEGORIES, CATEGORY_MAP } from '../domain/categories';
 import {
+  classifyProduct,
+  type ClassificationSource,
+} from '../domain/categorizer';
+import {
   calculateItemTotalCentavos,
   formatBRL,
   MAX_QUANTITY,
@@ -26,9 +30,13 @@ import type {
   PromoRule,
   ShoppingItem,
 } from '../domain/types';
-import type { CategoryLiveStat } from '../hooks/useSessionData';
+import {
+  useLearnedCategories,
+  type CategoryLiveStat,
+} from '../hooks/useSessionData';
 import {
   addItem,
+  saveLearnedCategory,
   skipItem,
   softDeleteItem,
   updateItem,
@@ -42,6 +50,7 @@ interface QuickEntrySheetProps {
   readonly sessionId: string;
   readonly item: ShoppingItem | null; // null => novo item
   readonly defaultCategoryId?: CategoryId;
+  readonly learnedCategoriesMap?: ReadonlyMap<string, CategoryId>;
   readonly categoryStats: Readonly<Record<CategoryId, CategoryLiveStat>>;
   readonly onClose: () => void;
   readonly onDeleted?: (itemId: string, itemName: string) => void;
@@ -65,16 +74,48 @@ export function QuickEntrySheet({
   sessionId,
   item,
   defaultCategoryId = 'mercearia',
+  learnedCategoriesMap,
   categoryStats,
   onClose,
   onDeleted,
 }: QuickEntrySheetProps) {
   const isEditing = item !== null;
+  const liveLearnedMap = useLearnedCategories();
+  const learnedMap = learnedCategoriesMap ?? liveLearnedMap;
 
   const [name, setName] = useState(item?.name ?? '');
-  const [categoryId, setCategoryId] = useState<CategoryId>(
-    item?.categoryId ?? defaultCategoryId,
-  );
+  const [manualCategoryId, setManualCategoryId] = useState<CategoryId | null>(null);
+  const [hasEditedName, setHasEditedName] = useState(false);
+  const [isCategoryPickerOpen, setIsCategoryPickerOpen] = useState(false);
+
+  const autoClassification = useMemo(() => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      return {
+        categoryId: item?.categoryId ?? defaultCategoryId,
+        source: 'fallback' as ClassificationSource,
+      };
+    }
+    return classifyProduct(trimmed, learnedMap);
+  }, [name, learnedMap, item?.categoryId, defaultCategoryId]);
+
+  const categoryId: CategoryId =
+    manualCategoryId !== null
+      ? manualCategoryId
+      : isEditing && !hasEditedName
+        ? item.categoryId
+        : autoClassification.categoryId;
+
+  const categoryBadgeLabel: string =
+    manualCategoryId !== null
+      ? 'manual'
+      : isEditing && !hasEditedName
+        ? autoClassification.source === 'learned'
+          ? 'aprendido'
+          : 'automático'
+        : autoClassification.source === 'learned'
+          ? 'aprendido'
+          : 'automático';
   const [activeTab, setActiveTab] = useState<EntryTab>(
     item?.pricingType === 'weight' ? 'weight' : 'unit',
   );
@@ -245,6 +286,10 @@ export function QuickEntrySheet({
           ? priceCentavos
           : null;
 
+      if (manualCategoryId !== null) {
+        await saveLearnedCategory(trimmedName, manualCategoryId);
+      }
+
       if (isEditing && item) {
         await updateItem(item.id, {
           name: trimmedName,
@@ -323,23 +368,79 @@ export function QuickEntrySheet({
         className="w-full max-w-[430px] max-h-[92dvh] overflow-y-auto rounded-t-2xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))]"
       >
         {/* Cabeçalho */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 py-3">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Nome do produto (ex.: Creme de leite)"
-            autoFocus={!isEditing}
-            className="min-h-11 flex-1 rounded-lg border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--brand-feira)] focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-apoio)] hover:bg-[var(--bg-gondola)]"
-          >
-            <X size={20} />
-          </button>
+        <div className="sticky top-0 z-10 border-b border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 py-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setHasEditedName(true);
+              }}
+              placeholder="Nome do produto (ex.: Creme de leite)"
+              autoFocus={!isEditing}
+              className="min-h-11 flex-1 rounded-lg border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--brand-feira)] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-apoio)] hover:bg-[var(--bg-gondola)]"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Pílula discreta de auto-categorização + Trocar sob demanda */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 py-1 text-xs text-[var(--ink-cupom)]">
+              <CategoryIcon categoryId={categoryId} size={14} />
+              <span className="truncate font-medium">
+                {CATEGORY_MAP[categoryId].name}
+              </span>
+              <span className="shrink-0 text-[var(--ink-apoio)]">
+                · {categoryBadgeLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCategoryPickerOpen((open) => !open)}
+              aria-expanded={isCategoryPickerOpen}
+              className="min-h-8 shrink-0 rounded-lg px-2 text-xs font-semibold text-[var(--brand-feira)] hover:bg-[var(--status-saudavel-bg)]"
+            >
+              {isCategoryPickerOpen ? 'Fechar' : 'Trocar'}
+            </button>
+          </div>
+
+          {isCategoryPickerOpen && (
+            <div className="grid grid-cols-3 gap-1.5 pt-1">
+              {CATEGORIES.map((cat) => {
+                const selected = cat.id === categoryId;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setManualCategoryId(cat.id);
+                      setIsCategoryPickerOpen(false);
+                      const trimmed = name.trim();
+                      if (trimmed) {
+                        void saveLearnedCategory(trimmed, cat.id);
+                      }
+                    }}
+                    className={`flex min-h-10 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-medium transition-colors ${
+                      selected
+                        ? 'border-[var(--brand-feira)] bg-[var(--brand-feira)] text-white'
+                        : 'border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:bg-[var(--border-etiqueta)]'
+                    }`}
+                  >
+                    {!selected && <CategoryIcon categoryId={cat.id} size={13} />}
+                    <span className="truncate">{cat.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="px-4 pt-3 space-y-3">
@@ -640,33 +741,6 @@ export function QuickEntrySheet({
               )}
             </div>
           )}
-
-          {/* Seletor de categoria */}
-          <div>
-            <div className="mb-1.5 text-xs font-medium text-[var(--ink-apoio)]">
-              Categoria
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {CATEGORIES.map((cat) => {
-                const selected = cat.id === categoryId;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategoryId(cat.id)}
-                    className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
-                      selected
-                        ? 'border-[var(--brand-feira)] bg-[var(--brand-feira)] text-white'
-                        : 'border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
-                    }`}
-                  >
-                    {!selected && <CategoryIcon categoryId={cat.id} size={15} />}
-                    <span>{cat.shortName}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           {/* Prévia instantânea de impacto na categoria */}
           <div className={`rounded-xl px-3 py-2 text-xs font-medium tabular-nums ${impactColor}`}>
