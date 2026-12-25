@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  /* Paleta canônica Feira Certa (Seção 4.2) */
+  --bg-gondola: #F5F7F6;
+  --surface-folha: #FFFFFF;
+  --ink-cupom: #18201E;
+  --ink-apoio: #4B5B56;
+  --border-etiqueta: #D8E0DC;
+  --brand-feira: #0F4C3A;
+  --brand-feira-hover: #0B3A2C;
+
+  /* Estados semânticos WCAG AA+ */
+  --status-saudavel: #157A4B;
+  --status-saudavel-bg: #E8F5EE;
+  --status-atencao: #B45309;
+  --status-atencao-bg: #FEF3E2;
+  --status-estouro: #B91C1C;
+  --status-estouro-bg: #FDECEC;
+
+  /* Tipografia */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+
+  /* Safe areas iOS / Android */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-gondola);
+    color: var(--ink-cupom);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-gondola);
+    color: var(--ink-cupom);
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  input, select, textarea, button {
+    font-size: 16px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.safe-area-top {
+  padding-top: var(--safe-top);
+}
+
+.safe-area-bottom {
+  padding-bottom: var(--safe-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
