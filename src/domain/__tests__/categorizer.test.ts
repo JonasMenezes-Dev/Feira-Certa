@@ -179,4 +179,114 @@ describe('categorizer.ts — Motor de Auto-Categorização Brasileira', () => {
       source: 'fallback',
     });
   });
+
+  it('cobre ampla gama de alimentos, marcas brasileiras e pegadinhas regionais offline', () => {
+    const expandedCases: readonly (readonly [string, CategoryId])[] = [
+      // Hortifruti regional & milho espiga vs lata
+      ['Jiló fresco', 'hortifruti'],
+      ['Maxixe', 'hortifruti'],
+      ['Abacate manteiga', 'hortifruti'],
+      ['Pitaya rosa', 'hortifruti'],
+      ['Tangerina murcote', 'hortifruti'],
+      ['Cheiro-verde', 'hortifruti'],
+      ['Milho verde espiga', 'hortifruti'],
+      ['Milho verde em lata', 'mercearia'],
+
+      // Açougue, peixaria e congelados
+      ['Filezinho sassami', 'acougue'],
+      ['Bisteca suína', 'acougue'],
+      ['Costelinha suína', 'acougue'],
+      ['Copa lombo', 'acougue'],
+      ['Salmão fresco', 'acougue'],
+      ['Filé de merluza', 'acougue'],
+      ['Sardinha fresca', 'acougue'],
+      ['Sardinha em lata', 'mercearia'],
+      ['Kani kama', 'acougue'],
+      ['Steak de frango', 'acougue'],
+
+      // Mercearia & temperos
+      ['Orégano 20g', 'mercearia'],
+      ['Páprica defumada', 'mercearia'],
+      ['Cominho em pó', 'mercearia'],
+      ['Açafrão da terra', 'mercearia'],
+      ['Pimenta do reino', 'mercearia'],
+      ['Colorau', 'mercearia'],
+      ['Folha de louro', 'mercearia'],
+      ['Passata de tomate', 'mercearia'],
+      ['Farofa pronta Yoki', 'mercearia'],
+      ['Farinha panko', 'mercearia'],
+      ['Farinha de trigo', 'mercearia'],
+      ['Fubá mimoso', 'mercearia'],
+      ['Canjica branca', 'mercearia'],
+      ['Creme de cebola', 'mercearia'],
+      ['Caldo de carne', 'mercearia'],
+      ['Goiabada cascão', 'mercearia'],
+      ['Doce de leite', 'mercearia'],
+      ['Paçoca rolha', 'mercearia'],
+      ['Café Pilão 500g', 'mercearia'],
+      ['Café Melitta', 'mercearia'],
+      ['Café 3 Corações', 'mercearia'],
+      ['Filtro de papel 103', 'mercearia'],
+
+      // Laticínios
+      ['Leite Ninho', 'laticinios'],
+      ['Leite Piracanjuba', 'laticinios'],
+      ['Leite Italac', 'laticinios'],
+      ['Queijo minas frescal', 'laticinios'],
+      ['Queijo coalho espeto', 'laticinios'],
+      ['Queijo brie', 'laticinios'],
+      ['Queijo gorgonzola', 'laticinios'],
+      ['Coalhada integral', 'laticinios'],
+      ['Kefir natural', 'laticinios'],
+      ['Petit suisse Chambinho', 'laticinios'],
+      ['Manteiga Aviação', 'laticinios'],
+
+      // Padaria
+      ['Pão australiano', 'padaria'],
+      ['Pão brioche', 'padaria'],
+      ['Biscoito de polvilho', 'padaria'],
+      ['Cuca alemã', 'padaria'],
+      ['Panetone Bauducco', 'padaria'],
+      ['Tapioca pronta', 'padaria'],
+      ['Torrada Bauducco', 'padaria'],
+      ['Pão de alho', 'padaria'],
+
+      // Bebidas
+      ['Mate Leão 1,5L', 'bebidas'],
+      ['H2OH limão', 'bebidas'],
+      ['Sukita laranja 2L', 'bebidas'],
+      ['Água tônica', 'bebidas'],
+      ['Kombucha gengibre', 'bebidas'],
+      ['Suco integral de uva', 'bebidas'],
+
+      // Limpeza
+      ['Lysoform spray', 'limpeza'],
+      ['Pato Purific', 'limpeza'],
+      ['Brilho alumínio', 'limpeza'],
+      ['Álcool em gel 70%', 'limpeza'],
+      ['Fósforo Paraná', 'limpeza'],
+      ['Vela branca', 'limpeza'],
+      ['Prendedor de roupa', 'limpeza'],
+      ['Balde 15L', 'limpeza'],
+
+      // Higiene
+      ['Hidratante Nivea', 'higiene'],
+      ['Shampoo Pantene', 'higiene'],
+      ['Condicionador Elseve', 'higiene'],
+      ['Creme dental Sensodyne', 'higiene'],
+      ['Close Up menta', 'higiene'],
+      ['Sabonete líquido Johnson', 'higiene'],
+      ['Pomada assadura', 'higiene'],
+      ['Lenço de papel', 'higiene'],
+      ['Manteiga de cacau', 'higiene'],
+    ];
+
+    for (const [product, expected] of expandedCases) {
+      const result = classifyProduct(product);
+      expect(result, `Falhou para "${product}"`).toEqual({
+        categoryId: expected,
+        source: 'rule',
+      });
+    }
+  });
 });

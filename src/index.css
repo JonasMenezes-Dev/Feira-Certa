@@ -23,6 +23,13 @@
   --gold-bright: #E2B35B;
   --gold-soft: #F5E6C8;
 
+  /* Checklist Marrom da Paleta */
+  --check-done-bg: #3D271A;
+  --check-done-ink: #FAF3E8;
+  --check-pending-border: #9E7F69;
+  --check-badge-bg: #ECE0D1;
+  --check-badge-ink: #3D271A;
+
   /* Estados semânticos harmonizados (WCAG AA+) */
   --status-saudavel: #2E6B47;
   --status-saudavel-bg: #E4F0E8;

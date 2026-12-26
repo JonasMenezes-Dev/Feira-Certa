@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { BarChart3, ClipboardCheck, ShoppingCart, Undo2 } from 'lucide-react';
+import { AiAssistantSheet, type AiTab } from './components/AiAssistantSheet';
 import { ImportView } from './components/ImportView';
 import { MarketView } from './components/MarketView';
 import { PlanView } from './components/PlanView';
 import { PwaUpdateBanner } from './components/PwaUpdateBanner';
 import { RaioXView } from './components/RaioXView';
+import type { ParsedListItem } from './domain/types';
 import { useHashRoute, type AppRoute } from './hooks/useHashRoute';
 import { useSessionData } from './hooks/useSessionData';
-import { restoreItem } from './storage/sessionRepo';
+import { addParsedItems, restoreItem } from './storage/sessionRepo';
 
 const SELECTED_SESSION_STORAGE_KEY = 'feira-certa:selected-session-id';
 
@@ -33,6 +35,23 @@ export default function App() {
   }, []);
 
   const data = useSessionData(selectedSessionId);
+
+  // Assistente de IA opcional (Gemini BYOK)
+  const [aiSheetOpen, setAiSheetOpen] = useState(false);
+  const [aiInitialTab, setAiInitialTab] = useState<AiTab>('photo');
+
+  const openAiSheet = useCallback((tab: AiTab) => {
+    setAiInitialTab(tab);
+    setAiSheetOpen(true);
+  }, []);
+
+  const handleImportParsedItems = useCallback(
+    async (parsedItems: readonly ParsedListItem[]) => {
+      if (!data.activeSession || parsedItems.length === 0) return;
+      await addParsedItems(data.activeSession.id, parsedItems, 'sum');
+    },
+    [data.activeSession],
+  );
 
   // Toast "Desfazer" de 5s para exclusão de item
   const [undoToast, setUndoToast] = useState<{
@@ -83,10 +102,25 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh bg-[var(--bg-gondola)]">
-        <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--bg-gondola)] sm:border-x sm:border-[var(--border-etiqueta)] sm:shadow-warm-md">
-          <PwaUpdateBanner />
+        <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--bg-gondola)] sm:border-x sm:border-[var(--border-etiqueta)] sm:shadow-warm-md">
+          {/* Marca d'água oficial ultra-suave no fundo de todas as telas */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}logo-mark.png`}
+              alt=""
+              draggable={false}
+              className="h-[310px] w-[310px] object-contain opacity-[0.045] mix-blend-multiply"
+            />
+          </div>
 
-          <main className="flex-1 pb-[calc(5.25rem+var(--safe-bottom))]">
+          <div className="relative z-10">
+            <PwaUpdateBanner />
+          </div>
+
+          <main className="relative z-10 flex-1 pb-[calc(5.25rem+var(--safe-bottom))]">
             {data.isLoading ? (
               <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center">
                 <div className="h-9 w-9 animate-spin rounded-full border-2 border-[var(--border-etiqueta)] border-t-[var(--gold)]" />
@@ -117,6 +151,7 @@ export default function App() {
                       data={data}
                       onGoToPlan={() => navigate('plano')}
                       onItemDeleted={handleItemDeleted}
+                      onOpenAi={openAiSheet}
                     />
                   ) : route === 'raio-x' ? (
                     <RaioXView
@@ -124,6 +159,7 @@ export default function App() {
                       onSelectSession={handleSelectSession}
                       onGoToMarket={() => navigate('mercado')}
                       onGoToPlan={() => navigate('plano')}
+                      onOpenAi={openAiSheet}
                     />
                   ) : (
                     <PlanView
@@ -133,6 +169,7 @@ export default function App() {
                       inCartCentavos={data.inCartCentavos}
                       onSelectSession={handleSelectSession}
                       onGoToMarket={() => navigate('mercado')}
+                      onOpenAi={openAiSheet}
                     />
                   )}
                 </motion.div>
@@ -219,6 +256,17 @@ export default function App() {
               </div>
             </nav>
           )}
+          {/* Assistente IA opcional (Gemini) */}
+          <AiAssistantSheet
+            open={aiSheetOpen}
+            onClose={() => setAiSheetOpen(false)}
+            initialTab={aiInitialTab}
+            session={data.activeSession}
+            budgets={data.budgets}
+            items={data.items}
+            learnedMap={data.learnedCategoriesMap}
+            onImportItems={handleImportParsedItems}
+          />
         </div>
       </div>
     </MotionConfig>

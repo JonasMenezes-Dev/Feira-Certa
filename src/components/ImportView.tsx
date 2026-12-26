@@ -107,13 +107,22 @@ export function ImportView({
 
   return (
     <div className="px-4 pt-5 pb-8 space-y-4">
-      <header className="space-y-1">
-        <h1 className="font-display text-2xl font-bold text-[var(--ink-cupom)]">
-          Importar lista compartilhada
-        </h1>
-        <p className="text-sm text-[var(--ink-apoio)]">
-          Confira os dados recebidos antes de salvar no seu aparelho.
-        </p>
+      <header className="flex items-center gap-3">
+        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="Feira Certa"
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="min-w-0 space-y-0.5">
+          <h1 className="font-display text-2xl font-bold leading-tight text-[var(--ink-cupom)]">
+            Importar lista compartilhada
+          </h1>
+          <p className="text-sm text-[var(--ink-apoio)]">
+            Confira os dados recebidos antes de salvar no seu aparelho.
+          </p>
+        </div>
       </header>
 
       <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-2 shadow-warm-hero">

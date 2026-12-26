@@ -18,9 +18,8 @@ export default defineConfig(({ mode }) => {
         registerType: 'prompt',
         includeAssets: [
           '404.html',
-          'icons/icon-192.svg',
-          'icons/icon-512.svg',
-          'icons/apple-touch-icon.svg',
+          'logo.png',
+          'logo-mark.png',
           'icons/apple-touch-icon.png',
           'icons/icon-192.png',
           'icons/icon-512.png',
@@ -53,16 +52,6 @@ export default defineConfig(({ mode }) => {
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
-            },
-            {
-              src: 'icons/icon-192.svg',
-              sizes: '192x192',
-              type: 'image/svg+xml',
-            },
-            {
-              src: 'icons/icon-512.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
             },
           ],
         },

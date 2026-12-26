@@ -9,6 +9,7 @@ import {
   Scale,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import type { BudgetStatus, CategoryId, ShoppingItem } from '../domain/types';
 import type { ActiveSessionData } from '../hooks/useSessionData';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { toggleItemInCart, updateItem } from '../storage/sessionRepo';
+import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon } from './CategoryIcon';
 import { PasteListModal } from './PasteListModal';
 import { QuickEntrySheet } from './QuickEntrySheet';
@@ -27,6 +29,7 @@ interface MarketViewProps {
   readonly data: ActiveSessionData;
   readonly onGoToPlan: () => void;
   readonly onItemDeleted: (itemId: string, itemName: string) => void;
+  readonly onOpenAi: (tab: AiTab) => void;
 }
 
 function getHeroProgressColor(status: BudgetStatus): string {
@@ -79,6 +82,7 @@ export function MarketView({
   data,
   onGoToPlan,
   onItemDeleted,
+  onOpenAi,
 }: MarketViewProps) {
   const { activeSession, items, categoryStats, overBudgetCategories } = data;
   const wakeLock = useWakeLock();
@@ -143,8 +147,12 @@ export function MarketView({
   if (!activeSession) {
     return (
       <div className="px-4 py-14 text-center space-y-4">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
-          <ClipboardList size={26} />
+        <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="Feira Certa"
+            className="h-full w-full object-cover"
+          />
         </div>
         <h2 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
           Nenhuma compra ativa
@@ -186,6 +194,13 @@ export function MarketView({
           >
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-xs text-[var(--ink-sobre-escuro)]/75">
+                <span className="h-5 w-5 shrink-0 overflow-hidden rounded-md border border-[var(--gold)]/35 bg-[#EBE1D6]">
+                  <img
+                    src={`${import.meta.env.BASE_URL}logo.png`}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </span>
                 <span>No carrinho</span>
                 <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--gold-bright)]">
                   {data.inCartCount}/{data.totalActiveItemCount} itens
@@ -359,16 +374,27 @@ export function MarketView({
           )}
         </AnimatePresence>
 
-        {/* LINHA ÚNICA E LIMPA DE AÇÕES: Colar lista · Filtrar · Buscar */}
-        <div className="flex items-center gap-2">
+        {/* LINHA ÚNICA E LIMPA DE AÇÕES: Colar lista · ✦ IA · Filtrar · Buscar */}
+        <div className="flex items-center gap-1.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setPasteModalOpen(true)}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
-            <ClipboardList size={16} className="text-[var(--gold)]" />
+            <ClipboardList size={15} className="text-[var(--gold)]" />
             <span>Colar lista</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.95 }}
+            onClick={() => onOpenAi('photo')}
+            aria-label="Assistente IA (foto de lista ou pedido)"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-2.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+          >
+            <Sparkles size={14} className="text-[var(--gold)]" />
+            <span>IA</span>
           </motion.button>
 
           <motion.button
@@ -588,7 +614,7 @@ export function MarketView({
                           setSheetState({ open: true, item });
                         }
                       }}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/60 text-transparent transition-colors hover:border-[var(--gold)]"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-transparent transition-colors hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60"
                     >
                       <Check size={18} strokeWidth={2.6} />
                     </motion.button>
@@ -635,12 +661,21 @@ export function MarketView({
             <button
               type="button"
               onClick={() => setInCartCollapsed((c) => !c)}
-              className="flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--status-saudavel)]"
+              className="flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--check-badge-ink)]"
             >
-              <span>No carrinho ({inCartItems.length})</span>
+              <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gold)]/35 bg-[var(--check-badge-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--check-badge-ink)]">
+                  <Check size={13} strokeWidth={2.8} className="text-[var(--gold)]" />
+                  <span>No carrinho</span>
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-[var(--ink-apoio)]">
+                  ({inCartItems.length})
+                </span>
+              </span>
               <motion.span
                 animate={{ rotate: inCartCollapsed ? 0 : 180 }}
                 transition={{ duration: 0.18 }}
+                className="text-[var(--ink-apoio)]"
               >
                 <ChevronDown size={16} />
               </motion.span>
@@ -665,14 +700,14 @@ export function MarketView({
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         whileTap={{ scale: 0.985 }}
-                        className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/60 bg-[var(--surface-folha)]/75 px-3 py-2.5"
+                        className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--check-badge-bg)]/45 px-3 py-2.5"
                       >
                         <motion.button
                           type="button"
                           whileTap={{ scale: 0.86 }}
                           aria-label={`Remover ${item.name} do carrinho`}
                           onClick={() => void toggleItemInCart(item.id)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--status-saudavel)] text-white shadow-warm-sm"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--check-done-bg)] text-[var(--check-done-ink)] ring-1 ring-[var(--gold)]/35 shadow-warm-sm active:bg-[var(--espresso)]"
                         >
                           <Check size={18} strokeWidth={2.6} />
                         </motion.button>

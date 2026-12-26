@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Share2,
   ShoppingBasket,
+  Sparkles,
   Target,
   Upload,
   Users,
@@ -34,6 +35,7 @@ import {
   formatWhatsAppSummary,
   importBackupJson,
 } from '../storage/share';
+import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon } from './CategoryIcon';
 
 interface RaioXViewProps {
@@ -41,6 +43,7 @@ interface RaioXViewProps {
   readonly onSelectSession: (sessionId: string) => void;
   readonly onGoToMarket: () => void;
   readonly onGoToPlan: () => void;
+  readonly onOpenAi: (tab: AiTab) => void;
 }
 
 export function RaioXView({
@@ -48,6 +51,7 @@ export function RaioXView({
   onSelectSession,
   onGoToMarket,
   onGoToPlan,
+  onOpenAi,
 }: RaioXViewProps) {
   const { activeSession, budgets, items, categoryStats } = data;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -355,6 +359,31 @@ export function RaioXView({
           </div>
         )}
       </section>
+
+      {/* Gatilho elegante: Analisar compra com IA */}
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.97 }}
+        onClick={() => onOpenAi('raiox')}
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/85 px-4 py-3 text-left shadow-warm-sm"
+      >
+        <span className="flex items-center gap-2.5 min-w-0">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--espresso)] text-[var(--gold-bright)]">
+            <Sparkles size={17} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-[var(--espresso)]">
+              Analisar compra com IA
+            </span>
+            <span className="block text-xs text-[var(--ink-apoio)]">
+              Resumo inteligente e dicas de economia no carrinho
+            </span>
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full bg-[var(--espresso)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--espresso)]">
+          ✦ IA
+        </span>
+      </motion.button>
 
       {/* 4 INDICADORES EXPLICADOS (GRID 2×2 ACOLHEDOR) */}
       <section className="space-y-2.5">

@@ -38,11 +38,13 @@ import type {
   FocusModeId,
   ShoppingSession,
 } from '../domain/types';
+import { hasGeminiApiKey } from '../services/geminiAi';
 import {
   cloneSessionForNewMonth,
   createSession,
   updateSessionPlan,
 } from '../storage/sessionRepo';
+import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon } from './CategoryIcon';
 
 const MONTH_NAMES_PT: readonly string[] = [
@@ -78,6 +80,7 @@ interface PlanViewProps {
   readonly inCartCentavos: Centavos;
   readonly onSelectSession: (sessionId: string) => void;
   readonly onGoToMarket: () => void;
+  readonly onOpenAi: (tab: AiTab) => void;
 }
 
 export function PlanView({
@@ -87,6 +90,7 @@ export function PlanView({
   inCartCentavos,
   onSelectSession,
   onGoToMarket,
+  onOpenAi,
 }: PlanViewProps) {
   const defaultMonth = useMemo(() => getDefaultMonthInfo(), []);
 
@@ -261,18 +265,28 @@ export function PlanView({
     );
 
     const otherSessions = sessions.filter((s) => s.id !== activeSession.id);
+    const aiConfigured = hasGeminiApiKey();
 
     return (
       <div className="px-4 pt-4 pb-6 space-y-5">
-        {/* Cabeçalho Feira Certa */}
-        <header className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-cupom)]">
-              Feira Certa
-            </h1>
-            <p className="text-sm text-[var(--ink-apoio)]">
-              Plano do mês e metas por corredor
-            </p>
+        {/* Cabeçalho Feira Certa com Logo Oficial */}
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+              <img
+                src={`${import.meta.env.BASE_URL}logo.png`}
+                alt="Feira Certa"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-cupom)]">
+                Feira Certa
+              </h1>
+              <p className="truncate text-xs text-[var(--ink-apoio)]">
+                Plano do mês e metas por corredor
+              </p>
+            </div>
           </div>
           <motion.button
             type="button"
@@ -418,6 +432,40 @@ export function PlanView({
           </ul>
         </section>
 
+        {/* Card discreto: Superpoderes IA (Opcional) */}
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.98 }}
+          onClick={() => onOpenAi(aiConfigured ? 'prompt' : 'settings')}
+          className="flex w-full items-center justify-between gap-3 rounded-3xl border border-[var(--gold)]/40 bg-[var(--surface-folha)] px-4 py-3.5 text-left shadow-warm-sm"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)]">
+              <Sparkles size={19} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="truncate font-display text-sm font-bold text-[var(--ink-cupom)]">
+                  Superpoderes IA
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    aiConfigured
+                      ? 'bg-[var(--gold-soft)] text-[var(--espresso)] border border-[var(--gold)]/40'
+                      : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
+                  }`}
+                >
+                  {aiConfigured ? 'Ativa' : 'Configurar grátis'}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-xs text-[var(--ink-apoio)]">
+                Foto de lista, pedido solto e Raio-X inteligente (opcional)
+              </p>
+            </div>
+          </div>
+          <ArrowRight size={16} className="shrink-0 text-[var(--gold)]" />
+        </motion.button>
+
         {/* Histórico local de compras */}
         {otherSessions.length > 0 && (
           <section className="space-y-2">
@@ -472,13 +520,22 @@ export function PlanView({
   return (
     <div className="px-4 pt-4 pb-8 space-y-5">
       <header className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-cupom)]">
-            {isEditing ? 'Editar plano do mês' : 'Nova compra do mês'}
-          </h1>
-          <p className="text-sm text-[var(--ink-apoio)]">
-            Defina a casa, o teto e o foco. O resto fecha no centavo.
-          </p>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="Feira Certa"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-cupom)]">
+              {isEditing ? 'Editar plano do mês' : 'Nova compra do mês'}
+            </h1>
+            <p className="text-xs text-[var(--ink-apoio)]">
+              Defina a casa, o teto e o foco. O resto fecha no centavo.
+            </p>
+          </div>
         </div>
         {activeSession && (
           <motion.button

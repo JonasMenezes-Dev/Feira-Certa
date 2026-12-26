@@ -218,7 +218,10 @@ export function PasteListModal({
           {resolvedItems.length > 0 && (
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs text-[var(--ink-apoio)]">
-                <span>{resolvedItems.length} itens reconhecidos</span>
+                <span className="inline-flex items-center rounded-full border border-[var(--gold)]/30 bg-[var(--check-badge-bg)] px-2.5 py-0.5 font-semibold text-[var(--check-badge-ink)] tabular-nums">
+                  {resolvedItems.length}{' '}
+                  {resolvedItems.length === 1 ? 'item reconhecido' : 'itens reconhecidos'}
+                </span>
                 <span>Toque na categoria para trocar</span>
               </div>
               <ul className="divide-y divide-[var(--border-etiqueta)]/70 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden">
