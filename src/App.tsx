@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { BarChart3, ClipboardCheck, ShoppingCart, Undo2 } from 'lucide-react';
+import { BarChart3, ClipboardCheck, ShoppingCart, TrendingUp, Undo2 } from 'lucide-react';
 import { AiAssistantSheet, type AiTab } from './components/AiAssistantSheet';
+import { HistoryView } from './components/HistoryView';
 import { ImportView } from './components/ImportView';
 import { MarketView } from './components/MarketView';
 import { PlanView } from './components/PlanView';
@@ -97,6 +98,7 @@ export default function App() {
     { id: 'plano', label: 'Plano', icon: ClipboardCheck },
     { id: 'mercado', label: 'Mercado', icon: ShoppingCart },
     { id: 'raio-x', label: 'Raio-X', icon: BarChart3 },
+    { id: 'historico', label: 'Histórico', icon: TrendingUp },
   ];
 
   return (
@@ -120,9 +122,9 @@ export default function App() {
             <PwaUpdateBanner />
           </div>
 
-          <main className="relative z-10 flex-1 pb-[calc(5.25rem+var(--safe-bottom))]">
+          <main className="relative z-10 flex-1 pb-[calc(6rem+var(--safe-bottom))]">
             {data.isLoading ? (
-              <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center">
+              <div className="flex flex-col items-center justify-center gap-3.5 px-5 py-20 text-center">
                 <div className="h-9 w-9 animate-spin rounded-full border-2 border-[var(--border-etiqueta)] border-t-[var(--gold)]" />
                 <p className="text-sm font-medium text-[var(--ink-apoio)]">
                   Preparando suas compras...
@@ -161,6 +163,11 @@ export default function App() {
                       onGoToPlan={() => navigate('plano')}
                       onOpenAi={openAiSheet}
                     />
+                  ) : route === 'historico' ? (
+                    <HistoryView
+                      onGoToRaioX={() => navigate('raio-x')}
+                      onGoToPlan={() => navigate('plano')}
+                    />
                   ) : (
                     <PlanView
                       sessions={data.sessions}
@@ -186,9 +193,9 @@ export default function App() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 20, scale: 0.96 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                className="fixed inset-x-0 bottom-[calc(5.4rem+var(--safe-bottom))] z-40 mx-auto max-w-[430px] px-4"
+                className="fixed inset-x-0 bottom-[calc(5.9rem+var(--safe-bottom))] z-40 mx-auto max-w-[430px] px-5"
               >
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/30 bg-[var(--espresso)] px-4 py-3 text-sm text-[var(--ink-sobre-escuro)] shadow-warm-hero">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/30 bg-[var(--espresso)] px-4 py-3.5 text-sm text-[var(--ink-sobre-escuro)] shadow-warm-hero">
                   <span className="truncate">
                     "{undoToast.itemName}" removido.
                   </span>
@@ -196,7 +203,7 @@ export default function App() {
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => void handleUndoDelete()}
-                    className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--gold)]/20 px-3 font-semibold text-[var(--gold-bright)] active:bg-[var(--gold)]/30"
+                    className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--gold)]/20 px-3.5 font-semibold text-[var(--gold-bright)] active:bg-[var(--gold)]/30"
                   >
                     <Undo2 size={15} />
                     <span>Desfazer</span>
@@ -210,9 +217,9 @@ export default function App() {
           {route !== 'importar' && (
             <nav
               aria-label="Navegação principal"
-              className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)]/95 px-3 pt-2 pb-[calc(0.5rem+var(--safe-bottom))] backdrop-blur-md shadow-warm-md"
+              className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[#DFCEBA]/80 bg-[var(--surface-folha)]/95 px-3 pt-2.5 pb-[calc(0.625rem+var(--safe-bottom))] backdrop-blur-md shadow-warm-md"
             >
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const active = route === item.id;
@@ -223,7 +230,7 @@ export default function App() {
                       whileTap={{ scale: 0.95 }}
                       onClick={() => navigate(item.id)}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-colors ${
+                      className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-semibold transition-colors ${
                         active
                           ? 'text-[var(--ink-sobre-escuro)]'
                           : 'text-[var(--ink-apoio)] hover:text-[var(--ink-cupom)]'

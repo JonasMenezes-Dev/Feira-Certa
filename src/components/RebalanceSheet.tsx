@@ -64,12 +64,12 @@ export function RebalanceSheet({
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className="w-full max-w-[430px] rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 pt-3 pb-[calc(1.25rem+var(--safe-bottom))] shadow-warm-hero"
+        className="w-full max-w-[430px] rounded-t-3xl border-t border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 pt-4 pb-[calc(1.5rem+var(--safe-bottom))] shadow-warm-hero"
       >
-        <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
 
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--border-etiqueta)]">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#DFCEBA]/80">
+          <div className="flex items-center gap-2.5">
             <Scale size={20} className="text-[var(--gold)]" />
             <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
               Rebalancear categorias
@@ -85,8 +85,8 @@ export function RebalanceSheet({
           </button>
         </div>
 
-        <div className="py-4 space-y-3">
-          <p className="text-sm text-[var(--ink-cupom)]">
+        <div className="py-5 space-y-4">
+          <p className="text-sm leading-relaxed text-[var(--ink-cupom)]">
             <strong>{targetMeta.name}</strong> passou{' '}
             <span className="font-semibold tabular-nums text-[var(--status-estouro)]">
               {formatBRL(neededCentavos)}
@@ -96,18 +96,18 @@ export function RebalanceSheet({
           </p>
 
           {suggestion.transfers.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] p-3.5 text-sm text-[var(--ink-apoio)]">
+            <div className="rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] p-4 text-sm leading-relaxed text-[var(--ink-apoio)]">
               Não há sobras livres nas outras categorias sem comprometer itens pendentes
               da lista. Você pode ajustar o orçamento total na aba Plano.
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--border-etiqueta)]/70 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] overflow-hidden">
+            <ul className="divide-y divide-[#DFCEBA]/65 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] overflow-hidden">
               {suggestion.transfers.map((t) => {
                 const fromMeta = CATEGORY_MAP[t.fromCategoryId];
                 return (
                   <li
                     key={`${t.fromCategoryId}-${t.toCategoryId}`}
-                    className="flex items-center justify-between gap-2 px-3.5 py-3 text-sm"
+                    className="flex items-center justify-between gap-2.5 px-4 py-3.5 text-sm"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <CategoryIcon categoryId={t.fromCategoryId} size={16} />
@@ -132,14 +132,14 @@ export function RebalanceSheet({
           )}
 
           {suggestion.remainingDeficitCentavos > 0 && suggestion.transfers.length > 0 && (
-            <p className="text-xs text-[var(--status-atencao)] tabular-nums">
+            <p className="text-xs leading-relaxed text-[var(--status-atencao)] tabular-nums">
               Cobre {formatBRL(suggestion.coveredCentavos)} agora; ainda restam{' '}
               {formatBRL(suggestion.remainingDeficitCentavos)} acima da meta.
             </p>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}

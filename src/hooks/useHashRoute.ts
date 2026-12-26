@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type AppRoute = 'plano' | 'mercado' | 'raio-x' | 'importar';
+export type AppRoute = 'plano' | 'mercado' | 'raio-x' | 'historico' | 'importar';
 
 export interface ParsedHashRoute {
   readonly route: AppRoute;
@@ -18,6 +18,9 @@ function parseHash(rawHash: string): ParsedHashRoute {
   }
   if (normalizedPath === '/raio-x') {
     return { route: 'raio-x', query };
+  }
+  if (normalizedPath === '/historico') {
+    return { route: 'historico', query };
   }
   if (normalizedPath === '/importar') {
     return { route: 'importar', query };
@@ -50,7 +53,9 @@ export function useHashRoute(): {
           ? '#/mercado'
           : target === 'raio-x'
             ? '#/raio-x'
-            : '#/importar';
+            : target === 'historico'
+              ? '#/historico'
+              : '#/importar';
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     } else {

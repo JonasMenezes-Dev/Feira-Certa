@@ -146,8 +146,8 @@ export function MarketView({
 
   if (!activeSession) {
     return (
-      <div className="px-4 py-14 text-center space-y-4">
-        <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+      <div className="px-5 py-16 text-center space-y-5">
+        <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="Feira Certa"
@@ -157,7 +157,7 @@ export function MarketView({
         <h2 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
           Nenhuma compra ativa
         </h2>
-        <p className="mx-auto max-w-xs text-sm text-[var(--ink-apoio)]">
+        <p className="mx-auto max-w-xs text-sm leading-relaxed text-[var(--ink-apoio)]">
           Configure o plano do mês primeiro para acompanhar seu carrinho e o orçamento em
           tempo real.
         </p>
@@ -182,18 +182,18 @@ export function MarketView({
     data.projectedTotalCentavos > totalBudget && data.inCartCentavos <= totalBudget;
 
   return (
-    <div className="pb-24">
+    <div className="pb-32">
       {/* BARRA DE ORÇAMENTO VIVA — HERO ESPRESSO & DOURADO */}
-      <div className="sticky top-0 z-20 bg-[var(--bg-gondola)]/95 px-3 pt-2.5 pb-2 backdrop-blur-md">
-        <header className="hero-espresso rounded-3xl border border-[var(--gold)]/25 px-4 pt-3.5 pb-3.5 shadow-warm-hero">
+      <div className="sticky top-0 z-20 bg-[var(--bg-gondola)]/95 px-5 pt-4 pb-3 backdrop-blur-md">
+        <header className="hero-espresso rounded-3xl border border-[var(--gold)]/25 px-5 py-4 shadow-warm-hero">
           <button
             type="button"
             onClick={() => setProjectionExpanded((v) => !v)}
             aria-expanded={projectionExpanded}
-            className="flex w-full items-start justify-between gap-3 text-left"
+            className="flex w-full items-start justify-between gap-3.5 text-left"
           >
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-[var(--ink-sobre-escuro)]/75">
+              <div className="flex items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/75">
                 <span className="h-5 w-5 shrink-0 overflow-hidden rounded-md border border-[var(--gold)]/35 bg-[#EBE1D6]">
                   <img
                     src={`${import.meta.env.BASE_URL}logo.png`}
@@ -202,7 +202,7 @@ export function MarketView({
                   />
                 </span>
                 <span>No carrinho</span>
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--gold-bright)]">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-[var(--gold-bright)]">
                   {data.inCartCount}/{data.totalActiveItemCount} itens
                 </span>
                 <motion.span
@@ -213,7 +213,7 @@ export function MarketView({
                   <ChevronDown size={14} />
                 </motion.span>
               </div>
-              <div className="mt-0.5 font-display text-[28px] font-bold leading-none tabular-nums text-[var(--ink-sobre-escuro)]">
+              <div className="mt-1 font-display text-[28px] font-bold leading-none tabular-nums text-[var(--ink-sobre-escuro)]">
                 {formatBRL(data.inCartCentavos)}
               </div>
             </div>
@@ -223,7 +223,7 @@ export function MarketView({
                 {data.remainingCentavos >= 0 ? 'Restante' : 'Acima da meta'}
               </div>
               <div
-                className={`mt-0.5 font-display text-xl font-bold leading-tight tabular-nums ${getHeroRemainingColor(data.budgetStatus)}`}
+                className={`mt-1 font-display text-xl font-bold leading-tight tabular-nums ${getHeroRemainingColor(data.budgetStatus)}`}
               >
                 {formatBRL(Math.abs(data.remainingCentavos))}
               </div>
@@ -231,7 +231,7 @@ export function MarketView({
           </button>
 
           {/* Barra de progresso animada em dourado/semântica */}
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/12">
+          <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-white/12">
             <motion.div
               className={`h-full rounded-full ${getHeroProgressColor(data.budgetStatus)}`}
               initial={false}
@@ -249,7 +249,7 @@ export function MarketView({
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 onClick={() => setProjectionExpanded(true)}
-                className="mt-2.5 flex w-full items-center justify-between rounded-xl bg-[#E5A037]/18 px-3 py-1.5 text-xs font-medium text-[#F7CA79]"
+                className="mt-3 flex w-full items-center justify-between rounded-xl bg-[#E5A037]/18 px-3.5 py-2 text-xs font-medium text-[#F7CA79]"
               >
                 <span>
                   Com pendentes, previsão vai a {formatBRL(data.projectedTotalCentavos)}
@@ -269,7 +269,7 @@ export function MarketView({
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="mt-3 rounded-2xl border border-white/10 bg-black/20 p-3 text-xs space-y-1.5 tabular-nums text-[var(--ink-sobre-escuro)]/85">
+                <div className="mt-3.5 rounded-2xl border border-white/10 bg-black/20 p-4 text-xs space-y-2 tabular-nums text-[var(--ink-sobre-escuro)]/85">
                   <div className="flex justify-between">
                     <span className="text-[var(--ink-sobre-escuro)]/65">No carrinho</span>
                     <span className="font-medium">{formatBRL(data.inCartCentavos)}</span>
@@ -329,7 +329,7 @@ export function MarketView({
         </header>
       </div>
 
-      <div className="px-4 pt-2 space-y-3.5">
+      <div className="px-5 pt-3 space-y-5">
         {/* Banner gentil de Rebalanceamento quando alguma categoria estoura > 100% */}
         <AnimatePresence>
           {overBudgetCategories.length > 0 && (
@@ -337,9 +337,9 @@ export function MarketView({
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--status-estouro)]/25 bg-[var(--status-estouro-bg)] px-3.5 py-2.5 shadow-warm-sm"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--status-estouro)]/25 bg-[var(--status-estouro-bg)] px-4 py-3.5 shadow-warm-sm"
             >
-              <div className="flex items-start gap-2 min-w-0 text-xs text-[var(--status-estouro)]">
+              <div className="flex items-start gap-2.5 min-w-0 text-xs leading-relaxed text-[var(--status-estouro)]">
                 <AlertTriangle size={16} className="mt-0.5 shrink-0" />
                 <div>
                   <span className="font-semibold">
@@ -365,7 +365,7 @@ export function MarketView({
                     neededCentavos: first.overByCentavos,
                   });
                 }}
-                className="flex min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--status-estouro)] px-3 text-xs font-semibold text-white"
+                className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--status-estouro)] px-3.5 text-xs font-semibold text-white"
               >
                 <Scale size={13} />
                 <span>Ajustar</span>
@@ -375,12 +375,12 @@ export function MarketView({
         </AnimatePresence>
 
         {/* LINHA ÚNICA E LIMPA DE AÇÕES: Colar lista · ✦ IA · Filtrar · Buscar */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setPasteModalOpen(true)}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
             <ClipboardList size={15} className="text-[var(--gold)]" />
             <span>Colar lista</span>
@@ -391,7 +391,7 @@ export function MarketView({
             whileTap={{ scale: 0.95 }}
             onClick={() => onOpenAi('photo')}
             aria-label="Assistente IA (foto de lista ou pedido)"
-            className="flex min-h-11 shrink-0 items-center gap-1 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-2.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-3 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
             <Sparkles size={14} className="text-[var(--gold)]" />
             <span>IA</span>
@@ -401,9 +401,9 @@ export function MarketView({
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setFilterDrawerOpen(true)}
-            className={`flex min-h-11 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-2xl border px-3.5 text-sm font-medium shadow-warm-sm transition-colors ${
+            className={`flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border px-3.5 text-sm font-medium shadow-warm-sm transition-colors ${
               selectedCategory === 'all'
-                ? 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                ? 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                 : 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
             }`}
           >
@@ -449,7 +449,7 @@ export function MarketView({
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-warm-sm transition-colors ${
               searchOpen || searchQuery
                 ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
             }`}
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
@@ -469,7 +469,7 @@ export function MarketView({
               <div className="relative">
                 <Search
                   size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--gold)]"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--gold)]"
                 />
                 <input
                   type="search"
@@ -477,7 +477,7 @@ export function MarketView({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar produto na lista..."
-                  className="min-h-12 w-full rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] pl-10 pr-10 text-sm text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
+                  className="min-h-12 w-full rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] pl-11 pr-10 text-sm text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -501,15 +501,15 @@ export function MarketView({
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="flex items-center justify-between rounded-2xl border border-[var(--gold)]/30 bg-[var(--surface-folha)] px-3.5 py-2.5 text-xs tabular-nums shadow-warm-sm"
+              className="flex items-center justify-between rounded-2xl border border-[var(--gold)]/30 bg-[var(--surface-folha)] px-4 py-3 text-xs tabular-nums shadow-warm-sm"
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <CategoryIcon categoryId={selectedCategory} size={15} />
                 <span className="truncate font-semibold text-[var(--ink-cupom)]">
                   {CATEGORY_MAP[selectedCategory].name}
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <span className={getStatusTextColor(categoryStats[selectedCategory].status)}>
                   <span className="font-bold">
                     {formatBRL(categoryStats[selectedCategory].inCartCentavos)}
@@ -533,20 +533,20 @@ export function MarketView({
 
         {/* Estado vazio */}
         {items.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-5 py-9 text-center space-y-3 shadow-warm-sm">
+          <div className="rounded-3xl border border-dashed border-[#DFCEBA] bg-[var(--surface-folha)] px-6 py-10 text-center space-y-4 shadow-warm-sm">
             <p className="font-display text-lg font-bold text-[var(--ink-cupom)]">
               Sua cesta está pronta para começar
             </p>
-            <p className="text-sm text-[var(--ink-apoio)]">
+            <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">
               Cole a lista do WhatsApp de uma vez ou adicione o primeiro produto no
               corredor.
             </p>
-            <div className="flex justify-center gap-2.5 pt-2">
+            <div className="flex justify-center gap-3 pt-2">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setPasteModalOpen(true)}
-                className="min-h-12 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm"
+                className="min-h-12 rounded-2xl bg-[var(--espresso)] px-5 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm"
               >
                 Colar lista
               </motion.button>
@@ -554,7 +554,7 @@ export function MarketView({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setSheetState({ open: true, item: null })}
-                className="min-h-12 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--espresso)]"
+                className="min-h-12 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-5 text-sm font-semibold text-[var(--espresso)]"
               >
                 + Novo item
               </motion.button>
@@ -564,7 +564,7 @@ export function MarketView({
 
         {/* Busca sem resultados */}
         {items.length > 0 && filteredItems.length === 0 && (
-          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 py-7 text-center space-y-2 shadow-warm-sm">
+          <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 py-8 text-center space-y-2.5 shadow-warm-sm">
             <p className="text-sm font-medium text-[var(--ink-cupom)]">
               Nenhum item encontrado com esse filtro.
             </p>
@@ -583,14 +583,14 @@ export function MarketView({
 
         {/* LISTA 1: Falta pegar (pending) */}
         {pendingItems.length > 0 && (
-          <section className="space-y-2">
-            <div className="flex items-center justify-between px-1">
+          <section className="mt-7">
+            <div className="mb-3 flex items-center justify-between px-1">
               <h2 className="font-display text-sm font-bold text-[var(--ink-apoio)]">
                 Falta pegar ({pendingItems.length})
               </h2>
             </div>
 
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               <AnimatePresence initial={false}>
                 {pendingItems.map((item) => (
                   <motion.li
@@ -601,7 +601,7 @@ export function MarketView({
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     whileTap={{ scale: 0.985 }}
-                    className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-3 py-2.5 shadow-warm-sm"
+                    className="flex items-center gap-3 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 py-3.5 shadow-warm-sm"
                   >
                     <motion.button
                       type="button"
@@ -622,15 +622,15 @@ export function MarketView({
                     <button
                       type="button"
                       onClick={() => setSheetState({ open: true, item })}
-                      className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                      className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-left"
                     >
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 space-y-1">
                         <div className="truncate font-medium text-[var(--ink-cupom)]">
                           {item.name}
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-[var(--ink-apoio)]">
+                        <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)]">
                           <span className="tabular-nums">{formatItemMeasure(item)}</span>
-                          <span className="rounded-md bg-[var(--surface-secundaria)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--ink-apoio)]">
+                          <span className="rounded-md bg-[var(--surface-secundaria)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-apoio)]">
                             {CATEGORY_MAP[item.categoryId].shortName}
                           </span>
                         </div>
@@ -642,7 +642,7 @@ export function MarketView({
                             {formatBRL(item.totalCentavos)}
                           </div>
                         ) : (
-                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--espresso)]">
+                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--espresso)]">
                             + Preço
                           </span>
                         )}
@@ -657,14 +657,14 @@ export function MarketView({
 
         {/* LISTA 2: No carrinho (in_cart, recolhível) */}
         {inCartItems.length > 0 && (
-          <section className="space-y-2 pt-1">
+          <section className="mt-7">
             <button
               type="button"
               onClick={() => setInCartCollapsed((c) => !c)}
-              className="flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--check-badge-ink)]"
+              className="mb-3 flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--check-badge-ink)]"
             >
               <span className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gold)]/35 bg-[var(--check-badge-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--check-badge-ink)]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gold)]/35 bg-[var(--check-badge-bg)] px-3 py-1 text-xs font-bold text-[var(--check-badge-ink)]">
                   <Check size={13} strokeWidth={2.8} className="text-[var(--gold)]" />
                   <span>No carrinho</span>
                 </span>
@@ -688,7 +688,7 @@ export function MarketView({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="space-y-2 overflow-hidden"
+                  className="space-y-3 overflow-hidden"
                 >
                   <AnimatePresence initial={false}>
                     {inCartItems.map((item) => (
@@ -700,7 +700,7 @@ export function MarketView({
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         whileTap={{ scale: 0.985 }}
-                        className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--check-badge-bg)]/45 px-3 py-2.5"
+                        className="flex items-center gap-3 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--check-badge-bg)]/45 px-4 py-3.5"
                       >
                         <motion.button
                           type="button"
@@ -715,17 +715,17 @@ export function MarketView({
                         <button
                           type="button"
                           onClick={() => setSheetState({ open: true, item })}
-                          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-left"
                         >
-                          <div className="min-w-0 space-y-0.5">
+                          <div className="min-w-0 space-y-1">
                             <div className="truncate font-medium text-[var(--ink-apoio)] line-through decoration-[var(--ink-apoio)]/60">
                               {item.name}
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs text-[var(--ink-apoio)]">
+                            <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)]">
                               <span className="tabular-nums">
                                 {formatItemMeasure(item)}
                               </span>
-                              <span className="rounded-md bg-[var(--surface-secundaria)]/80 px-1.5 py-0.5 text-[11px]">
+                              <span className="rounded-md bg-[var(--surface-secundaria)]/80 px-2 py-0.5 text-[11px]">
                                 {CATEGORY_MAP[item.categoryId].shortName}
                               </span>
                             </div>
@@ -746,11 +746,11 @@ export function MarketView({
 
         {/* LISTA 3: Deixei pra depois (skipped) */}
         {skippedItems.length > 0 && (
-          <section className="space-y-2 pt-1">
+          <section className="mt-7">
             <button
               type="button"
               onClick={() => setSkippedCollapsed((c) => !c)}
-              className="flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--ink-apoio)]"
+              className="mb-3 flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--ink-apoio)]"
             >
               <span>Deixei pra depois ({skippedItems.length})</span>
               <motion.span
@@ -767,17 +767,17 @@ export function MarketView({
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="space-y-2 overflow-hidden"
+                  className="space-y-3 overflow-hidden"
                 >
                   {skippedItems.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-etiqueta)]/70 bg-[var(--surface-folha)]/70 px-4 py-2.5"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#DFCEBA]/70 bg-[var(--surface-folha)]/70 px-4 py-3.5"
                     >
                       <button
                         type="button"
                         onClick={() => setSheetState({ open: true, item })}
-                        className="min-w-0 flex-1 text-left"
+                        className="min-w-0 flex-1 space-y-0.5 text-left"
                       >
                         <div className="truncate text-sm text-[var(--ink-apoio)]">
                           {item.name}
@@ -790,7 +790,7 @@ export function MarketView({
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => void updateItem(item.id, { status: 'pending' })}
-                        className="min-h-9 shrink-0 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3 text-xs font-semibold text-[var(--espresso)]"
+                        className="min-h-9 shrink-0 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 text-xs font-semibold text-[var(--espresso)]"
                       >
                         Voltar à lista
                       </motion.button>
@@ -804,7 +804,7 @@ export function MarketView({
       </div>
 
       {/* Botão flutuante "+ Novo item" em Espresso & Dourado */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.2rem+var(--safe-bottom))] z-30 mx-auto flex max-w-[430px] justify-end px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.8rem+var(--safe-bottom))] z-30 mx-auto flex max-w-[430px] justify-end px-5">
         <motion.button
           type="button"
           whileTap={{ scale: 0.93 }}
@@ -837,11 +837,11 @@ export function MarketView({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="w-full max-w-[430px] max-h-[82dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 pt-3 pb-[calc(1.25rem+var(--safe-bottom))] shadow-warm-hero"
+              className="w-full max-w-[430px] max-h-[82dvh] overflow-y-auto rounded-t-3xl border-t border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 pt-4 pb-[calc(1.5rem+var(--safe-bottom))] shadow-warm-hero"
             >
-              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+              <div className="mx-auto mb-3.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
 
-              <div className="flex items-center justify-between pb-3">
+              <div className="flex items-center justify-between pb-4">
                 <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
                   Filtrar por corredor
                 </h2>
@@ -855,7 +855,7 @@ export function MarketView({
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {/* Opção Todas */}
                 <motion.button
                   type="button"
@@ -864,10 +864,10 @@ export function MarketView({
                     setSelectedCategory('all');
                     setFilterDrawerOpen(false);
                   }}
-                  className={`flex min-h-12 w-full items-center justify-between rounded-2xl border px-3.5 text-sm font-semibold transition-colors ${
+                  className={`flex min-h-12 w-full items-center justify-between rounded-2xl border px-4 text-sm font-semibold transition-colors ${
                     selectedCategory === 'all'
                       ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-                      : 'border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/60 text-[var(--ink-cupom)]'
+                      : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/60 text-[var(--ink-cupom)]'
                   }`}
                 >
                   <span>Todas as categorias</span>
@@ -884,11 +884,11 @@ export function MarketView({
 
                 {/* Categorias com itens na lista */}
                 {categoriesForFilter.withItems.length > 0 && (
-                  <div className="space-y-1.5 pt-1">
+                  <div className="space-y-2.5 pt-2">
                     <p className="px-1 text-xs font-medium text-[var(--ink-apoio)]">
                       Com itens nesta compra
                     </p>
-                    <div className="grid grid-cols-1 gap-1.5">
+                    <div className="grid grid-cols-1 gap-2.5">
                       {categoriesForFilter.withItems.map((cat) => {
                         const stat = categoryStats[cat.id];
                         const selected = selectedCategory === cat.id;
@@ -907,10 +907,10 @@ export function MarketView({
                               setSelectedCategory(cat.id);
                               setFilterDrawerOpen(false);
                             }}
-                            className={`flex min-h-12 items-center justify-between rounded-2xl border px-3.5 text-sm transition-colors ${
+                            className={`flex min-h-12 items-center justify-between rounded-2xl border px-4 py-3 text-sm transition-colors ${
                               selected
                                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-                                : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                                : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                             }`}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
@@ -936,11 +936,11 @@ export function MarketView({
 
                 {/* Categorias sem itens ainda */}
                 {categoriesForFilter.empty.length > 0 && (
-                  <div className="space-y-1.5 pt-2">
+                  <div className="space-y-2.5 pt-2">
                     <p className="px-1 text-xs font-medium text-[var(--ink-apoio)]">
                       Outros corredores
                     </p>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-2.5">
                       {categoriesForFilter.empty.map((cat) => {
                         const selected = selectedCategory === cat.id;
                         return (
@@ -952,10 +952,10 @@ export function MarketView({
                               setSelectedCategory(cat.id);
                               setFilterDrawerOpen(false);
                             }}
-                            className={`flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-xs font-medium transition-colors ${
+                            className={`flex min-h-11 items-center gap-2 rounded-2xl border px-3.5 text-xs font-medium transition-colors ${
                               selected
                                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-                                : 'border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/55 text-[var(--ink-apoio)]'
+                                : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/55 text-[var(--ink-apoio)]'
                             }`}
                           >
                             <CategoryIcon categoryId={cat.id} size={14} />

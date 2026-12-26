@@ -268,18 +268,18 @@ export function PlanView({
     const aiConfigured = hasGeminiApiKey();
 
     return (
-      <div className="px-4 pt-4 pb-6 space-y-5">
+      <div className="px-5 pt-5 pb-32 space-y-6">
         {/* Cabeçalho Feira Certa com Logo Oficial */}
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+        <header className="flex items-center justify-between gap-3.5">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
               <img
                 src={`${import.meta.env.BASE_URL}logo.png`}
                 alt="Feira Certa"
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-0.5">
               <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-cupom)]">
                 Feira Certa
               </h1>
@@ -292,7 +292,7 @@ export function PlanView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={openCreateForm}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-3.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
             <Plus size={16} className="text-[var(--gold)]" />
             <span>Nova compra</span>
@@ -300,25 +300,25 @@ export function PlanView({
         </header>
 
         {/* Cartão Hero Espresso do Plano Ativo + Lista de Categorias */}
-        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
-          <div className="hero-espresso p-5 space-y-4">
-            <div className="flex items-start justify-between gap-2">
+        <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
+          <div className="hero-espresso p-5 space-y-5">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
                   {activeSession.title}
                 </h2>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/75">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/75">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
                     <Users size={12} className="text-[var(--gold-bright)]" />
                     {activeSession.householdSize}{' '}
                     {activeSession.householdSize === 1 ? 'pessoa' : 'pessoas'}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold)]/20 px-2.5 py-0.5 font-medium text-[var(--gold-bright)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)]/20 px-3 py-1 font-medium text-[var(--gold-bright)]">
                     <Sparkles size={12} />
                     Foco: {FOCUS_PRESETS[activeSession.focusMode].shortName}
                   </span>
                   {activeSession.status === 'completed' && (
-                    <span className="rounded-full bg-[var(--status-saudavel)]/30 px-2.5 py-0.5 font-medium text-[#AEE3C2]">
+                    <span className="rounded-full bg-[var(--status-saudavel)]/30 px-3 py-1 font-medium text-[#AEE3C2]">
                       Encerrada
                     </span>
                   )}
@@ -335,8 +335,8 @@ export function PlanView({
               </motion.button>
             </div>
 
-            <div className="flex items-end justify-between gap-2 pt-1">
-              <div>
+            <div className="flex items-end justify-between gap-3 pt-1">
+              <div className="space-y-0.5">
                 <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
                   Orçamento total
                 </div>
@@ -344,7 +344,7 @@ export function PlanView({
                   {formatBRL(activeSession.totalBudgetCentavos)}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="space-y-0.5 text-right">
                 <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
                   Já no carrinho
                 </div>
@@ -367,7 +367,7 @@ export function PlanView({
           </div>
 
           {/* Lista das 9 categorias */}
-          <ul className="divide-y divide-[var(--border-etiqueta)]/70">
+          <ul className="divide-y divide-[#DFCEBA]/65">
             {CATEGORIES.map((cat) => {
               const b = budgetByCat.get(cat.id);
               const allocated = b?.allocatedCentavos ?? 0;
@@ -375,16 +375,16 @@ export function PlanView({
               return (
                 <li
                   key={cat.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3"
+                  className="flex items-center justify-between gap-3.5 px-5 py-3.5"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                       style={{ backgroundColor: cat.bgColor }}
                     >
                       <CategoryIcon categoryId={cat.id} size={16} />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
                         {cat.name}
                       </div>
@@ -409,17 +409,17 @@ export function PlanView({
         </section>
 
         {/* Tradução física realista */}
-        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2.5 shadow-warm-sm">
+        <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-3.5 shadow-warm-sm">
           <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             O que esse plano cobre na prática
           </h3>
-          <ul className="space-y-2 text-sm text-[var(--ink-apoio)]">
+          <ul className="space-y-3 text-sm leading-relaxed text-[var(--ink-apoio)]">
             {activeHints.map((hint) => (
-              <li key={hint.categoryId} className="flex items-start gap-2.5">
+              <li key={hint.categoryId} className="flex items-start gap-3">
                 <CategoryIcon
                   categoryId={hint.categoryId}
                   size={16}
-                  className="mt-0.5 shrink-0"
+                  className="mt-1 shrink-0"
                 />
                 <span>
                   <strong className="text-[var(--ink-cupom)]">
@@ -437,19 +437,19 @@ export function PlanView({
           type="button"
           whileTap={{ scale: 0.98 }}
           onClick={() => onOpenAi(aiConfigured ? 'prompt' : 'settings')}
-          className="flex w-full items-center justify-between gap-3 rounded-3xl border border-[var(--gold)]/40 bg-[var(--surface-folha)] px-4 py-3.5 text-left shadow-warm-sm"
+          className="flex w-full items-center justify-between gap-3.5 rounded-3xl border border-[var(--gold)]/40 bg-[var(--surface-folha)] px-5 py-4 text-left shadow-warm-sm"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)]">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles size={19} />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-2">
                 <span className="truncate font-display text-sm font-bold text-[var(--ink-cupom)]">
                   Superpoderes IA
                 </span>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                     aiConfigured
                       ? 'bg-[var(--gold-soft)] text-[var(--espresso)] border border-[var(--gold)]/40'
                       : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
@@ -458,7 +458,7 @@ export function PlanView({
                   {aiConfigured ? 'Ativa' : 'Configurar grátis'}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-xs text-[var(--ink-apoio)]">
+              <p className="truncate text-xs leading-relaxed text-[var(--ink-apoio)]">
                 Foto de lista, pedido solto e Raio-X inteligente (opcional)
               </p>
             </div>
@@ -468,25 +468,25 @@ export function PlanView({
 
         {/* Histórico local de compras */}
         {otherSessions.length > 0 && (
-          <section className="space-y-2">
+          <section className="space-y-3">
             <h3 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
               Compras anteriores
             </h3>
-            <ul className="divide-y divide-[var(--border-etiqueta)]/70 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+            <ul className="divide-y divide-[#DFCEBA]/65 rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
               {otherSessions.map((s) => (
                 <li
                   key={s.id}
-                  className="flex items-center justify-between gap-2 px-4 py-3"
+                  className="flex items-center justify-between gap-3 px-5 py-4"
                 >
                   <button
                     type="button"
                     onClick={() => onSelectSession(s.id)}
-                    className="min-w-0 flex-1 text-left"
+                    className="min-w-0 flex-1 space-y-1 text-left"
                   >
                     <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
                       {s.title}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)] tabular-nums">
+                    <div className="flex items-center gap-2.5 text-xs text-[var(--ink-apoio)] tabular-nums">
                       <span className="inline-flex items-center gap-1">
                         <Calendar size={12} />
                         {s.monthKey}
@@ -500,7 +500,7 @@ export function PlanView({
                     whileTap={{ scale: 0.95 }}
                     disabled={isSaving}
                     onClick={() => void handleCloneSession(s)}
-                    className="flex min-h-10 shrink-0 items-center gap-1 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3 text-xs font-semibold text-[var(--espresso)]"
+                    className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 text-xs font-semibold text-[var(--espresso)]"
                   >
                     <Copy size={13} className="text-[var(--gold)]" />
                     <span>Repetir</span>
@@ -518,21 +518,21 @@ export function PlanView({
   const isEditing = effectiveMode === 'edit' && activeSession !== null;
 
   return (
-    <div className="px-4 pt-4 pb-8 space-y-5">
-      <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+    <div className="px-5 pt-5 pb-32 space-y-6">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
             <img
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt="Feira Certa"
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-0.5">
             <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-cupom)]">
               {isEditing ? 'Editar plano do mês' : 'Nova compra do mês'}
             </h1>
-            <p className="text-xs text-[var(--ink-apoio)]">
+            <p className="text-xs leading-relaxed text-[var(--ink-apoio)]">
               Defina a casa, o teto e o foco. O resto fecha no centavo.
             </p>
           </div>
@@ -542,7 +542,7 @@ export function PlanView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => setFormMode('view')}
-            className="min-h-11 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3.5 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
+            className="min-h-11 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
           >
             Voltar
           </motion.button>
@@ -550,7 +550,7 @@ export function PlanView({
       </header>
 
       {/* 1. Nome da compra */}
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label
           htmlFor="plan-title"
           className="block text-sm font-semibold text-[var(--ink-cupom)]"
@@ -563,12 +563,12 @@ export function PlanView({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Ex.: Mercado de Dezembro"
-          className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
+          className="min-h-12 w-full rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
       {/* 2. Pessoas na casa (layoutId animado) */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-[var(--ink-cupom)]">
             Quantas pessoas moram na casa?
@@ -577,7 +577,7 @@ export function PlanView({
             Ajusta pisos e quantidades
           </span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/65 p-1.5">
+        <div className="grid grid-cols-5 gap-2 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/65 p-1.5">
           {[1, 2, 3, 4, 5].map((n) => {
             const isSelected = n === 5 ? householdSize >= 5 : householdSize === n;
             return (
@@ -647,7 +647,7 @@ export function PlanView({
       </div>
 
       {/* 3. Orçamento total */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <label
           htmlFor="plan-budget"
           className="block text-sm font-semibold text-[var(--ink-cupom)]"
@@ -665,10 +665,10 @@ export function PlanView({
             value={budgetInput}
             onChange={(e) => setBudgetInput(e.target.value)}
             placeholder="1.200,00"
-            className="min-h-14 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pl-12 pr-4 font-display text-2xl font-bold tabular-nums text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
+            className="min-h-14 w-full rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] pl-12 pr-4 font-display text-2xl font-bold tabular-nums text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-2">
           {QUICK_BUDGETS.map((val) => {
             const selected = parsedBudgetCentavos === val;
             return (
@@ -682,7 +682,7 @@ export function PlanView({
                 className={`min-h-11 rounded-xl border text-xs font-semibold tabular-nums transition-colors ${
                   selected
                     ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--espresso)]'
-                    : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                    : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                 }`}
               >
                 {formatBRL(val).replace(',00', '')}
@@ -693,11 +693,11 @@ export function PlanView({
       </div>
 
       {/* 4. Foco do mês (destaque animado layoutId) */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <span className="block text-sm font-semibold text-[var(--ink-cupom)]">
           Foco do mês
         </span>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {FOCUS_MODE_IDS.map((modeId) => {
             const preset = FOCUS_PRESETS[modeId];
             const selected = focusMode === modeId;
@@ -716,10 +716,10 @@ export function PlanView({
                     setCustomPctMap(next);
                   }
                 }}
-                className={`relative overflow-hidden rounded-2xl border p-3.5 text-left transition-colors ${
+                className={`relative overflow-hidden rounded-2xl border p-4 text-left transition-colors ${
                   selected
                     ? 'border-[var(--gold)] text-[var(--ink-sobre-escuro)]'
-                    : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
+                    : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
                 }`}
               >
                 {selected && (
@@ -729,7 +729,7 @@ export function PlanView({
                     className="hero-espresso absolute inset-0"
                   />
                 )}
-                <div className="relative z-10">
+                <div className="relative z-10 space-y-1">
                   <div
                     className={`text-sm font-bold ${
                       selected ? 'text-[var(--gold-bright)]' : 'text-[var(--ink-cupom)]'
@@ -738,7 +738,7 @@ export function PlanView({
                     {preset.shortName}
                   </div>
                   <div
-                    className={`mt-0.5 text-xs leading-snug ${
+                    className={`text-xs leading-relaxed ${
                       selected
                         ? 'text-[var(--ink-sobre-escuro)]/80'
                         : 'text-[var(--ink-apoio)]'
@@ -762,7 +762,7 @@ export function PlanView({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-3 shadow-warm-sm">
+            <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-4 shadow-warm-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-[var(--ink-cupom)]">
                   Ajustar pesos por categoria
@@ -771,7 +771,7 @@ export function PlanView({
                   Auto-normalizado para 100%
                 </span>
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-3.5">
                 {CATEGORIES.map((cat) => (
                   <div key={cat.id} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -810,9 +810,9 @@ export function PlanView({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
+        className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
       >
-        <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/45 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             Distribuição sugerida
           </h2>
@@ -824,9 +824,9 @@ export function PlanView({
         {(previewResult.floorsApplied ||
           previewResult.softCapsApplied ||
           previewResult.warnings.length > 0) && (
-          <div className="border-b border-[var(--border-etiqueta)] bg-[var(--status-atencao-bg)] px-4 py-2.5 space-y-1 text-xs text-[var(--status-atencao)]">
+          <div className="border-b border-[#DFCEBA]/80 bg-[var(--status-atencao-bg)] px-5 py-3.5 space-y-2 text-xs leading-relaxed text-[var(--status-atencao)]">
             {previewResult.floorsApplied && (
-              <div className="flex items-start gap-1.5">
+              <div className="flex items-start gap-2">
                 <Info size={14} className="mt-0.5 shrink-0" />
                 <span>
                   Pisos viáveis ativados para {householdSize}{' '}
@@ -836,7 +836,7 @@ export function PlanView({
               </div>
             )}
             {previewResult.softCapsApplied && (
-              <div className="flex items-start gap-1.5">
+              <div className="flex items-start gap-2">
                 <Info size={14} className="mt-0.5 shrink-0" />
                 <span>
                   Teto suave aplicado em Limpeza e Higiene, reforçando alimentação.
@@ -844,7 +844,7 @@ export function PlanView({
               </div>
             )}
             {previewResult.warnings.map((w, i) => (
-              <div key={i} className="flex items-start gap-1.5">
+              <div key={i} className="flex items-start gap-2">
                 <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                 <span>{w}</span>
               </div>
@@ -852,16 +852,16 @@ export function PlanView({
           </div>
         )}
 
-        <ul className="divide-y divide-[var(--border-etiqueta)]/70">
+        <ul className="divide-y divide-[#DFCEBA]/65">
           {CATEGORIES.map((cat) => {
             const alloc = previewResult.allocations[cat.id];
             const pct = (alloc.weightBps / 100).toFixed(0);
             return (
               <li
                 key={cat.id}
-                className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm"
+                className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm"
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <CategoryIcon categoryId={cat.id} size={15} className="shrink-0" />
                   <span className="truncate font-medium text-[var(--ink-cupom)]">
                     {cat.name}
@@ -880,12 +880,12 @@ export function PlanView({
       </motion.section>
 
       {/* Tradução física realista */}
-      <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-3 shadow-warm-sm">
         <h3 className="font-display text-sm font-bold text-[var(--ink-cupom)]">
           Referência prática ({householdSize}{' '}
           {householdSize === 1 ? 'pessoa' : 'pessoas'})
         </h3>
-        <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--ink-apoio)]">
+        <ul className="space-y-2.5 text-xs leading-relaxed text-[var(--ink-apoio)]">
           {physicalHints.map((hint) => (
             <li key={hint.categoryId}>
               <strong className="text-[var(--ink-cupom)]">

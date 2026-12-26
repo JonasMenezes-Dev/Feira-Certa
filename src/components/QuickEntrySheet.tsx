@@ -387,10 +387,10 @@ export function QuickEntrySheet({
         className="w-full max-w-[430px] max-h-[92dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] shadow-warm-hero"
       >
         {/* Cabeçalho */}
-        <div className="sticky top-0 z-10 border-b border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 pt-2.5 pb-3 space-y-2">
+        <div className="sticky top-0 z-10 border-b border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 pt-4 pb-4 space-y-3">
           <div className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2.5">
             <input
               type="text"
               value={name}
@@ -400,7 +400,7 @@ export function QuickEntrySheet({
               }}
               placeholder="Nome do produto (ex.: Creme de leite)"
               autoFocus={!isEditing}
-              className="min-h-11 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3.5 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
+              className="min-h-12 flex-1 rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-4 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
             />
             <button
               type="button"
@@ -413,8 +413,8 @@ export function QuickEntrySheet({
           </div>
 
           {/* Pílula discreta de auto-categorização + Trocar sob demanda */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 py-1 text-xs text-[var(--ink-cupom)]">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]">
               <CategoryIcon categoryId={categoryId} size={14} />
               <span className="truncate font-semibold">
                 {CATEGORY_MAP[categoryId].name}
@@ -427,7 +427,7 @@ export function QuickEntrySheet({
               type="button"
               onClick={() => setIsCategoryPickerOpen((open) => !open)}
               aria-expanded={isCategoryPickerOpen}
-              className="min-h-8 shrink-0 rounded-xl px-2.5 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold-soft)]"
+              className="min-h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold-soft)]"
             >
               {isCategoryPickerOpen ? 'Fechar' : 'Trocar'}
             </button>
@@ -441,7 +441,7 @@ export function QuickEntrySheet({
                 exit={{ opacity: 0, height: 0 }}
                 className="overflow-hidden"
               >
-                <div className="grid grid-cols-3 gap-1.5 pt-1">
+                <div className="grid grid-cols-3 gap-2 pt-1.5">
                   {CATEGORIES.map((cat) => {
                     const selected = cat.id === categoryId;
                     return (
@@ -460,7 +460,7 @@ export function QuickEntrySheet({
                         className={`flex min-h-10 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                           selected
                             ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                            : 'border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
+                            : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
                         }`}
                       >
                         {!selected && <CategoryIcon categoryId={cat.id} size={13} />}
@@ -474,9 +474,9 @@ export function QuickEntrySheet({
           </AnimatePresence>
         </div>
 
-        <div className="px-4 pt-3 space-y-3">
+        <div className="px-5 pt-4 pb-6 space-y-4">
           {/* Abas Unidade / Peso / Promoção com pílula deslizante */}
-          <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--surface-secundaria)] p-1">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--surface-secundaria)] p-1.5">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -494,7 +494,7 @@ export function QuickEntrySheet({
                       setKeypadTarget('main');
                     }
                   }}
-                  className={`relative flex min-h-10 items-center justify-center gap-1 rounded-xl text-sm font-semibold transition-colors ${
+                  className={`relative flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors ${
                     active ? 'text-[var(--ink-cupom)]' : 'text-[var(--ink-apoio)]'
                   }`}
                 >
@@ -505,7 +505,7 @@ export function QuickEntrySheet({
                       className="absolute inset-0 rounded-xl bg-[var(--surface-folha)] shadow-warm-sm"
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-1">
+                  <span className="relative z-10 flex items-center gap-1.5">
                     {Icon && <Icon size={14} />}
                     {tab.label}
                   </span>
@@ -515,11 +515,11 @@ export function QuickEntrySheet({
           </div>
 
           {/* Visor de preço + total com transição suave */}
-          <div className="hero-espresso flex items-center justify-between rounded-2xl border border-[var(--gold)]/25 px-4 py-3 shadow-warm-sm">
+          <div className="hero-espresso flex items-center justify-between rounded-2xl border border-[var(--gold)]/25 px-5 py-4 shadow-warm-sm">
             <button
               type="button"
               onClick={() => setKeypadTarget('main')}
-              className={`text-left transition-opacity ${
+              className={`space-y-0.5 text-left transition-opacity ${
                 keypadTarget === 'main' ? 'opacity-100' : 'opacity-65'
               }`}
             >
@@ -540,7 +540,7 @@ export function QuickEntrySheet({
                 {formatBRL(priceCentavos)}
               </motion.div>
             </button>
-            <div className="text-right">
+            <div className="space-y-0.5 text-right">
               <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
                 Total do item
               </div>
@@ -558,17 +558,17 @@ export function QuickEntrySheet({
 
           {/* Controles específicos da aba ativa */}
           {activeTab === 'unit' && (
-            <div className="flex items-center justify-between rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/50 px-3.5 py-2">
+            <div className="flex items-center justify-between rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/50 px-4 py-3">
               <span className="text-sm font-semibold text-[var(--ink-cupom)]">
                 Quantidade
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Diminuir quantidade"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
                 >
                   <Minus size={18} />
                 </motion.button>
@@ -580,7 +580,7 @@ export function QuickEntrySheet({
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
                   aria-label="Aumentar quantidade"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
                 >
                   <Plus size={18} />
                 </motion.button>
@@ -589,7 +589,7 @@ export function QuickEntrySheet({
           )}
 
           {activeTab === 'weight' && (
-            <div className="space-y-2.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/40 p-3">
+            <div className="space-y-3 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/40 p-4">
               <label className="flex min-h-10 cursor-pointer items-center justify-between gap-2">
                 <span className="text-sm font-medium text-[var(--ink-cupom)]">
                   Digitar valor da etiqueta da balança
@@ -799,22 +799,22 @@ export function QuickEntrySheet({
 
           {/* Prévia instantânea de impacto na categoria */}
           <div
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold tabular-nums ${impactColor}`}
+            className={`rounded-xl px-4 py-2.5 text-xs font-semibold tabular-nums ${impactColor}`}
           >
             {CATEGORY_MAP[categoryId].shortName}: {formatBRL(categoryImpact.currentSpent)}{' '}
             → {formatBRL(categoryImpact.projectedSpent)} de{' '}
             {formatBRL(categoryImpact.limit)}
           </div>
 
-          {/* Teclado numérico próprio (52px, whileTap scale 0.93) */}
-          <div className="grid grid-cols-3 gap-1.5">
+          {/* Teclado numérico próprio (54px, gap-2.5 para evitar toque errado no mercado) */}
+          <div className="grid grid-cols-3 gap-2.5">
             {KEYPAD_ROWS.flat().map((key) => (
               <motion.button
                 key={key}
                 type="button"
                 whileTap={{ scale: 0.93 }}
                 onClick={() => handleKeypadPress(key)}
-                className="flex h-[52px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
+                className="flex h-[54px] items-center justify-center rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
               >
                 {key === 'back' ? (
                   <Delete size={20} aria-label="Apagar dígito" />
@@ -836,7 +836,7 @@ export function QuickEntrySheet({
           )}
 
           {/* Ações */}
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2.5 pt-1">
             <motion.button
               type="button"
               whileTap={{ scale: 0.97 }}
@@ -848,7 +848,7 @@ export function QuickEntrySheet({
               <span>Colocar no carrinho</span>
             </motion.button>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.97 }}

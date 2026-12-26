@@ -89,14 +89,14 @@ export function RaioXView({
 
   if (!activeSession) {
     return (
-      <div className="px-4 py-14 text-center space-y-4">
+      <div className="px-5 py-16 text-center space-y-5">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
           <Receipt size={26} />
         </div>
         <h2 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
           Nenhum Raio-X disponível
         </h2>
-        <p className="mx-auto max-w-xs text-sm text-[var(--ink-apoio)]">
+        <p className="mx-auto max-w-xs text-sm leading-relaxed text-[var(--ink-apoio)]">
           Crie uma compra na aba Plano para acompanhar os indicadores e compartilhar o
           resumo.
         </p>
@@ -279,9 +279,9 @@ export function RaioXView({
   };
 
   return (
-    <div className="px-4 pt-4 pb-8 space-y-5">
+    <div className="px-5 pt-5 pb-32 space-y-6">
       {/* Cabeçalho Raio-X */}
-      <header className="space-y-0.5">
+      <header className="space-y-1">
         <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-cupom)]">
           Raio-X da Compra
         </h1>
@@ -295,7 +295,7 @@ export function RaioXView({
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-4 py-3 text-sm font-medium text-[var(--espresso)] shadow-warm-sm"
+            className="rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-4 py-3.5 text-sm font-medium text-[var(--espresso)] shadow-warm-sm"
           >
             {feedback}
           </motion.div>
@@ -303,26 +303,26 @@ export function RaioXView({
       </AnimatePresence>
 
       {/* CARTÃO-RESUMO EM LINGUAGEM HUMANA (ESPRESSO + DOURADO) */}
-      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-4 shadow-warm-hero">
-        <div className="flex items-start justify-between gap-2">
-          <div>
+      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-5 shadow-warm-hero">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-0.5">
             <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
               Total no carrinho
             </div>
-            <div className="mt-0.5 font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
+            <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
               {formatBRL(totalSpent)}
             </div>
           </div>
-          <div className="text-right tabular-nums">
+          <div className="space-y-0.5 text-right tabular-nums">
             <div className="text-xs text-[var(--ink-sobre-escuro)]/70">Meta do mês</div>
-            <div className="mt-0.5 font-display text-lg font-semibold text-[var(--gold-bright)]">
+            <div className="font-display text-lg font-semibold text-[var(--gold-bright)]">
               {formatBRL(budgetTotal)}
             </div>
           </div>
         </div>
 
         {/* Barra de progresso do orçamento */}
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/12">
             <motion.div
               className={`h-full rounded-full ${
@@ -343,13 +343,13 @@ export function RaioXView({
         </div>
 
         {/* Selo explícito do Foco do Mês */}
-        <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold)]/15 px-3 py-2 text-xs font-semibold text-[var(--gold-bright)] tabular-nums">
+        <div className="inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold)]/15 px-3.5 py-2 text-xs font-semibold text-[var(--gold-bright)] tabular-nums">
           <Target size={15} className="shrink-0" />
           <span>{focusStatusLabel}</span>
         </div>
 
         {data.pendingCount > 0 && activeSession.status !== 'completed' && (
-          <div className="flex items-center gap-2 rounded-2xl bg-[#E5A037]/18 px-3 py-2 text-xs text-[#F7CA79]">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-[#E5A037]/18 px-3.5 py-2.5 text-xs leading-relaxed text-[#F7CA79]">
             <AlertTriangle size={15} className="shrink-0" />
             <span>
               Ainda faltam {data.pendingCount}{' '}
@@ -365,17 +365,17 @@ export function RaioXView({
         type="button"
         whileTap={{ scale: 0.97 }}
         onClick={() => onOpenAi('raiox')}
-        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/85 px-4 py-3 text-left shadow-warm-sm"
+        className="flex min-h-12 w-full items-center justify-between gap-3.5 rounded-3xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/85 px-5 py-4 text-left shadow-warm-sm"
       >
-        <span className="flex items-center gap-2.5 min-w-0">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--espresso)] text-[var(--gold-bright)]">
+        <span className="flex items-center gap-3 min-w-0">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--espresso)] text-[var(--gold-bright)]">
             <Sparkles size={17} />
           </span>
-          <span className="min-w-0">
+          <span className="min-w-0 space-y-0.5">
             <span className="block text-sm font-bold text-[var(--espresso)]">
               Analisar compra com IA
             </span>
-            <span className="block text-xs text-[var(--ink-apoio)]">
+            <span className="block text-xs leading-relaxed text-[var(--ink-apoio)]">
               Resumo inteligente e dicas de economia no carrinho
             </span>
           </span>
@@ -386,15 +386,15 @@ export function RaioXView({
       </motion.button>
 
       {/* 4 INDICADORES EXPLICADOS (GRID 2×2 ACOLHEDOR) */}
-      <section className="space-y-2.5">
+      <section className="space-y-3.5">
         <h2 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
           Entenda sua compra
         </h2>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-3.5">
           {/* 1. Média por produto */}
-          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+          <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <ShoppingBasket size={15} />
               </span>
               <span>Média por produto</span>
@@ -402,7 +402,7 @@ export function RaioXView({
             <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
               {formatBRL(avgPerItemCentavos)}
             </div>
-            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+            <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {data.inCartCount > 0
                 ? `Valor médio de cada um dos ${data.inCartCount} itens no carrinho`
                 : 'Valor médio de cada item assim que entrar no carrinho'}
@@ -410,9 +410,9 @@ export function RaioXView({
           </div>
 
           {/* 2. Custo por pessoa */}
-          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+          <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <Users size={15} />
               </span>
               <span>Custo por pessoa</span>
@@ -420,7 +420,7 @@ export function RaioXView({
             <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
               {formatBRL(costPerPersonCentavos)}
             </div>
-            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+            <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {householdSize === 1
                 ? 'Calculado para 1 pessoa morando na casa'
                 : `Dividido pelas ${householdSize} pessoas da casa`}
@@ -428,9 +428,9 @@ export function RaioXView({
           </div>
 
           {/* 3. Peso do Foco */}
-          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+          <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <Target size={15} />
               </span>
               <span>Peso do Foco</span>
@@ -440,7 +440,7 @@ export function RaioXView({
                 ? `${realizedFocusPct}% de ${plannedFocusPct}%`
                 : `${categoriesWithinBudgetCount}/9 na meta`}
             </div>
-            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+            <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {primaryCat
                 ? `Quanto da compra foi para ${CATEGORY_MAP[primaryCat].shortName}`
                 : `Corredores dentro do teto no modo ${focusPreset.shortName}`}
@@ -448,9 +448,9 @@ export function RaioXView({
           </div>
 
           {/* 4. Previsão no caixa */}
-          <div className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-3.5 space-y-1.5 shadow-warm-sm">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+          <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <Calculator size={15} />
               </span>
               <span>Previsão no caixa</span>
@@ -464,7 +464,7 @@ export function RaioXView({
             >
               {formatBRL(data.projectedTotalCentavos)}
             </div>
-            <p className="text-[11px] leading-snug text-[var(--ink-apoio)]">
+            <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {data.pendingCount > 0
                 ? `Carrinho + estimativa dos ${data.pendingCount} ${
                     data.pendingCount === 1 ? 'item que falta' : 'itens que faltam'
@@ -476,17 +476,17 @@ export function RaioXView({
       </section>
 
       {/* ONDE O DINHEIRO FOI (RANKING DAS CATEGORIAS) */}
-      <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
-        <div className="border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/40 px-4 py-3.5">
+      <section className="space-y-3.5">
+        <div className="px-1 space-y-0.5">
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             Onde o dinheiro foi
           </h2>
-          <p className="text-xs text-[var(--ink-apoio)]">
+          <p className="text-xs leading-relaxed text-[var(--ink-apoio)]">
             Realizado comparado com a meta de cada corredor
           </p>
         </div>
 
-        <ul className="divide-y divide-[var(--border-etiqueta)]/70">
+        <ul className="space-y-3">
           {rankedCategories.map((row) => {
             const meta = CATEGORY_MAP[row.catId];
             const shareTenths =
@@ -507,16 +507,19 @@ export function RaioXView({
                   : 'bg-gradient-to-r from-[var(--gold)] to-[var(--status-saudavel)]';
 
             return (
-              <li key={row.catId} className="px-4 py-3.5 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-sm">
-                  <div className="flex items-center gap-2 min-w-0">
+              <li
+                key={row.catId}
+                className="rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 py-3.5 space-y-2.5 shadow-warm-sm"
+              >
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                       style={{ backgroundColor: meta.bgColor }}
                     >
                       <CategoryIcon categoryId={row.catId} size={15} />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <div className="truncate font-semibold text-[var(--ink-cupom)]">
                         {meta.name}
                       </div>
@@ -525,7 +528,7 @@ export function RaioXView({
                       </div>
                     </div>
                   </div>
-                  <div className="shrink-0 text-right tabular-nums">
+                  <div className="shrink-0 space-y-0.5 text-right tabular-nums">
                     <div className="font-bold text-[var(--ink-cupom)]">
                       {formatBRL(row.spent)}
                     </div>
@@ -563,20 +566,20 @@ export function RaioXView({
 
       {/* TOP 5 ITENS QUE MAIS PESARAM */}
       {topItems.length > 0 && (
-        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
-          <div className="flex items-center gap-2 border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/40 px-4 py-3.5">
+        <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+          <div className="flex items-center gap-2.5 border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/40 px-5 py-4">
             <Award size={18} className="text-[var(--gold)]" />
             <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
               Top {topItems.length} itens que mais pesaram
             </h2>
           </div>
-          <ul className="divide-y divide-[var(--border-etiqueta)]/70">
+          <ul className="divide-y divide-[#DFCEBA]/65">
             {topItems.map((item, idx) => {
               const isMedal = idx < 3;
               return (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                  className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -590,7 +593,7 @@ export function RaioXView({
                     >
                       {idx + 1}
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <div className="truncate font-semibold text-[var(--ink-cupom)]">
                         {item.name}
                       </div>
@@ -610,8 +613,8 @@ export function RaioXView({
       )}
 
       {/* CONFERÊNCIA NO CAIXA & COMPARTILHAMENTO */}
-      <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-4 space-y-3 shadow-warm-sm">
-        <div className="flex items-center gap-2">
+      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-3.5 shadow-warm-sm">
+        <div className="flex items-center gap-2.5">
           <Share2 size={17} className="text-[var(--gold)]" />
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             Conferência no caixa e envio
@@ -625,7 +628,7 @@ export function RaioXView({
           onClick={() => void handleToggleComplete()}
           className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors ${
             activeSession.status === 'completed'
-              ? 'border border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)] text-[var(--ink-cupom)]'
+              ? 'border border-[#DFCEBA]/80 bg-[var(--surface-secundaria)] text-[var(--ink-cupom)]'
               : 'bg-[var(--espresso)] text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]'
           }`}
         >
@@ -652,12 +655,12 @@ export function RaioXView({
           <span>Enviar resumo no WhatsApp</span>
         </motion.button>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={() => void handleShareLink()}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
           >
             <Link2 size={16} className="text-[var(--gold)]" />
             <span>Link da lista</span>
@@ -667,19 +670,19 @@ export function RaioXView({
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={handleShareListWhatsApp}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
           >
             <Copy size={16} className="text-[var(--gold)]" />
             <span>Copiar lista</span>
           </motion.button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={() => void handleExportBackup()}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
           >
             <Download size={15} />
             <span>Exportar backup</span>
@@ -690,7 +693,7 @@ export function RaioXView({
             whileTap={{ scale: 0.97 }}
             disabled={isBusy}
             onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
           >
             <Upload size={15} />
             <span>Importar backup</span>
@@ -713,7 +716,7 @@ export function RaioXView({
           whileTap={{ scale: 0.97 }}
           disabled={isBusy}
           onClick={() => void handleCloneNextMonth()}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-4 text-sm font-semibold text-[var(--espresso)]"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 text-sm font-semibold text-[var(--espresso)]"
         >
           <RotateCcw size={16} className="text-[var(--gold)]" />
           <span>Repetir compra para o próximo mês</span>

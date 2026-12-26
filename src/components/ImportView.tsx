@@ -83,14 +83,14 @@ export function ImportView({
 
   if (decoded.error || !decoded.payload) {
     return (
-      <div className="px-4 py-12 space-y-4 text-center">
+      <div className="px-5 py-16 space-y-5 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] shadow-warm-sm">
           <AlertTriangle size={24} />
         </div>
         <h1 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
           Link inválido
         </h1>
-        <p className="text-sm text-[var(--ink-apoio)]">{decoded.error}</p>
+        <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">{decoded.error}</p>
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}
@@ -106,26 +106,26 @@ export function ImportView({
   const p = decoded.payload;
 
   return (
-    <div className="px-4 pt-5 pb-8 space-y-4">
-      <header className="flex items-center gap-3">
-        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)] shadow-warm-sm">
+    <div className="px-5 pt-6 pb-16 space-y-6">
+      <header className="flex items-center gap-3.5">
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="Feira Certa"
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="min-w-0 space-y-0.5">
+        <div className="min-w-0 space-y-1">
           <h1 className="font-display text-2xl font-bold leading-tight text-[var(--ink-cupom)]">
             Importar lista compartilhada
           </h1>
-          <p className="text-sm text-[var(--ink-apoio)]">
+          <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">
             Confira os dados recebidos antes de salvar no seu aparelho.
           </p>
         </div>
       </header>
 
-      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-2 shadow-warm-hero">
+      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-3 shadow-warm-hero">
         <div className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
           {p.t}
         </div>
@@ -141,17 +141,17 @@ export function ImportView({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
-        <div className="border-b border-[var(--border-etiqueta)] bg-[var(--surface-secundaria)]/50 px-4 py-2.5 text-xs font-semibold text-[var(--ink-apoio)]">
+      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+        <div className="border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/45 px-5 py-3.5 text-xs font-semibold text-[var(--ink-apoio)]">
           {p.i.length} {p.i.length === 1 ? 'item incluído' : 'itens incluídos'}
         </div>
-        <ul className="max-h-72 overflow-y-auto divide-y divide-[var(--border-etiqueta)]/70">
+        <ul className="max-h-72 overflow-y-auto divide-y divide-[#DFCEBA]/60">
           {p.i.map((row, idx) => (
             <li
               key={`${row.n}-${idx}`}
-              className="flex items-center justify-between gap-2 px-4 py-3 text-sm"
+              className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <CategoryIcon categoryId={row.c} size={15} className="shrink-0" />
                 <span className="truncate font-medium text-[var(--ink-cupom)]">
                   {row.n}
@@ -174,7 +174,7 @@ export function ImportView({
         </p>
       )}
 
-      <div className="space-y-2.5">
+      <div className="space-y-3 pt-1">
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
