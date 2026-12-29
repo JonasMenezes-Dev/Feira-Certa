@@ -18,7 +18,11 @@ import type {
 } from '../domain/types';
 
 const GEMINI_KEY_STORAGE = 'feira_certa_gemini_api_key_v1';
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+] as const;
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const VALID_CATEGORY_SET: ReadonlySet<string> = new Set<string>(CATEGORY_IDS);
@@ -311,19 +315,34 @@ interface GeminiRequestBody {
     readonly responseMimeType: 'application/json';
     readonly temperature: number;
     readonly maxOutputTokens?: number;
+    readonly thinkingConfig?: {
+      readonly thinkingBudget: number;
+    };
   };
+}
+
+function extractGoogleErrorMessage(bodyText: string): string | null {
+  try {
+    const parsed = JSON.parse(bodyText) as unknown;
+    if (isRecord(parsed) && isRecord(parsed.error) && typeof parsed.error.message === 'string') {
+      return parsed.error.message.trim();
+    }
+  } catch {
+    // ignore non-JSON error body
+  }
+  return null;
 }
 
 function mapGeminiHttpError(status: number, bodyText: string): string {
   const lower = bodyText.toLowerCase();
+  const detail = extractGoogleErrorMessage(bodyText);
 
   if (
-    status === 400 ||
-    status === 401 ||
-    status === 403 ||
     lower.includes('api_key_invalid') ||
     lower.includes('api key not valid') ||
-    lower.includes('permission_denied')
+    lower.includes('permission_denied') ||
+    status === 401 ||
+    status === 403
   ) {
     return 'Chave de API do Gemini inválida ou sem permissão. Confira sua chave no Google AI Studio.';
   }
@@ -336,7 +355,15 @@ function mapGeminiHttpError(status: number, bodyText: string): string {
     return 'O serviço do Google Gemini está instável no momento. Tente novamente em instantes.';
   }
 
-  return `Erro ao consultar o Gemini (HTTP ${status}). Tente novamente.`;
+  if (status === 400) {
+    return detail
+      ? `Erro na requisição ao Gemini (HTTP 400): ${detail}`
+      : 'Chave de API do Gemini inválida ou requisição recusada. Confira sua chave no Google AI Studio.';
+  }
+
+  return detail
+    ? `Erro ao consultar o Gemini (HTTP ${status}): ${detail}`
+    : `Erro ao consultar o Gemini (HTTP ${status}). Tente novamente.`;
 }
 
 function extractCandidateText(responseJson: unknown): string {
@@ -391,51 +418,68 @@ async function callGeminiJson(
     );
   }
 
-  const url = `${GEMINI_API_BASE}/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(
-    trimmedKey,
-  )}`;
+  let lastError: Error | null = null;
 
-  const payload: GeminiRequestBody = {
-    contents: [{ role: 'user', parts }],
-    generationConfig: {
-      responseMimeType: 'application/json',
-      temperature: options?.temperature ?? 0.2,
-      ...(options?.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}),
-    },
-  };
+  for (let i = 0; i < GEMINI_MODELS.length; i += 1) {
+    const model = GEMINI_MODELS[i]!;
+    const url = `${GEMINI_API_BASE}/${model}:generateContent?key=${encodeURIComponent(
+      trimmedKey,
+    )}`;
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    throw new Error(
-      'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
-    );
-  }
+    const isThinkingCapable = model.startsWith('gemini-2.5-');
+    const payload: GeminiRequestBody = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: options?.temperature ?? 0.2,
+        ...(options?.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}),
+        ...(isThinkingCapable ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      },
+    };
 
-  if (!response.ok) {
-    let errorBody = '';
+    let response: Response;
     try {
-      errorBody = await response.text();
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
     } catch {
-      errorBody = '';
+      throw new Error(
+        'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
+      );
     }
-    throw new Error(mapGeminiHttpError(response.status, errorBody));
+
+    if (!response.ok) {
+      let errorBody = '';
+      try {
+        errorBody = await response.text();
+      } catch {
+        errorBody = '';
+      }
+      const mapped = new Error(mapGeminiHttpError(response.status, errorBody));
+      const canFallback =
+        i < GEMINI_MODELS.length - 1 &&
+        (response.status === 404 || response.status === 429 || response.status === 503);
+      if (canFallback) {
+        lastError = mapped;
+        continue;
+      }
+      throw mapped;
+    }
+
+    let json: unknown;
+    try {
+      json = (await response.json()) as unknown;
+    } catch {
+      throw new Error('Não foi possível ler a resposta da API do Gemini.');
+    }
+
+    const rawText = extractCandidateText(json);
+    return parseJsonResponse(rawText);
   }
 
-  let json: unknown;
-  try {
-    json = (await response.json()) as unknown;
-  } catch {
-    throw new Error('Não foi possível ler a resposta da API do Gemini.');
-  }
-
-  const rawText = extractCandidateText(json);
-  return parseJsonResponse(rawText);
+  throw lastError ?? new Error('Não foi possível conectar ao Google Gemini.');
 }
 
 // ---------- API Pública do Serviço ----------
@@ -448,17 +492,34 @@ export async function testGeminiConnection(
     return { ok: false, error: 'Informe uma chave de API do Google Gemini.' };
   }
 
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      ok: false,
+      error:
+        'Você está sem internet. Conecte-se ao Wi-Fi ou 4G para validar sua chave do Gemini.',
+    };
+  }
+
+  const url = `${GEMINI_API_BASE}?key=${encodeURIComponent(trimmedKey)}`;
+
   try {
-    await callGeminiJson(
-      trimmedKey,
-      [{ text: 'Responda apenas com este JSON válido: {"ok": true}' }],
-      { maxOutputTokens: 32 },
-    );
+    const response = await fetch(url, { method: 'GET' });
+    if (!response.ok) {
+      let errorBody = '';
+      try {
+        errorBody = await response.text();
+      } catch {
+        errorBody = '';
+      }
+      return { ok: false, error: mapGeminiHttpError(response.status, errorBody) };
+    }
     return { ok: true };
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'Falha desconhecida ao validar a chave.';
-    return { ok: false, error: message };
+  } catch {
+    return {
+      ok: false,
+      error:
+        'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
+    };
   }
 }
 

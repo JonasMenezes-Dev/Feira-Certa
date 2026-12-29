@@ -189,6 +189,54 @@ describe('geminiAi.ts — Módulo opcional de IA Gemini 2.5 Flash', () => {
     expect(result.items[0]?.unitPriceCentavos).toBe(2250);
   });
 
+  it('valida a chave com sucesso via GET /v1beta/models sem gastar tokens', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ models: [{ name: 'models/gemini-2.5-flash' }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const status = await testGeminiConnection('AIzaValidKey123');
+    expect(status.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [calledUrl, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(calledUrl).toContain('/v1beta/models?key=AIzaValidKey123');
+    expect(init.method).toBe('GET');
+  });
+
+  it('faz fallback automático para gemini-2.5-flash-lite se gemini-2.5-flash retornar 429', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { code: 429, message: 'Quota exceeded' } }), {
+          status: 429,
+        }),
+      )
+      .mockResolvedValueOnce(
+        mockGeminiSuccess(
+          JSON.stringify({
+            name: 'Detergente',
+            categoryId: 'limpeza',
+            pricingType: 'unit',
+            quantity: 1,
+            weightGrams: null,
+            unitPriceReais: 2.5,
+            detectedPriceFromTag: true,
+          }),
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const draft = await identifySingleProductFromImage('AIzaTest', 'EEEE', 'image/jpeg');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [secondUrl] = fetchMock.mock.calls[1] as [string];
+    expect(secondUrl).toContain('gemini-2.5-flash-lite:generateContent');
+    expect(draft.name).toBe('Detergente');
+    expect(draft.unitPriceCentavos).toBe(250);
+  });
+
   it('retorna mensagem clara em português para chave inválida (HTTP 400/403)', async () => {
     vi.stubGlobal(
       'fetch',
