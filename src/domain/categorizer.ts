@@ -1,3 +1,4 @@
+import { normalizeCategoryId } from './categories';
 import type { CategoryId } from './types';
 
 export type ClassificationSource = 'learned' | 'rule' | 'fallback';
@@ -184,59 +185,59 @@ const COMPOUND_RULES: readonly (readonly [string, CategoryId])[] = [
   ['pimenta cambuci', 'hortifruti'],
   ['ervilha fresca', 'hortifruti'],
 
-  // Mercearia (pegadinhas que contêm palavras de hortifruti/laticínios/padaria/açougue)
-  ['molho de tomate', 'mercearia'],
-  ['extrato de tomate', 'mercearia'],
-  ['polpa de tomate', 'mercearia'],
-  ['passata de tomate', 'mercearia'],
-  ['tomate pelado', 'mercearia'],
-  ['tomate seco', 'mercearia'],
-  ['batata palha', 'mercearia'],
-  ['batata chips', 'mercearia'],
-  ['milho verde', 'mercearia'],
-  ['milho de pipoca', 'mercearia'],
-  ['ervilha em lata', 'mercearia'],
-  ['ervilha em conserva', 'mercearia'],
-  ['leite condensado', 'mercearia'],
-  ['leite em po', 'mercearia'],
-  ['leite de coco', 'mercearia'],
-  ['doce de leite', 'mercearia'],
-  ['creme de cebola', 'mercearia'],
-  ['sopa de cebola', 'mercearia'],
-  ['uva passa', 'mercearia'],
-  ['coco ralado', 'mercearia'],
-  ['pimenta do reino', 'mercearia'],
-  ['pimenta calabresa', 'mercearia'],
-  ['molho de pimenta', 'mercearia'],
-  ['folha de louro', 'mercearia'],
-  ['filtro de papel', 'mercearia'],
-  ['filtro de cafe', 'mercearia'],
-  ['coador de papel', 'mercearia'],
-  ['cafe pilao', 'mercearia'],
-  ['cafe melitta', 'mercearia'],
-  ['cafe coracoes', 'mercearia'],
-  ['oleo de soja', 'mercearia'],
-  ['oleo de girassol', 'mercearia'],
-  ['oleo de canola', 'mercearia'],
-  ['oleo de milho', 'mercearia'],
-  ['azeite de oliva', 'mercearia'],
-  ['lasanha congelada', 'mercearia'],
-  ['massa de lasanha', 'mercearia'],
-  ['massa de pastel', 'mercearia'],
-  ['massa de pizza', 'mercearia'],
-  ['farinha de trigo', 'mercearia'],
-  ['farinha de mandioca', 'mercearia'],
-  ['farinha de rosca', 'mercearia'],
-  ['farinha panko', 'mercearia'],
-  ['amido de milho', 'mercearia'],
-  ['caldo knorr', 'mercearia'],
-  ['caldo de galinha', 'mercearia'],
-  ['caldo de carne', 'mercearia'],
-  ['caldo de legumes', 'mercearia'],
-  ['atum em lata', 'mercearia'],
-  ['sardinha em lata', 'mercearia'],
-  ['barra de cereal', 'mercearia'],
-  ['grao de bico', 'mercearia'],
+  // Geral & Extras (pegadinhas que contêm palavras de hortifruti/laticínios/açougue)
+  ['molho de tomate', 'outros'],
+  ['extrato de tomate', 'outros'],
+  ['polpa de tomate', 'outros'],
+  ['passata de tomate', 'outros'],
+  ['tomate pelado', 'outros'],
+  ['tomate seco', 'outros'],
+  ['batata palha', 'outros'],
+  ['batata chips', 'outros'],
+  ['milho verde', 'outros'],
+  ['milho de pipoca', 'outros'],
+  ['ervilha em lata', 'outros'],
+  ['ervilha em conserva', 'outros'],
+  ['leite condensado', 'outros'],
+  ['leite em po', 'outros'],
+  ['leite de coco', 'outros'],
+  ['doce de leite', 'outros'],
+  ['creme de cebola', 'outros'],
+  ['sopa de cebola', 'outros'],
+  ['uva passa', 'outros'],
+  ['coco ralado', 'outros'],
+  ['pimenta do reino', 'outros'],
+  ['pimenta calabresa', 'outros'],
+  ['molho de pimenta', 'outros'],
+  ['folha de louro', 'outros'],
+  ['filtro de papel', 'outros'],
+  ['filtro de cafe', 'outros'],
+  ['coador de papel', 'outros'],
+  ['cafe pilao', 'outros'],
+  ['cafe melitta', 'outros'],
+  ['cafe coracoes', 'outros'],
+  ['oleo de soja', 'outros'],
+  ['oleo de girassol', 'outros'],
+  ['oleo de canola', 'outros'],
+  ['oleo de milho', 'outros'],
+  ['azeite de oliva', 'outros'],
+  ['lasanha congelada', 'outros'],
+  ['massa de lasanha', 'outros'],
+  ['massa de pastel', 'outros'],
+  ['massa de pizza', 'outros'],
+  ['farinha de trigo', 'outros'],
+  ['farinha de mandioca', 'outros'],
+  ['farinha de rosca', 'outros'],
+  ['farinha panko', 'outros'],
+  ['amido de milho', 'outros'],
+  ['caldo knorr', 'outros'],
+  ['caldo de galinha', 'outros'],
+  ['caldo de carne', 'outros'],
+  ['caldo de legumes', 'outros'],
+  ['atum em lata', 'outros'],
+  ['sardinha em lata', 'outros'],
+  ['barra de cereal', 'outros'],
+  ['grao de bico', 'outros'],
 
   // Laticínios & Frios (pegadinhas com "peito" de açougue ou "creme" de higiene)
   ['creme de leite', 'laticinios'],
@@ -287,31 +288,31 @@ const COMPOUND_RULES: readonly (readonly [string, CategoryId])[] = [
   ['asa de frango', 'acougue'],
   ['cartela de ovo', 'acougue'],
 
-  // Padaria & Matinais (pegadinhas com "queijo", "cafe", "granola", "alho", "biscoito", "tapioca")
-  ['pao frances', 'padaria'],
-  ['pao de forma', 'padaria'],
-  ['pao de queijo', 'padaria'],
-  ['pao sirio', 'padaria'],
-  ['pao integral', 'padaria'],
-  ['pao australiano', 'padaria'],
-  ['pao brioche', 'padaria'],
-  ['pao de alho', 'padaria'],
-  ['pao de leite', 'padaria'],
-  ['pao de batata', 'padaria'],
-  ['pao de mel', 'padaria'],
-  ['pao de hamburguer', 'padaria'],
-  ['pao de hot dog', 'padaria'],
-  ['pao hot dog', 'padaria'],
-  ['pao italiano', 'padaria'],
-  ['biscoito de polvilho', 'padaria'],
-  ['biscoito polvilho', 'padaria'],
-  ['tapioca pronta', 'padaria'],
-  ['torrada bauducco', 'padaria'],
-  ['cereal matinal', 'padaria'],
-  ['granola matinal', 'padaria'],
-  ['cafe soluvel', 'padaria'],
-  ['mistura para bolo', 'padaria'],
-  ['mistura de bolo', 'padaria'],
+  // Pães, matinais e padaria -> Geral & Extras (evita colisão com "queijo", "alho", "leite", "batata")
+  ['pao frances', 'outros'],
+  ['pao de forma', 'outros'],
+  ['pao de queijo', 'outros'],
+  ['pao sirio', 'outros'],
+  ['pao integral', 'outros'],
+  ['pao australiano', 'outros'],
+  ['pao brioche', 'outros'],
+  ['pao de alho', 'outros'],
+  ['pao de leite', 'outros'],
+  ['pao de batata', 'outros'],
+  ['pao de mel', 'outros'],
+  ['pao de hamburguer', 'outros'],
+  ['pao de hot dog', 'outros'],
+  ['pao hot dog', 'outros'],
+  ['pao italiano', 'outros'],
+  ['biscoito de polvilho', 'outros'],
+  ['biscoito polvilho', 'outros'],
+  ['tapioca pronta', 'outros'],
+  ['torrada bauducco', 'outros'],
+  ['cereal matinal', 'outros'],
+  ['granola matinal', 'outros'],
+  ['cafe soluvel', 'outros'],
+  ['mistura para bolo', 'outros'],
+  ['mistura de bolo', 'outros'],
 
   // Limpeza & Casa (pegadinhas com "agua", "papel", "manteiga", "alcool")
   ['agua sanitaria', 'limpeza'],
@@ -377,24 +378,24 @@ const COMPOUND_RULES: readonly (readonly [string, CategoryId])[] = [
   ['espuma de barbear', 'higiene'],
   ['band aid', 'higiene'],
 
-  // Bebidas (pegadinhas com frutas em "suco de laranja", "agua de coco", "cha gelado")
-  ['agua mineral', 'bebidas'],
-  ['agua com gas', 'bebidas'],
-  ['agua sem gas', 'bebidas'],
-  ['agua de coco', 'bebidas'],
-  ['agua tonica', 'bebidas'],
-  ['coca cola', 'bebidas'],
-  ['guarana antarctica', 'bebidas'],
-  ['mate leao', 'bebidas'],
-  ['matte leao', 'bebidas'],
-  ['suco integral', 'bebidas'],
-  ['suco de', 'bebidas'],
-  ['nectar de', 'bebidas'],
-  ['del valle', 'bebidas'],
-  ['cha gelado', 'bebidas'],
-  ['cha mate', 'bebidas'],
-  ['cha matte', 'bebidas'],
-  ['red bull', 'bebidas'],
+  // Bebidas -> Geral & Extras (evita colisão com frutas em "suco de laranja", "agua de coco", "cha gelado")
+  ['agua mineral', 'outros'],
+  ['agua com gas', 'outros'],
+  ['agua sem gas', 'outros'],
+  ['agua de coco', 'outros'],
+  ['agua tonica', 'outros'],
+  ['coca cola', 'outros'],
+  ['guarana antarctica', 'outros'],
+  ['mate leao', 'outros'],
+  ['matte leao', 'outros'],
+  ['suco integral', 'outros'],
+  ['suco de', 'outros'],
+  ['nectar de', 'outros'],
+  ['del valle', 'outros'],
+  ['cha gelado', 'outros'],
+  ['cha mate', 'outros'],
+  ['cha matte', 'outros'],
+  ['red bull', 'outros'],
 ];
 
 /**
@@ -402,7 +403,7 @@ const COMPOUND_RULES: readonly (readonly [string, CategoryId])[] = [
  */
 const KEYWORD_RULES: readonly (readonly [CategoryId, readonly string[]])[] = [
   [
-    'mercearia',
+    'outros',
     [
       'azeite', 'oleo', 'vinagre', 'acucar', 'sal', 'arroz', 'feijao',
       'macarrao', 'espaguete', 'penne', 'fusilli', 'parafuso', 'talharim',
@@ -469,7 +470,7 @@ const KEYWORD_RULES: readonly (readonly [CategoryId, readonly string[]])[] = [
     ],
   ],
   [
-    'padaria',
+    'outros',
     [
       'pao', 'bisnaguinha', 'torrada', 'bolo', 'cuca', 'panetone', 'chocotone',
       'broa', 'rosca', 'croissant', 'brioche', 'baguete', 'ciabatta',
@@ -480,7 +481,7 @@ const KEYWORD_RULES: readonly (readonly [CategoryId, readonly string[]])[] = [
     ],
   ],
   [
-    'bebidas',
+    'outros',
     [
       'agua', 'refrigerante', 'coca', 'guarana', 'fanta', 'sprite', 'pepsi',
       'sukita', 'kuat', 'dolly', 'schweppes', 'suco', 'nectar', 'tang',
@@ -544,7 +545,7 @@ function containsWholePhrase(haystack: string, phrase: string): boolean {
 }
 
 /**
- * Classifica automaticamente um produto brasileiro em uma das 9 categorias do Feira Certa.
+ * Classifica automaticamente um produto brasileiro em uma das 6 categorias do Feira Certa.
  *
  * Precedência:
  * 1. `learned`: memória local do usuário (chave exata normalizada)
@@ -563,14 +564,14 @@ export function classifyProduct(
   // Prioridade 1: Memória aprendida do usuário
   const learnedDirect = learnedMap?.get(key);
   if (learnedDirect) {
-    return { categoryId: learnedDirect, source: 'learned' };
+    return { categoryId: normalizeCategoryId(learnedDirect), source: 'learned' };
   }
 
   const normalized = normalizeTypos(key);
   if (normalized !== key) {
     const learnedAfterTypo = learnedMap?.get(normalized);
     if (learnedAfterTypo) {
-      return { categoryId: learnedAfterTypo, source: 'learned' };
+      return { categoryId: normalizeCategoryId(learnedAfterTypo), source: 'learned' };
     }
   }
 

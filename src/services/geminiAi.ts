@@ -18,16 +18,45 @@ import type {
 } from '../domain/types';
 
 const GEMINI_KEY_STORAGE = 'feira_certa_gemini_api_key_v1';
-const GEMINI_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-] as const;
+const GEMINI_MODEL_CACHE_STORAGE = 'feira_certa_gemini_models_cache_v1';
+const GEMINI_ACTIVE_MODEL_STORAGE = 'feira_certa_gemini_active_model_v1';
+const MODEL_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-const VALID_CATEGORY_SET: ReadonlySet<string> = new Set<string>(CATEGORY_IDS);
+const DEFAULT_FALLBACK_MODELS: readonly string[] = [
+  'gemini-2.5-flash',
+  'gemini-flash-latest',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-2.0-flash-lite',
+];
 
-// ---------- Armazenamento local da chave ----------
+const EXCLUDED_MODEL_PATTERN =
+  /(embedding|imagen|tts|audio|veo|aqa|learnlm|robotics|computer-use|thinking-exp)/i;
+
+const CANONICAL_CATEGORIES_PROMPT_LIST =
+  'acougue, laticinios, hortifruti, limpeza, higiene, outros';
+
+// ---------- Cache de modelos descobertos (memória + localStorage) ----------
+
+interface CachedModelList {
+  readonly keyHash: string;
+  readonly models: readonly string[];
+  readonly discoveredAt: number;
+}
+
+let memoryModelCache: CachedModelList | null = null;
+let memoryActiveModel: string | null = null;
+
+function hashApiKey(apiKey: string): string {
+  // FNV-1a 32-bit simples — evita persistir a chave crua no cache de modelos
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < apiKey.length; i += 1) {
+    hash ^= apiKey.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `k_${(hash >>> 0).toString(36)}_${apiKey.length}`;
+}
 
 function getStorageSafe(): Storage | null {
   try {
@@ -39,6 +68,116 @@ function getStorageSafe(): Storage | null {
     return null;
   }
 }
+
+function readCachedModels(apiKey: string): readonly string[] | null {
+  const keyHash = hashApiKey(apiKey);
+  const now = Date.now();
+
+  if (
+    memoryModelCache &&
+    memoryModelCache.keyHash === keyHash &&
+    now - memoryModelCache.discoveredAt < MODEL_CACHE_TTL_MS &&
+    memoryModelCache.models.length > 0
+  ) {
+    return memoryModelCache.models;
+  }
+
+  const storage = getStorageSafe();
+  if (!storage) return null;
+
+  try {
+    const raw = storage.getItem(GEMINI_MODEL_CACHE_STORAGE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isRecord(parsed)) return null;
+    if (parsed.keyHash !== keyHash) return null;
+    if (
+      typeof parsed.discoveredAt !== 'number' ||
+      now - parsed.discoveredAt >= MODEL_CACHE_TTL_MS
+    ) {
+      return null;
+    }
+    if (!Array.isArray(parsed.models)) return null;
+    const models = parsed.models.filter(
+      (item): item is string => typeof item === 'string' && item.trim().length > 0,
+    );
+    if (models.length === 0) return null;
+
+    memoryModelCache = {
+      keyHash,
+      models,
+      discoveredAt: parsed.discoveredAt,
+    };
+    return models;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedModels(apiKey: string, models: readonly string[]): void {
+  if (models.length === 0) return;
+  const entry: CachedModelList = {
+    keyHash: hashApiKey(apiKey),
+    models: [...models],
+    discoveredAt: Date.now(),
+  };
+  memoryModelCache = entry;
+
+  const storage = getStorageSafe();
+  if (!storage) return;
+  try {
+    storage.setItem(GEMINI_MODEL_CACHE_STORAGE, JSON.stringify(entry));
+  } catch {
+    // Ignora falha de quota/modo privado
+  }
+}
+
+function setActiveGeminiModelInternal(model: string | null): void {
+  const normalized = model?.trim() || null;
+  memoryActiveModel = normalized;
+  const storage = getStorageSafe();
+  if (!storage) return;
+  try {
+    if (!normalized) {
+      storage.removeItem(GEMINI_ACTIVE_MODEL_STORAGE);
+    } else {
+      storage.setItem(GEMINI_ACTIVE_MODEL_STORAGE, normalized);
+    }
+  } catch {
+    // Ignora falha de acesso ao storage
+  }
+}
+
+export function clearGeminiModelCache(): void {
+  memoryModelCache = null;
+  memoryActiveModel = null;
+  const storage = getStorageSafe();
+  if (!storage) return;
+  try {
+    storage.removeItem(GEMINI_MODEL_CACHE_STORAGE);
+    storage.removeItem(GEMINI_ACTIVE_MODEL_STORAGE);
+  } catch {
+    // Ignora falha de acesso ao storage
+  }
+}
+
+export function getActiveGeminiModel(): string | null {
+  if (memoryActiveModel) return memoryActiveModel;
+  const storage = getStorageSafe();
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(GEMINI_ACTIVE_MODEL_STORAGE)?.trim() ?? '';
+    if (raw.length > 0) {
+      memoryActiveModel = raw;
+      return raw;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Armazenamento local da chave ----------
 
 export function getStoredGeminiKey(): string | null {
   const storage = getStorageSafe();
@@ -54,8 +193,12 @@ export function getStoredGeminiKey(): string | null {
 
 export function setStoredGeminiKey(key: string): void {
   const storage = getStorageSafe();
-  if (!storage) return;
   const trimmed = key.trim();
+  const previous = getStoredGeminiKey();
+  if (previous !== (trimmed || null)) {
+    clearGeminiModelCache();
+  }
+  if (!storage) return;
   try {
     if (!trimmed) {
       storage.removeItem(GEMINI_KEY_STORAGE);
@@ -68,6 +211,7 @@ export function setStoredGeminiKey(key: string): void {
 }
 
 export function clearStoredGeminiKey(): void {
+  clearGeminiModelCache();
   const storage = getStorageSafe();
   if (!storage) return;
   try {
@@ -81,6 +225,132 @@ export function hasGeminiApiKey(): boolean {
   return getStoredGeminiKey() !== null;
 }
 
+// ---------- Descoberta dinâmica e ranking de modelos ----------
+
+function rankGeminiModel(modelName: string): number {
+  const lower = modelName.toLowerCase();
+
+  // Preferência explícita por modelos rápidos e estáveis
+  if (lower === 'gemini-2.5-flash') return 0;
+  if (lower === 'gemini-flash-latest') return 1;
+  if (lower === 'gemini-2.5-flash-lite') return 2;
+  if (lower === 'gemini-2.0-flash') return 3;
+  if (lower === 'gemini-2.0-flash-lite') return 4;
+
+  const isPreviewOrExp = /(preview|exp|experimental|001|002)/i.test(lower);
+
+  // Qualquer outro modelo gemini-*-flash*
+  if (lower.includes('flash')) {
+    if (lower.startsWith('gemini-2.5-')) return isPreviewOrExp ? 12 : 10;
+    if (lower.startsWith('gemini-3')) return isPreviewOrExp ? 13 : 11;
+    if (lower.startsWith('gemini-2.0-')) return isPreviewOrExp ? 15 : 14;
+    return isPreviewOrExp ? 18 : 16;
+  }
+
+  // Fallback para modelos Pro estáveis caso a conta não tenha Flash
+  if (lower === 'gemini-pro-latest') return 30;
+  if (lower === 'gemini-2.5-pro') return 31;
+  if (lower.includes('pro')) return isPreviewOrExp ? 36 : 34;
+
+  return 50;
+}
+
+function extractCompatibleModelsFromResponse(responseJson: unknown): string[] {
+  if (!isRecord(responseJson) || !Array.isArray(responseJson.models)) {
+    return [];
+  }
+
+  const unique = new Set<string>();
+
+  for (const rawModel of responseJson.models) {
+    if (!isRecord(rawModel) || typeof rawModel.name !== 'string') continue;
+
+    // Se supportedGenerationMethods vier presente, exige generateContent
+    if (Array.isArray(rawModel.supportedGenerationMethods)) {
+      const supportsGenerate = rawModel.supportedGenerationMethods.some(
+        (m) => m === 'generateContent',
+      );
+      if (!supportsGenerate) continue;
+    }
+
+    const shortName = rawModel.name.replace(/^models\//i, '').trim();
+    if (!shortName) continue;
+
+    const lower = shortName.toLowerCase();
+    if (!lower.includes('gemini')) continue;
+    if (EXCLUDED_MODEL_PATTERN.test(lower)) continue;
+
+    unique.add(shortName);
+  }
+
+  return Array.from(unique).sort((a, b) => {
+    const rankDiff = rankGeminiModel(a) - rankGeminiModel(b);
+    if (rankDiff !== 0) return rankDiff;
+    return a.localeCompare(b);
+  });
+}
+
+export async function discoverAvailableFlashModels(
+  apiKey: string,
+  options?: { readonly forceRefresh?: boolean },
+): Promise<string[]> {
+  const trimmedKey = apiKey.trim();
+  if (!trimmedKey) {
+    throw new Error('Informe uma chave de API do Google Gemini.');
+  }
+
+  if (!options?.forceRefresh) {
+    const cached = readCachedModels(trimmedKey);
+    if (cached && cached.length > 0) {
+      return [...cached];
+    }
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error(
+      'Você está sem internet. O Feira Certa continua funcionando 100% offline, mas os recursos de IA precisam de conexão.',
+    );
+  }
+
+  const url = `${GEMINI_API_BASE}?key=${encodeURIComponent(trimmedKey)}`;
+  let response: Response;
+  try {
+    response = await fetch(url, { method: 'GET' });
+  } catch {
+    throw new Error(
+      'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
+    );
+  }
+
+  if (!response.ok) {
+    let errorBody = '';
+    try {
+      errorBody = await response.text();
+    } catch {
+      errorBody = '';
+    }
+    throw new Error(mapGeminiHttpError(response.status, errorBody));
+  }
+
+  let json: unknown;
+  try {
+    json = (await response.json()) as unknown;
+  } catch {
+    throw new Error('Não foi possível ler a lista de modelos da API do Gemini.');
+  }
+
+  const discovered = extractCompatibleModelsFromResponse(json);
+  if (discovered.length > 0) {
+    writeCachedModels(trimmedKey, discovered);
+    if (!getActiveGeminiModel() || !discovered.includes(getActiveGeminiModel()!)) {
+      setActiveGeminiModelInternal(discovered[0]!);
+    }
+    return discovered;
+  }
+
+  return [...DEFAULT_FALLBACK_MODELS];
+}
+
 // ---------- Helpers de validação e sanitização ----------
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -88,13 +358,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isCategoryId(value: unknown): value is CategoryId {
-  return typeof value === 'string' && VALID_CATEGORY_SET.has(value);
+  return typeof value === 'string' && (CATEGORY_IDS as readonly string[]).includes(value);
 }
 
 function readNonEmptyString(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function stripBase64DataUrlPrefix(base64Data: string): string {
+  return base64Data.replace(/^data:[^;]+;base64,/i, '').trim();
 }
 
 function extractJsonText(rawText: string): string {
@@ -296,7 +570,7 @@ function sanitizeAiItems(
   return results;
 }
 
-// ---------- Cliente REST Gemini 2.5 Flash ----------
+// ---------- Cliente REST Gemini com fallback dinâmico ----------
 
 interface GeminiPart {
   readonly text?: string;
@@ -333,17 +607,38 @@ function extractGoogleErrorMessage(bodyText: string): string | null {
   return null;
 }
 
+function isAuthError(status: number, bodyText: string): boolean {
+  const lower = bodyText.toLowerCase();
+  return (
+    status === 401 ||
+    status === 403 ||
+    lower.includes('api_key_invalid') ||
+    lower.includes('api key not valid') ||
+    lower.includes('permission_denied')
+  );
+}
+
+function isRetryableModelError(status: number, bodyText: string): boolean {
+  if (isAuthError(status, bodyText)) return false;
+  if (status === 404 || status === 429 || status === 503) return true;
+  if (status === 400) {
+    const lower = bodyText.toLowerCase();
+    return (
+      lower.includes('model') ||
+      lower.includes('not found') ||
+      lower.includes('not supported') ||
+      lower.includes('thinkingconfig') ||
+      lower.includes('thinking_config')
+    );
+  }
+  return false;
+}
+
 function mapGeminiHttpError(status: number, bodyText: string): string {
   const lower = bodyText.toLowerCase();
   const detail = extractGoogleErrorMessage(bodyText);
 
-  if (
-    lower.includes('api_key_invalid') ||
-    lower.includes('api key not valid') ||
-    lower.includes('permission_denied') ||
-    status === 401 ||
-    status === 403
-  ) {
+  if (isAuthError(status, bodyText)) {
     return 'Chave de API do Gemini inválida ou sem permissão. Confira sua chave no Google AI Studio.';
   }
 
@@ -402,6 +697,71 @@ function extractCandidateText(responseJson: unknown): string {
   return joined;
 }
 
+async function callSingleGeminiModel(
+  apiKey: string,
+  model: string,
+  parts: readonly GeminiPart[],
+  options?: { readonly maxOutputTokens?: number; readonly temperature?: number },
+): Promise<
+  | { readonly ok: true; readonly data: unknown }
+  | { readonly ok: false; readonly error: Error; readonly retryable: boolean }
+> {
+  const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(
+    apiKey,
+  )}`;
+
+  // Apenas modelos gemini-2.5-* aceitam thinkingConfig; outros retornam HTTP 400
+  const isThinkingCapable = model.startsWith('gemini-2.5-');
+  const payload: GeminiRequestBody = {
+    contents: [{ role: 'user', parts }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      temperature: options?.temperature ?? 0.2,
+      ...(options?.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}),
+      ...(isThinkingCapable ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    },
+  };
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(
+      'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
+    );
+  }
+
+  if (!response.ok) {
+    let errorBody = '';
+    try {
+      errorBody = await response.text();
+    } catch {
+      errorBody = '';
+    }
+    return {
+      ok: false,
+      error: new Error(mapGeminiHttpError(response.status, errorBody)),
+      retryable: isRetryableModelError(response.status, errorBody),
+    };
+  }
+
+  let json: unknown;
+  try {
+    json = (await response.json()) as unknown;
+  } catch {
+    throw new Error('Não foi possível ler a resposta da API do Gemini.');
+  }
+
+  const rawText = extractCandidateText(json);
+  const parsed = parseJsonResponse(rawText);
+  setActiveGeminiModelInternal(model);
+  return { ok: true, data: parsed };
+}
+
 async function callGeminiJson(
   apiKey: string,
   parts: readonly GeminiPart[],
@@ -418,65 +778,65 @@ async function callGeminiJson(
     );
   }
 
+  // 1. Usa cache de modelos descobertos ou descobre dinamicamente
+  const cachedModels = readCachedModels(trimmedKey);
+  let usedCache = cachedModels !== null;
+  let modelsToTry: string[];
+
+  if (cachedModels && cachedModels.length > 0) {
+    modelsToTry = [...cachedModels];
+  } else {
+    try {
+      modelsToTry = await discoverAvailableFlashModels(trimmedKey, { forceRefresh: true });
+      usedCache = false;
+    } catch (err) {
+      // Se erro de chave inválida ou falta de rede, propaga imediatamente
+      if (err instanceof Error && err.message.includes('Chave de API')) {
+        throw err;
+      }
+      modelsToTry = [...DEFAULT_FALLBACK_MODELS];
+      usedCache = true;
+    }
+  }
+
+  const triedModels = new Set<string>();
   let lastError: Error | null = null;
 
-  for (let i = 0; i < GEMINI_MODELS.length; i += 1) {
-    const model = GEMINI_MODELS[i]!;
-    const url = `${GEMINI_API_BASE}/${model}:generateContent?key=${encodeURIComponent(
-      trimmedKey,
-    )}`;
+  for (const model of modelsToTry) {
+    triedModels.add(model);
+    const result = await callSingleGeminiModel(trimmedKey, model, parts, options);
+    if (result.ok) {
+      return result.data;
+    }
+    lastError = result.error;
+    if (!result.retryable) {
+      throw result.error;
+    }
+  }
 
-    const isThinkingCapable = model.startsWith('gemini-2.5-');
-    const payload: GeminiRequestBody = {
-      contents: [{ role: 'user', parts }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: options?.temperature ?? 0.2,
-        ...(options?.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}),
-        ...(isThinkingCapable ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-      },
-    };
-
-    let response: Response;
+  // 2. Se todos os modelos do cache falharam, força re-descoberta antes de desistir
+  if (usedCache) {
     try {
-      response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      const freshModels = await discoverAvailableFlashModels(trimmedKey, {
+        forceRefresh: true,
       });
-    } catch {
-      throw new Error(
-        'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
-      );
-    }
-
-    if (!response.ok) {
-      let errorBody = '';
-      try {
-        errorBody = await response.text();
-      } catch {
-        errorBody = '';
+      for (const model of freshModels) {
+        if (triedModels.has(model)) continue;
+        triedModels.add(model);
+        const result = await callSingleGeminiModel(trimmedKey, model, parts, options);
+        if (result.ok) {
+          return result.data;
+        }
+        lastError = result.error;
+        if (!result.retryable) {
+          throw result.error;
+        }
       }
-      const mapped = new Error(mapGeminiHttpError(response.status, errorBody));
-      const canFallback =
-        i < GEMINI_MODELS.length - 1 &&
-        (response.status === 404 || response.status === 429 || response.status === 503);
-      if (canFallback) {
-        lastError = mapped;
-        continue;
+    } catch (refreshErr) {
+      if (refreshErr instanceof Error && refreshErr.message.includes('Chave de API')) {
+        throw refreshErr;
       }
-      throw mapped;
     }
-
-    let json: unknown;
-    try {
-      json = (await response.json()) as unknown;
-    } catch {
-      throw new Error('Não foi possível ler a resposta da API do Gemini.');
-    }
-
-    const rawText = extractCandidateText(json);
-    return parseJsonResponse(rawText);
   }
 
   throw lastError ?? new Error('Não foi possível conectar ao Google Gemini.');
@@ -486,7 +846,7 @@ async function callGeminiJson(
 
 export async function testGeminiConnection(
   apiKey: string,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; model?: string; error?: string }> {
   const trimmedKey = apiKey.trim();
   if (!trimmedKey) {
     return { ok: false, error: 'Informe uma chave de API do Google Gemini.' };
@@ -500,30 +860,23 @@ export async function testGeminiConnection(
     };
   }
 
-  const url = `${GEMINI_API_BASE}?key=${encodeURIComponent(trimmedKey)}`;
-
   try {
-    const response = await fetch(url, { method: 'GET' });
-    if (!response.ok) {
-      let errorBody = '';
-      try {
-        errorBody = await response.text();
-      } catch {
-        errorBody = '';
-      }
-      return { ok: false, error: mapGeminiHttpError(response.status, errorBody) };
+    const models = await discoverAvailableFlashModels(trimmedKey, { forceRefresh: true });
+    const active = models[0] ?? getActiveGeminiModel() ?? undefined;
+    if (active) {
+      setActiveGeminiModelInternal(active);
     }
-    return { ok: true };
-  } catch {
+    return { ok: true, ...(active ? { model: active } : {}) };
+  } catch (err) {
     return {
       ok: false,
       error:
-        'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível conectar ao Google Gemini. Verifique sua conexão com a internet e tente novamente.',
     };
   }
 }
-
-const VALID_CATEGORIES_LIST = CATEGORY_IDS.join(', ');
 
 export async function extractItemsFromImage(
   apiKey: string,
@@ -531,44 +884,44 @@ export async function extractItemsFromImage(
   mimeType: string,
   learnedMap?: ReadonlyMap<string, CategoryId>,
 ): Promise<ParsedListItem[]> {
-  const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/i, '').trim();
+  const cleanBase64 = stripBase64DataUrlPrefix(base64Data);
   if (!cleanBase64) {
     throw new Error('Imagem inválida ou vazia. Escolha outra foto e tente novamente.');
   }
 
   const prompt = [
-    'Você é um assistente brasileiro especialista em listas de supermercado.',
-    'Analise esta imagem (pode ser uma lista escrita à mão, print do WhatsApp, folheto, etiqueta ou cupom fiscal) e extraia TODOS os produtos de supermercado visíveis.',
-    `Use APENAS uma destas categorias em categoryId: ${VALID_CATEGORIES_LIST}.`,
-    'Responda ESTRITAMENTE em JSON válido com este formato:',
+    'Extraia TODOS os produtos de supermercado visíveis nesta imagem (lista à mão, print, folheto, etiqueta ou cupom).',
+    `Use APENAS uma destas 6 categorias em categoryId: ${CANONICAL_CATEGORIES_PROMPT_LIST}.`,
+    'Responda ESTRITAMENTE em JSON válido:',
     '{',
     '  "items": [',
     '    {',
-    '      "name": "Nome limpo do produto em português",',
-    '      "categoryId": "mercearia",',
+    '      "name": "Nome limpo do produto em pt-BR",',
+    '      "categoryId": "outros",',
     '      "pricingType": "unit" ou "weight",',
     '      "quantity": 1,',
     '      "weightGrams": null ou inteiro em gramas (ex.: 1500 para 1,5kg),',
     '      "packageLabel": null ou string curta (ex.: "5kg", "1L", "500g"),',
-    '      "unitPriceReais": null ou número decimal em reais (ex.: 12.90; se for weight, preço por kg)',
+    '      "unitPriceReais": null ou número decimal em reais (se weight, preço por kg)',
     '    }',
     '  ]',
     '}',
-    'Regras:',
-    '- Ignore totais, cabeçalhos, CNPJ, endereços e mensagens que não sejam itens compráveis.',
-    '- Use pricingType "weight" apenas para carnes/hortifruti/frios vendidos a granel por peso; itens embalados (ex.: arroz 5kg, leite 1L) usam "unit" com packageLabel.',
-    '- Se não houver preço visível, use null em unitPriceReais.',
+    'Regras: ignore totais/CNPJ/cabeçalhos; use "weight" só para granel por peso (embalados usam "unit" com packageLabel); sem preço visível -> unitPriceReais null.',
   ].join('\n');
 
-  const data = await callGeminiJson(apiKey, [
-    { text: prompt },
-    {
-      inlineData: {
-        mimeType: mimeType || 'image/jpeg',
-        data: cleanBase64,
+  const data = await callGeminiJson(
+    apiKey,
+    [
+      { text: prompt },
+      {
+        inlineData: {
+          mimeType: mimeType || 'image/jpeg',
+          data: cleanBase64,
+        },
       },
-    },
-  ]);
+    ],
+    { maxOutputTokens: 2048 },
+  );
 
   const rawItems = Array.isArray(data)
     ? data
@@ -602,7 +955,7 @@ export async function generateSmartListFromPrompt(
       context.householdSize === 1 ? 'pessoa' : 'pessoas'
     }, foco "${context.focusMode}".`,
     `Pedido do usuário: "${trimmedPrompt}"`,
-    `Use APENAS estas categorias em categoryId: ${VALID_CATEGORIES_LIST}.`,
+    `Use APENAS estas 6 categorias em categoryId: ${CANONICAL_CATEGORIES_PROMPT_LIST}.`,
     'Monte uma lista objetiva, realista para supermercado brasileiro, respeitando o orçamento e o número de pessoas.',
     'Responda ESTRITAMENTE em JSON válido com este formato:',
     '{',
@@ -621,7 +974,9 @@ export async function generateSmartListFromPrompt(
     '}',
   ].join('\n');
 
-  const data = await callGeminiJson(apiKey, [{ text: systemPrompt }]);
+  const data = await callGeminiJson(apiKey, [{ text: systemPrompt }], {
+    maxOutputTokens: 2048,
+  });
 
   if (!isRecord(data)) {
     throw new Error('A IA não retornou uma lista válida. Tente detalhar um pouco mais o pedido.');
@@ -685,7 +1040,9 @@ export async function analyzeRaioXWithAi(
     '}',
   ].join('\n');
 
-  const data = await callGeminiJson(apiKey, [{ text: prompt }]);
+  const data = await callGeminiJson(apiKey, [{ text: prompt }], {
+    maxOutputTokens: 2048,
+  });
 
   if (!isRecord(data)) {
     throw new Error('Não foi possível gerar a análise do Raio-X. Tente novamente.');
@@ -731,25 +1088,25 @@ export async function identifySingleProductFromImage(
   mimeType: string,
   learnedMap?: ReadonlyMap<string, CategoryId>,
 ): Promise<ExpressPhotoDraft> {
-  const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/i, '').trim();
+  const cleanBase64 = stripBase64DataUrlPrefix(base64Data);
   if (!cleanBase64) {
     throw new Error('Imagem inválida ou vazia. Tire outra foto e tente novamente.');
   }
 
   const prompt = [
-    'Identifique 1 único produto de supermercado brasileiro nesta foto (embalagem ou etiqueta de preço da gôndola).',
-    `categoryId deve ser UM destes: ${VALID_CATEGORIES_LIST}.`,
+    'Identifique 1 único produto de supermercado brasileiro nesta foto (embalagem ou etiqueta de preço).',
+    `categoryId deve ser UMA destas 6 categorias: ${CANONICAL_CATEGORIES_PROMPT_LIST}.`,
     'Responda ESTRITAMENTE em JSON válido:',
     '{',
-    '  "name": "Nome curto limpo em pt-BR (ex.: Creme de leite, Patinho, Arroz 5kg)",',
+    '  "name": "Nome curto em pt-BR (ex.: Creme de leite, Patinho, Arroz 5kg)",',
     '  "categoryId": "laticinios",',
     '  "pricingType": "unit" ou "weight",',
     '  "quantity": 1,',
-    '  "weightGrams": null ou inteiro em gramas (apenas se weight com peso visível),',
-    '  "unitPriceReais": null ou número decimal em reais (APENAS se houver preço visível na etiqueta; se weight, preço por kg),',
+    '  "weightGrams": null ou inteiro em gramas (só se weight com peso visível),',
+    '  "unitPriceReais": null ou número decimal em reais (SÓ se houver preço visível na etiqueta; se weight, preço por kg),',
     '  "detectedPriceFromTag": true se leu preço na etiqueta, false caso contrário',
     '}',
-    'Regras: nome curto sem slogans; embalados usam "unit"; se não houver etiqueta de preço visível, use unitPriceReais null e detectedPriceFromTag false.',
+    'Regras: nome curto sem slogans; embalados usam "unit"; sem preço visível -> unitPriceReais null e detectedPriceFromTag false.',
   ].join('\n');
 
   const data = await callGeminiJson(
@@ -763,7 +1120,7 @@ export async function identifySingleProductFromImage(
         },
       },
     ],
-    { temperature: 0.1, maxOutputTokens: 256 },
+    { temperature: 0.1, maxOutputTokens: 512 },
   );
 
   if (!isRecord(data)) {

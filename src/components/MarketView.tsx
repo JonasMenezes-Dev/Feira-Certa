@@ -1,6 +1,7 @@
 import {
   Suspense,
   lazy,
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -188,6 +189,105 @@ function formatItemMeasure(item: ShoppingItem): string {
   return `${item.quantity}x${item.packageLabel ? ` · ${item.packageLabel}` : ''}`;
 }
 
+interface MarketItemCardProps {
+  readonly item: ShoppingItem;
+  readonly variant: 'pending' | 'in_cart';
+  readonly onToggleOrEdit: (item: ShoppingItem) => void;
+  readonly onEdit: (item: ShoppingItem) => void;
+  readonly onDelete: (item: ShoppingItem) => void;
+}
+
+const MarketItemCard = memo(function MarketItemCard({
+  item,
+  variant,
+  onToggleOrEdit,
+  onEdit,
+  onDelete,
+}: MarketItemCardProps) {
+  const isInCart = variant === 'in_cart';
+  return (
+    <li
+      className={`flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 px-3.5 py-3.5 transition-transform duration-150 active:scale-[0.985] ${
+        isInCart
+          ? 'bg-[var(--check-badge-bg)]/50'
+          : 'bg-[var(--surface-folha)] shadow-warm-sm'
+      }`}
+    >
+      <button
+        type="button"
+        aria-label={
+          isInCart
+            ? `Remover ${item.name} do carrinho`
+            : `Marcar ${item.name} no carrinho`
+        }
+        onClick={() => onToggleOrEdit(item)}
+        className={
+          isInCart
+            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--check-done-bg)] text-[var(--check-done-ink)] ring-1 ring-[var(--gold)]/35 shadow-warm-sm active:scale-90 transition-transform'
+            : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-transparent transition-all hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60 active:scale-90'
+        }
+      >
+        <Check size={18} strokeWidth={2.6} />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onEdit(item)}
+        className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2.5 text-left"
+      >
+        <div className="min-w-0 space-y-1">
+          <div
+            className={
+              isInCart
+                ? 'truncate font-medium text-[var(--ink-apoio)] line-through decoration-[var(--ink-apoio)]/60'
+                : 'truncate font-medium text-[var(--ink-cupom)]'
+            }
+          >
+            {item.name}
+          </div>
+          <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)]">
+            <span className="tabular-nums">{formatItemMeasure(item)}</span>
+            <span
+              className={
+                isInCart
+                  ? 'rounded-md bg-[var(--surface-secundaria)]/80 px-2 py-0.5 text-[11px]'
+                  : 'rounded-md bg-[var(--surface-secundaria)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-apoio)]'
+              }
+            >
+              {CATEGORY_MAP[item.categoryId]?.shortName ?? 'Outros'}
+            </span>
+          </div>
+        </div>
+
+        <div className="shrink-0 text-right tabular-nums">
+          {isInCart || item.totalCentavos > 0 ? (
+            <div className="text-sm font-bold text-[var(--ink-cupom)]">
+              {formatBRL(item.totalCentavos)}
+            </div>
+          ) : (
+            <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--gold-soft-ink)]">
+              + Preço
+            </span>
+          )}
+        </div>
+      </button>
+
+      <button
+        type="button"
+        aria-label="Remover item"
+        title={`Remover ${item.name}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(item);
+        }}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:scale-90 active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
+      >
+        <Trash2 size={16} />
+      </button>
+    </li>
+  );
+});
+
 export function MarketView({
   data,
   priceHistory = [],
@@ -222,27 +322,63 @@ export function MarketView({
   const [isLookingUpBarcode, setIsLookingUpBarcode] = useState(false);
 
   const handleQuickDeleteItem = useCallback(
-    async (item: ShoppingItem) => {
-      await softDeleteItem(item.id);
-      onItemDeleted(item.id, item.name);
+    (item: ShoppingItem) => {
+      void softDeleteItem(item.id).then(() => {
+        onItemDeleted(item.id, item.name);
+      });
     },
     [onItemDeleted],
   );
 
-  // Toast amigável para captura por voz / foto express
-  const [captureToast, setCaptureToast] = useState<string | null>(null);
+  const handleOpenEditItem = useCallback((item: ShoppingItem) => {
+    setSheetState({
+      open: true,
+      item,
+      mode: 'product',
+      draft: null,
+    });
+  }, []);
+
+  const handlePendingCheck = useCallback((item: ShoppingItem) => {
+    if (item.totalCentavos > 0) {
+      void toggleItemInCart(item.id);
+    } else {
+      setSheetState({
+        open: true,
+        item,
+        mode: 'product',
+        draft: null,
+      });
+    }
+  }, []);
+
+  const handleInCartUncheck = useCallback((item: ShoppingItem) => {
+    void toggleItemInCart(item.id);
+  }, []);
+
+  // Toast amigável (ou erro visível) para captura por voz / foto express / código
+  const [captureToast, setCaptureToast] = useState<{
+    message: string;
+    tone: 'info' | 'error';
+  } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  const showCaptureToast = useCallback((message: string) => {
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    setCaptureToast(message);
-    toastTimerRef.current = window.setTimeout(() => {
-      setCaptureToast(null);
-      toastTimerRef.current = null;
-    }, 4500);
-  }, []);
+  const showCaptureToast = useCallback(
+    (message: string, tone: 'info' | 'error' = 'info') => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setCaptureToast({ message, tone });
+      toastTimerRef.current = window.setTimeout(
+        () => {
+          setCaptureToast(null);
+          toastTimerRef.current = null;
+        },
+        tone === 'error' ? 7000 : 4500,
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     return () => {
@@ -279,7 +415,7 @@ export function MarketView({
 
   useEffect(() => {
     if (voice.error) {
-      showCaptureToast(voice.error);
+      showCaptureToast(voice.error, 'error');
     }
   }, [voice.error, showCaptureToast]);
 
@@ -339,7 +475,7 @@ export function MarketView({
             draft: {
               name: '',
               categoryId:
-                selectedCategory === 'all' ? 'mercearia' : selectedCategory,
+                selectedCategory === 'all' ? 'outros' : selectedCategory,
               pricingType: 'unit',
               quantity: 1,
               weightGrams: null,
@@ -428,7 +564,7 @@ export function MarketView({
         err instanceof Error
           ? err.message
           : 'Não foi possível identificar o produto pela foto.';
-      showCaptureToast(msg);
+      showCaptureToast(msg, 'error');
     } finally {
       setIsIdentifyingPhoto(false);
     }
@@ -513,7 +649,7 @@ export function MarketView({
   return (
     <div className="pb-40">
       {/* BARRA DE ORÇAMENTO VIVA — HERO ESPRESSO & DOURADO */}
-      <div className="sticky top-0 z-20 bg-[var(--bg-gondola)]/95 px-4 sm:px-6 lg:px-8 pt-4 pb-3 backdrop-blur-md">
+      <div className="sticky top-0 z-20 bg-[var(--bg-gondola)] px-4 sm:px-6 lg:px-8 pt-4 pb-3">
         <header className="hero-espresso rounded-3xl border border-[var(--gold)]/25 px-5 sm:px-6 py-4 sm:py-5 shadow-warm-hero">
           <button
             type="button"
@@ -641,11 +777,9 @@ export function MarketView({
                           wakeLock.isActive ? 'bg-[var(--gold)]' : 'bg-white/20'
                         }`}
                       >
-                        <motion.span
-                          layout
-                          transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                          className={`block h-5 w-5 rounded-full bg-[var(--ink-sobre-escuro)] shadow-sm ${
-                            wakeLock.isActive ? 'ml-6' : 'ml-1'
+                        <span
+                          className={`block h-5 w-5 rounded-full bg-[var(--ink-sobre-escuro)] shadow-sm transition-transform duration-150 ${
+                            wakeLock.isActive ? 'translate-x-6' : 'translate-x-1'
                           }`}
                         />
                       </button>
@@ -926,93 +1060,17 @@ export function MarketView({
               </h2>
             </div>
 
-            <ul className="space-y-3.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start">
-              <AnimatePresence initial={false}>
-                {pendingItems.map((item) => (
-                  <motion.li
-                    key={item.id}
-                    layout
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    whileTap={{ scale: 0.985 }}
-                    className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-3.5 py-3.5 shadow-warm-sm"
-                  >
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.86 }}
-                      aria-label={`Marcar ${item.name} no carrinho`}
-                      onClick={() => {
-                        if (item.totalCentavos > 0) {
-                          void toggleItemInCart(item.id);
-                        } else {
-                          setSheetState({
-                            open: true,
-                            item,
-                            mode: 'product',
-                            draft: null,
-                          });
-                        }
-                      }}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-transparent transition-colors hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60"
-                    >
-                      <Check size={18} strokeWidth={2.6} />
-                    </motion.button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSheetState({
-                          open: true,
-                          item,
-                          mode: 'product',
-                          draft: null,
-                        })
-                      }
-                      className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2.5 text-left"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="truncate font-medium text-[var(--ink-cupom)]">
-                          {item.name}
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)]">
-                          <span className="tabular-nums">{formatItemMeasure(item)}</span>
-                          <span className="rounded-md bg-[var(--surface-secundaria)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-apoio)]">
-                            {CATEGORY_MAP[item.categoryId].shortName}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="shrink-0 text-right tabular-nums">
-                        {item.totalCentavos > 0 ? (
-                          <div className="text-sm font-bold text-[var(--ink-cupom)]">
-                            {formatBRL(item.totalCentavos)}
-                          </div>
-                        ) : (
-                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--gold-soft-ink)]">
-                            + Preço
-                          </span>
-                        )}
-                      </div>
-                    </button>
-
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.88 }}
-                      aria-label="Remover item"
-                      title={`Remover ${item.name}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void handleQuickDeleteItem(item);
-                      }}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
-                    >
-                      <Trash2 size={16} />
-                    </motion.button>
-                  </motion.li>
-                ))}
-              </AnimatePresence>
+            <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start">
+              {pendingItems.map((item) => (
+                <MarketItemCard
+                  key={item.id}
+                  item={item}
+                  variant="pending"
+                  onToggleOrEdit={handlePendingCheck}
+                  onEdit={handleOpenEditItem}
+                  onDelete={handleQuickDeleteItem}
+                />
+              ))}
             </ul>
           </section>
         )}
@@ -1043,87 +1101,20 @@ export function MarketView({
               </motion.span>
             </button>
 
-            <AnimatePresence initial={false}>
-              {!inCartCollapsed && (
-                <motion.ul
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-3.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start overflow-hidden"
-                >
-                  <AnimatePresence initial={false}>
-                    {inCartItems.map((item) => (
-                      <motion.li
-                        key={item.id}
-                        layout
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        whileTap={{ scale: 0.985 }}
-                        className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--check-badge-bg)]/45 px-3.5 py-3.5"
-                      >
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.86 }}
-                          aria-label={`Remover ${item.name} do carrinho`}
-                          onClick={() => void toggleItemInCart(item.id)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--check-done-bg)] text-[var(--check-done-ink)] ring-1 ring-[var(--gold)]/35 shadow-warm-sm active:bg-[var(--espresso)]"
-                        >
-                          <Check size={18} strokeWidth={2.6} />
-                        </motion.button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSheetState({
-                              open: true,
-                              item,
-                              mode: 'product',
-                              draft: null,
-                            })
-                          }
-                          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2.5 text-left"
-                        >
-                          <div className="min-w-0 space-y-1">
-                            <div className="truncate font-medium text-[var(--ink-apoio)] line-through decoration-[var(--ink-apoio)]/60">
-                              {item.name}
-                            </div>
-                            <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)]">
-                              <span className="tabular-nums">
-                                {formatItemMeasure(item)}
-                              </span>
-                              <span className="rounded-md bg-[var(--surface-secundaria)]/80 px-2 py-0.5 text-[11px]">
-                                {CATEGORY_MAP[item.categoryId].shortName}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
-                            {formatBRL(item.totalCentavos)}
-                          </div>
-                        </button>
-
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.88 }}
-                          aria-label="Remover item"
-                          title={`Remover ${item.name}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleQuickDeleteItem(item);
-                          }}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
-                        >
-                          <Trash2 size={16} />
-                        </motion.button>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                </motion.ul>
-              )}
-            </AnimatePresence>
+            {!inCartCollapsed && (
+              <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start">
+                {inCartItems.map((item) => (
+                  <MarketItemCard
+                    key={item.id}
+                    item={item}
+                    variant="in_cart"
+                    onToggleOrEdit={handleInCartUncheck}
+                    onEdit={handleOpenEditItem}
+                    onDelete={handleQuickDeleteItem}
+                  />
+                ))}
+              </ul>
+            )}
           </section>
         )}
 
@@ -1299,19 +1290,32 @@ export function MarketView({
             !isLookingUpBarcode && (
             <motion.div
               key="capture-toast"
-              role="status"
+              role={captureToast.tone === 'error' ? 'alert' : 'status'}
               initial={{ opacity: 0, y: 12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-4 py-3 text-xs font-medium text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className={`pointer-events-auto flex items-center justify-between gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium shadow-warm-hero ${
+                captureToast.tone === 'error'
+                  ? 'border-[var(--status-estouro)]/45 bg-[var(--status-estouro)] text-white'
+                  : 'border-[var(--gold)]/35 bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
+              }`}
             >
-              <span className="leading-relaxed">{captureToast}</span>
+              <span className="flex items-start gap-2 leading-relaxed">
+                {captureToast.tone === 'error' && (
+                  <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                )}
+                <span>{captureToast.message}</span>
+              </span>
               <button
                 type="button"
                 onClick={() => setCaptureToast(null)}
                 aria-label="Fechar aviso"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--gold-bright)]/80 hover:bg-white/10"
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-white/15 ${
+                  captureToast.tone === 'error'
+                    ? 'text-white'
+                    : 'text-[var(--gold-bright)]/80'
+                }`}
               >
                 <X size={15} />
               </button>
@@ -1322,7 +1326,7 @@ export function MarketView({
 
       {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 100% fluida no celular, centralizada em telas maiores) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-30 mx-auto w-full md:max-w-2xl px-3 md:px-4">
-        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[var(--border-etiqueta)]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
+        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-1.5 shadow-warm-hero">
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
@@ -1411,7 +1415,7 @@ export function MarketView({
             className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--gold-soft-ink)] transition-colors active:bg-[var(--gold)]/25"
           >
             <Calculator size={17} className="text-[var(--gold)]" />
-            <span>R$</span>
+            <span>R$ Rápido</span>
           </motion.button>
         </div>
       </div>
@@ -1423,8 +1427,8 @@ export function MarketView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
             onClick={(e) => {
               if (e.target === e.currentTarget) setFilterDrawerOpen(false);
             }}
@@ -1436,8 +1440,9 @@ export function MarketView({
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform' }}
+              className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84dvh] overflow-y-auto overscroll-contain rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
             >
               <div className="mx-auto mb-3.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
@@ -1576,10 +1581,12 @@ export function MarketView({
       <AnimatePresence>
         {sheetState.open && (
           <QuickEntrySheet
+            key={`${sheetState.item?.id ?? 'new'}-${sheetState.mode}-${sheetState.draft?.sourceHint ?? 'manual'}`}
+            open={sheetState.open}
             sessionId={activeSession.id}
             item={sheetState.item}
             defaultCategoryId={
-              selectedCategory === 'all' ? 'mercearia' : selectedCategory
+              selectedCategory === 'all' ? 'outros' : selectedCategory
             }
             learnedCategoriesMap={data.learnedCategoriesMap}
             priceHistory={priceHistory}

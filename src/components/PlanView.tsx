@@ -105,13 +105,15 @@ export function PlanView({
   const [householdSize, setHouseholdSize] = useState<number>(2);
   const [budgetInput, setBudgetInput] = useState<string>('1.200,00');
   const [focusMode, setFocusMode] = useState<FocusModeId>('equilibrado');
-  const [customPctMap, setCustomPctMap] = useState<Record<CategoryId, number>>(() => {
+  const [customWeightsMap, setCustomWeightsMap] = useState<Record<CategoryId, number>>(() => {
     const init = {} as Record<CategoryId, number>;
     for (const catId of CATEGORY_IDS) {
-      init[catId] = Math.round(FOCUS_PRESETS.equilibrado.weightsBps[catId] / 100);
+      init[catId] = FOCUS_PRESETS.equilibrado.weightsBps[catId];
     }
     return init;
   });
+  const [editingCatId, setEditingCatId] = useState<CategoryId | null>(null);
+  const [editingCatValue, setEditingCatValue] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -129,7 +131,7 @@ export function PlanView({
     setFormMode('create');
   };
 
-  const openEditForm = () => {
+  const openEditForm = (focusCatId?: CategoryId) => {
     if (!activeSession) return;
     setTitle(activeSession.title);
     setHouseholdSize(activeSession.householdSize);
@@ -142,10 +144,20 @@ export function PlanView({
       for (const catId of CATEGORY_IDS) {
         const b = budgets.find((row) => row.categoryId === catId);
         next[catId] = b
-          ? Math.round(b.weightBps / 100)
-          : Math.round(FOCUS_PRESETS.equilibrado.weightsBps[catId] / 100);
+          ? b.weightBps
+          : FOCUS_PRESETS.equilibrado.weightsBps[catId];
       }
-      setCustomPctMap(next);
+      setCustomWeightsMap(next);
+    }
+    if (focusCatId) {
+      const b = budgets.find((row) => row.categoryId === focusCatId);
+      setEditingCatId(focusCatId);
+      setEditingCatValue(
+        b ? formatBRL(b.allocatedCentavos).replace(/^R\$\s*/, '') : '',
+      );
+    } else {
+      setEditingCatId(null);
+      setEditingCatValue('');
     }
     setFormError(null);
     setFormMode('edit');
@@ -168,7 +180,7 @@ export function PlanView({
     const rawWeights = {} as Record<CategoryId, number>;
     let sum = 0;
     for (const catId of CATEGORY_IDS) {
-      const v = Math.max(0, Math.round(customPctMap[catId] ?? 0));
+      const v = Math.max(0, Math.round(customWeightsMap[catId] ?? 0));
       rawWeights[catId] = v;
       sum += v;
     }
@@ -176,7 +188,64 @@ export function PlanView({
       return { ...FOCUS_PRESETS.equilibrado.weightsBps };
     }
     return allocateByWeights(TOTAL_WEIGHT_BPS, rawWeights);
-  }, [focusMode, customPctMap]);
+  }, [focusMode, customWeightsMap]);
+
+  const applyCategoryTargetCentavos = (catId: CategoryId, rawValue: string) => {
+    const budget = parsedBudgetCentavos ?? 120_000;
+    let targetCentavos: Centavos;
+    try {
+      targetCentavos = parseBRLToCentavos(rawValue);
+    } catch {
+      setEditingCatId(null);
+      return;
+    }
+    const clampedTarget = Math.max(0, Math.min(budget, targetCentavos));
+    const targetBps = Math.round((clampedTarget * TOTAL_WEIGHT_BPS) / budget);
+    const remainingBps = Math.max(0, TOTAL_WEIGHT_BPS - targetBps);
+
+    // Base atual das outras categorias
+    const currentWeights = {} as Record<CategoryId, number>;
+    let othersSum = 0;
+    for (const id of CATEGORY_IDS) {
+      const w = previewResult.allocations[id].weightBps;
+      currentWeights[id] = w;
+      if (id !== catId) othersSum += w;
+    }
+
+    const nextWeights = {} as Record<CategoryId, number>;
+    nextWeights[catId] = targetBps;
+
+    const otherIds = CATEGORY_IDS.filter((id) => id !== catId);
+    if (othersSum > 0) {
+      let assigned = 0;
+      for (let i = 0; i < otherIds.length; i++) {
+        const id = otherIds[i]!;
+        if (i === otherIds.length - 1) {
+          nextWeights[id] = Math.max(0, remainingBps - assigned);
+        } else {
+          const share = Math.round((currentWeights[id] * remainingBps) / othersSum);
+          nextWeights[id] = share;
+          assigned += share;
+        }
+      }
+    } else {
+      const equalShare = Math.floor(remainingBps / Math.max(1, otherIds.length));
+      let assigned = 0;
+      for (let i = 0; i < otherIds.length; i++) {
+        const id = otherIds[i]!;
+        if (i === otherIds.length - 1) {
+          nextWeights[id] = Math.max(0, remainingBps - assigned);
+        } else {
+          nextWeights[id] = equalShare;
+          assigned += equalShare;
+        }
+      }
+    }
+
+    setFocusMode('personalizado');
+    setCustomWeightsMap(nextWeights);
+    setEditingCatId(null);
+  };
 
   const previewResult = useMemo(() => {
     const budget = parsedBudgetCentavos ?? 120_000;
@@ -330,7 +399,7 @@ export function PlanView({
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.92 }}
-                  onClick={openEditForm}
+                  onClick={() => openEditForm()}
                   aria-label="Editar plano"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--ink-sobre-escuro)] hover:bg-white/15"
                 >
@@ -449,15 +518,20 @@ export function PlanView({
             )}
           </div>
 
-          {/* Coluna Direita: Metas das 9 categorias + Tradução física */}
+          {/* Coluna Direita: Metas das categorias + Tradução física */}
           <div className="space-y-6 md:col-span-6 lg:col-span-7">
             <section className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
               <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
-                <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
-                  Metas por corredor
-                </h3>
+                <div>
+                  <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
+                    Metas por corredor
+                  </h3>
+                  <p className="text-[11px] text-[var(--ink-apoio)]">
+                    Toque em qualquer valor R$ para ajustar
+                  </p>
+                </div>
                 <span className="text-xs font-semibold text-[var(--ink-apoio)]">
-                  9 categorias
+                  {CATEGORIES.length} categorias
                 </span>
               </div>
               <ul className="divide-y divide-[var(--border-etiqueta)]/65">
@@ -492,9 +566,15 @@ export function PlanView({
                           </div>
                         </div>
                       </div>
-                      <div className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
-                        {formatBRL(allocated)}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openEditForm(cat.id)}
+                        title={`Ajustar meta de ${cat.shortName}`}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-transparent bg-[var(--bg-gondola)]/70 px-3 py-1.5 font-bold tabular-nums text-[var(--ink-cupom)] transition-colors hover:border-[var(--gold)]/55 hover:bg-[var(--gold-soft)]/60"
+                      >
+                        <span>{formatBRL(allocated)}</span>
+                        <Edit3 size={12} className="text-[var(--gold)]" />
+                      </button>
                     </li>
                   );
                 })}
@@ -731,9 +811,9 @@ export function PlanView({
                   if (modeId !== 'personalizado') {
                     const next = {} as Record<CategoryId, number>;
                     for (const catId of CATEGORY_IDS) {
-                      next[catId] = Math.round(preset.weightsBps[catId] / 100);
+                      next[catId] = preset.weightsBps[catId];
                     }
-                    setCustomPctMap(next);
+                    setCustomWeightsMap(next);
                   }
                 }}
                 className={`relative overflow-hidden rounded-2xl border p-4 text-left transition-colors ${
@@ -810,10 +890,10 @@ export function PlanView({
                       type="range"
                       min={0}
                       max={60}
-                      value={customPctMap[cat.id] ?? 0}
+                      value={Math.round((customWeightsMap[cat.id] ?? 0) / 100)}
                       onChange={(e) => {
                         const val = Number.parseInt(e.target.value, 10);
-                        setCustomPctMap((prev) => ({ ...prev, [cat.id]: val }));
+                        setCustomWeightsMap((prev) => ({ ...prev, [cat.id]: val * 100 }));
                       }}
                       className="w-full accent-[var(--gold)]"
                     />
@@ -826,19 +906,24 @@ export function PlanView({
       </AnimatePresence>
         </div>
 
-        {/* Coluna Direita: Prévia das 9 categorias + Tradução física */}
+        {/* Coluna Direita: Prévia das categorias editáveis + Tradução física */}
         <div className="space-y-6 md:col-span-6 lg:col-span-7">
-      {/* 5. Prévia instantânea das 9 categorias + avisos */}
+      {/* 5. Prévia instantânea das categorias + edição direta do valor R$ */}
       <motion.section
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: 0.2 }}
         className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
       >
         <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
-          <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
-            Distribuição sugerida
-          </h2>
+          <div>
+            <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
+              Distribuição sugerida
+            </h2>
+            <p className="text-[11px] text-[var(--ink-apoio)]">
+              Toque em qualquer R$ para definir sua meta exata
+            </p>
+          </div>
           <span className="font-display text-sm font-bold tabular-nums text-[var(--gold)]">
             {formatBRL(previewResult.totalBudgetCentavos)}
           </span>
@@ -879,23 +964,78 @@ export function PlanView({
           {CATEGORIES.map((cat) => {
             const alloc = previewResult.allocations[cat.id];
             const pct = (alloc.weightBps / 100).toFixed(0);
+            const isEditingThis = editingCatId === cat.id;
             return (
               <li
                 key={cat.id}
                 className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <CategoryIcon categoryId={cat.id} size={15} className="shrink-0" />
-                  <span className="truncate font-medium text-[var(--ink-cupom)]">
-                    {cat.name}
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: getCategoryBgVar(cat.id) }}
+                  >
+                    <CategoryIcon categoryId={cat.id} size={15} />
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums text-[var(--ink-apoio)]">
-                    {pct}%
-                  </span>
+                  <div className="min-w-0">
+                    <span className="block truncate font-semibold text-[var(--ink-cupom)]">
+                      {cat.name}
+                    </span>
+                    <span className="text-xs tabular-nums text-[var(--ink-apoio)]">
+                      {pct}%
+                    </span>
+                  </div>
                 </div>
-                <span className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
-                  {formatBRL(alloc.allocatedCentavos)}
-                </span>
+
+                {isEditingThis ? (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--gold)]">
+                        R$
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        autoFocus
+                        value={editingCatValue}
+                        onChange={(e) => setEditingCatValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            applyCategoryTargetCentavos(cat.id, editingCatValue);
+                          } else if (e.key === 'Escape') {
+                            setEditingCatId(null);
+                          }
+                        }}
+                        aria-label={`Meta em reais para ${cat.shortName}`}
+                        className="h-9 w-28 rounded-xl border border-[var(--gold)] bg-[var(--bg-gondola)] pl-8 pr-2 text-right text-sm font-bold tabular-nums text-[var(--ink-cupom)] focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => applyCategoryTargetCentavos(cat.id, editingCatValue)}
+                      aria-label="Confirmar meta"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--espresso)] text-[var(--gold-bright)]"
+                    >
+                      <Check size={15} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCatId(cat.id);
+                      setEditingCatValue(
+                        formatBRL(alloc.allocatedCentavos).replace(/^R\$\s*/, ''),
+                      );
+                    }}
+                    title={`Tocar para editar meta de ${cat.shortName}`}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/75 px-3 py-1.5 font-bold tabular-nums text-[var(--ink-cupom)] transition-colors hover:border-[var(--gold)] hover:bg-[var(--gold-soft)]/60"
+                  >
+                    <span>{formatBRL(alloc.allocatedCentavos)}</span>
+                    <Edit3 size={12} className="text-[var(--gold)]" />
+                  </button>
+                )}
               </li>
             );
           })}

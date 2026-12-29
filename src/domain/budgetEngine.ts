@@ -89,7 +89,7 @@ export interface GenerateBudgetOptions {
 }
 
 /**
- * Gera a distribuição das 9 categorias com pisos viáveis dinâmicos (Faixa Enxuta),
+ * Gera a distribuição das 6 categorias com pisos viáveis dinâmicos (Faixa Enxuta),
  * saturação suave opcional (Faixa Ampla, exceto despensa) e garantia matemática
  * de soma exata === totalCentavos.
  */
@@ -152,8 +152,8 @@ export function generateCategoryBudgets(
       const drained = {} as Record<CategoryId, Centavos>;
       for (const catId of CATEGORY_IDS) drained[catId] = 0;
 
-      // 1. Drena de outros e bebidas preservando reserva mínima de R$ 5,00
-      const discretionaryOrder: readonly CategoryId[] = ['outros', 'bebidas'];
+      // 1. Drena de outros preservando reserva mínima de R$ 5,00
+      const discretionaryOrder: readonly CategoryId[] = ['outros'];
       for (const donor of discretionaryOrder) {
         if (remainingToDrain <= 0) break;
         const reserve = Math.min(allocated[donor], DISCRETIONARY_MIN_RESERVE_CENTAVOS);
@@ -170,7 +170,7 @@ export function generateCategoryBudgets(
         const excessMap = {} as Record<CategoryId, Centavos>;
         let totalExcess = 0;
         for (const catId of CATEGORY_IDS) {
-          if (catId === 'outros' || catId === 'bebidas') {
+          if (catId === 'outros') {
             excessMap[catId] = 0;
             continue;
           }
@@ -329,7 +329,7 @@ export interface CategorySpendSnapshot {
 
 /**
  * Sugere rebalanceamento soma-zero protegendo itens pendentes.
- * Ordem de doadores: outros -> bebidas -> categorias 100% concluídas com sobra
+ * Ordem de doadores: outros -> categorias 100% concluídas com sobra
  * -> demais categorias por maior sobra (protegendo a categoria central do foco).
  */
 export function suggestRebalance(
@@ -360,10 +360,9 @@ export function suggestRebalance(
 
       let priority: number;
       if (catId === 'outros') priority = 0;
-      else if (catId === 'bebidas') priority = 1;
-      else if (snap.pendingCount === 0 && catId !== primaryFocusCat) priority = 2;
-      else if (catId !== primaryFocusCat) priority = 3;
-      else priority = 4;
+      else if (snap.pendingCount === 0 && catId !== primaryFocusCat) priority = 1;
+      else if (catId !== primaryFocusCat) priority = 2;
+      else priority = 3;
 
       return {
         categoryId: catId,
@@ -436,14 +435,17 @@ export function getPhysicalBasketHints(
   }
   hints.push({ categoryId: 'acougue', allocatedCentavos: acougue, summary: acougueSummary });
 
-  // Mercearia & Despensa
-  const mercearia = allocations.mercearia;
-  const arrozPct = Math.max(1, Math.min(4, Math.ceil(n / 2)));
-  const feijaoKg = Math.max(2, n);
+  // Laticínios & Queijos
+  const laticinios = allocations.laticinios;
+  const litrosLeite = Math.max(2, Math.min(24, Math.floor((laticinios * 35) / (100 * 550))));
+  const laticiniosSummary =
+    laticinios >= 12_000
+      ? `Cobre 1 peça de queijo, caixa de leite (~${litrosLeite} L), creme de leite, manteiga e frios.`
+      : `Cobre ~${litrosLeite} L de leite, queijo fatiado, creme de leite e manteiga/margarina.`;
   hints.push({
-    categoryId: 'mercearia',
-    allocatedCentavos: mercearia,
-    summary: `Cobre ${arrozPct} pct de arroz 5kg, ${feijaoKg} kg de feijão, café, óleo, açúcar e macarrão.`,
+    categoryId: 'laticinios',
+    allocatedCentavos: laticinios,
+    summary: laticiniosSummary,
   });
 
   // Hortifruti
@@ -455,13 +457,14 @@ export function getPhysicalBasketHints(
     summary: `Aproximadamente ${kgEstimado} kg variados entre frutas da estação, tomate, batata e legumes.`,
   });
 
-  // Laticínios & Frios
-  const laticinios = allocations.laticinios;
-  const litrosLeite = Math.max(2, Math.min(24, Math.floor((laticinios * 50) / (100 * 550))));
+  // Geral & Extras
+  const outros = allocations.outros;
+  const arrozPct = Math.max(1, Math.min(4, Math.ceil(n / 2)));
+  const feijaoKg = Math.max(2, n);
   hints.push({
-    categoryId: 'laticinios',
-    allocatedCentavos: laticinios,
-    summary: `Cobre ~${litrosLeite} L de leite, creme de leite, manteiga/margarina e frios básicos.`,
+    categoryId: 'outros',
+    allocatedCentavos: outros,
+    summary: `Cobre ${arrozPct} pct de arroz 5kg, ${feijaoKg} kg de feijão, café, pão, bebidas e extras do mês.`,
   });
 
   return hints;

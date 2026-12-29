@@ -162,7 +162,7 @@ export function RaioXView({
       }
       return `Foco ${catShort}: ${realizedFocusPct}% de ${plannedFocusPct}% planejado`;
     }
-    return `Foco ${focusPreset.shortName}: ${categoriesWithinBudgetCount}/9 corredores na meta`;
+    return `Foco ${focusPreset.shortName}: ${categoriesWithinBudgetCount}/${CATEGORY_IDS.length} corredores na meta`;
   })();
 
   const shareText = async (title: string, text: string, successCopyMsg: string) => {
@@ -438,7 +438,7 @@ export function RaioXView({
             <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
               {primaryCat && plannedFocusPct !== null
                 ? `${realizedFocusPct}% de ${plannedFocusPct}%`
-                : `${categoriesWithinBudgetCount}/9 na meta`}
+                : `${categoriesWithinBudgetCount}/${CATEGORY_IDS.length} na meta`}
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {primaryCat

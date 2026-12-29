@@ -4,11 +4,8 @@ export type Grams = number; // Inteiro > 0 (1,5 kg -> 1500)
 
 export type CategoryId =
   | 'acougue'
-  | 'mercearia'
-  | 'hortifruti'
   | 'laticinios'
-  | 'padaria'
-  | 'bebidas'
+  | 'hortifruti'
   | 'limpeza'
   | 'higiene'
   | 'outros';
@@ -55,8 +52,8 @@ export interface CategoryBudget {
   readonly id: string; // `${sessionId}:${categoryId}`
   readonly sessionId: string;
   readonly categoryId: CategoryId;
-  readonly weightBps: BasisPoints; // Soma das 9 === 10_000
-  readonly allocatedCentavos: Centavos; // Soma das 9 === totalBudgetCentavos
+  readonly weightBps: BasisPoints; // Soma das 6 === 10_000
+  readonly allocatedCentavos: Centavos; // Soma das 6 === totalBudgetCentavos
   readonly rebalancedDeltaCentavos: Centavos; // Soma dos deltas === 0
   readonly isLocked: boolean;
   readonly updatedAt: number;

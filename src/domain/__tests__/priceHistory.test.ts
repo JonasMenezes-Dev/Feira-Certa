@@ -44,7 +44,7 @@ function makeUnitItem(
     name: 'Arroz 5kg',
     normalizedName: 'arroz',
     packageLabel: '5kg',
-    categoryId: 'mercearia',
+    categoryId: 'outros',
     status: 'in_cart',
     estimatedPriceCentavos: null,
     unitPriceCentavos: overrides.totalCentavos,
@@ -73,7 +73,7 @@ function makeHistoryEntry(
 ): PriceHistoryEntry {
   return {
     packageLabel: null,
-    categoryId: 'mercearia',
+    categoryId: 'outros',
     pricingType: 'unit',
     storeName: null,
     sessionId: 'sess-1',

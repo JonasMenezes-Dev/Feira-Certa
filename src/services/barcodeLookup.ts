@@ -1,3 +1,4 @@
+import { normalizeCategoryId } from '../domain/categories';
 import { classifyProduct, normalizeProductKey } from '../domain/categorizer';
 import type { CategoryId, Centavos } from '../domain/types';
 import { db } from '../storage/db';
@@ -79,15 +80,15 @@ export async function lookupBarcode(
   try {
     const cached = await db.barcodeCatalog.get(barcode);
     if (cached) {
-      let categoryId = cached.categoryId;
+      let categoryId = normalizeCategoryId(cached.categoryId);
       if (learnedMap && learnedMap.size > 0) {
         const directLearned = learnedMap.get(cached.normalizedName);
         if (directLearned) {
-          categoryId = directLearned;
+          categoryId = normalizeCategoryId(directLearned);
         } else {
           const classified = classifyProduct(cached.name, learnedMap);
           if (classified.source === 'learned') {
-            categoryId = classified.categoryId;
+            categoryId = normalizeCategoryId(classified.categoryId);
           }
         }
       }
@@ -192,7 +193,7 @@ export async function saveBarcodeProduct(
     barcode,
     name: trimmedName,
     normalizedName: normalizeProductKey(trimmedName),
-    categoryId,
+    categoryId: normalizeCategoryId(categoryId),
     lastPriceCentavos: resolvedPrice,
     updatedAt: Date.now(),
   });

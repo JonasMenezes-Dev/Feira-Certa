@@ -44,7 +44,7 @@ const TAB_INDEX: Readonly<Record<MainTabRoute, number>> = {
 
 const PAGE_VARIANTS = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 72 : -72,
+    x: direction > 0 ? 36 : -36,
     opacity: 0,
   }),
   center: {
@@ -52,14 +52,14 @@ const PAGE_VARIANTS = {
     opacity: 1,
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -72 : 72,
+    x: direction > 0 ? -36 : 36,
     opacity: 0,
   }),
 };
 
 const PAGE_TRANSITION = {
-  x: { type: 'spring' as const, stiffness: 360, damping: 34 },
-  opacity: { duration: 0.18 },
+  duration: 0.18,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 function isMainTabRoute(route: AppRoute): route is MainTabRoute {
@@ -272,7 +272,7 @@ export default function App() {
               onClick={toggleTheme}
               aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
               title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-etiqueta)] bg-[var(--surface-folha)]/90 px-3.5 text-xs font-semibold text-[var(--ink-apoio)] shadow-warm-sm backdrop-blur-md transition-colors hover:border-[var(--gold)]/55 hover:text-[var(--ink-cupom)]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3.5 text-xs font-semibold text-[var(--ink-apoio)] shadow-warm-sm transition-colors hover:border-[var(--gold)]/55 hover:text-[var(--ink-cupom)]"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -304,7 +304,7 @@ export default function App() {
               </div>
             ) : (
               <AnimatePresence
-                mode="popLayout"
+                mode="wait"
                 initial={false}
                 custom={direction}
               >
@@ -316,6 +316,7 @@ export default function App() {
                   animate="center"
                   exit="exit"
                   transition={PAGE_TRANSITION}
+                  style={{ willChange: 'transform, opacity' }}
                   className="w-full"
                 >
                   {route === 'importar' ? (
@@ -397,7 +398,7 @@ export default function App() {
           {route !== 'importar' && (
             <nav
               aria-label="Navegação principal"
-              className="fixed inset-x-0 bottom-0 z-30 w-full border-t border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)]/95 px-3 sm:px-5 pt-2.5 pb-[calc(0.625rem+var(--safe-bottom))] backdrop-blur-md shadow-warm-md md:bottom-4 md:mx-auto md:max-w-2xl md:rounded-3xl md:border md:border-[var(--border-etiqueta)]/90 md:px-4 md:py-2 md:shadow-warm-hero"
+              className="fixed inset-x-0 bottom-0 z-30 w-full border-t border-[var(--border-etiqueta)]/90 bg-[var(--surface-folha)] px-3 sm:px-5 pt-2.5 pb-[calc(0.625rem+var(--safe-bottom))] shadow-warm-md md:bottom-4 md:mx-auto md:max-w-2xl md:rounded-3xl md:border md:border-[var(--border-etiqueta)]/90 md:px-4 md:py-2 md:shadow-warm-hero"
             >
               <div className="grid grid-cols-4 gap-2">
                 {navItems.map((item) => {

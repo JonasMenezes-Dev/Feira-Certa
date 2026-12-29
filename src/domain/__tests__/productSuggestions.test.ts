@@ -18,7 +18,7 @@ function makeHistoryEntry(
     normalizedName,
     displayName: overrides.displayName,
     packageLabel: overrides.packageLabel ?? null,
-    categoryId: overrides.categoryId ?? 'mercearia',
+    categoryId: overrides.categoryId ?? 'outros',
     pricingType: overrides.pricingType ?? 'unit',
     unitPriceCentavos: overrides.unitPriceCentavos,
     storeName: overrides.storeName ?? null,
@@ -40,25 +40,22 @@ describe('productSuggestions.ts — Autocomplete Offline + Histórico', () => {
     const results = suggestProducts('acucar', []);
     expect(results.length).toBeGreaterThanOrEqual(2);
     expect(results[0]?.name).toContain('Açúcar');
-    expect(results[0]?.categoryId).toBe('mercearia');
+    expect(results[0]?.categoryId).toBe('outros');
     expect(results[0]?.fromHistory).toBe(false);
     expect(results[0]?.lastPriceCentavos).toBeNull();
 
     const paoResults = suggestProducts('pao', []);
-    expect(paoResults.some((r) => r.name === 'Pão francês' && r.categoryId === 'padaria')).toBe(true);
+    expect(paoResults.some((r) => r.name === 'Pão francês' && r.categoryId === 'outros')).toBe(true);
   });
 
-  it('cobre produtos populares de todas as 9 categorias', () => {
+  it('cobre produtos populares de todas as 6 categorias', () => {
     const queries = [
       'patinho', // acougue
-      'arroz', // mercearia
-      'tomate', // hortifruti
       'creme de leite', // laticinios
-      'pao frances', // padaria
-      'refrigerante', // bebidas
+      'tomate', // hortifruti
       'detergente', // limpeza
       'papel higienico', // higiene
-      'carvao', // outros
+      'arroz', // outros
     ];
     const foundCategories = new Set<CategoryId>();
     for (const q of queries) {
@@ -122,11 +119,11 @@ describe('productSuggestions.ts — Autocomplete Offline + Histórico', () => {
   });
 
   it('respeita learnedMap na categoria sugerida e o parâmetro limit', () => {
-    const learned = new Map<string, CategoryId>([['creme de leite', 'mercearia']]);
+    const learned = new Map<string, CategoryId>([['creme de leite', 'outros']]);
     const results = suggestProducts('creme', [], learned, 2);
 
     expect(results).toHaveLength(2);
     const creme = results.find((r) => r.normalizedName === 'creme de leite');
-    expect(creme?.categoryId).toBe('mercearia');
+    expect(creme?.categoryId).toBe('outros');
   });
 });

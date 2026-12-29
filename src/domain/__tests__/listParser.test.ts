@@ -47,9 +47,9 @@ leite integral 4,89, 2x café 500g
     expect(queijo?.pricingType).toBe('weight');
     expect(queijo?.weightGrams).toBe(500);
 
-    // - arroz 5kg (2) -> mercearia, unit, qty 2, packageLabel "5kg"
+    // - arroz 5kg (2) -> outros, unit, qty 2, packageLabel "5kg"
     const arroz = byRaw('arroz 5kg');
-    expect(arroz?.categoryId).toBe('mercearia');
+    expect(arroz?.categoryId).toBe('outros');
     expect(arroz?.pricingType).toBe('unit');
     expect(arroz?.quantity).toBe(2);
     expect(arroz?.packageLabel).toBe('5kg');
@@ -75,7 +75,7 @@ leite integral 4,89, 2x café 500g
     expect(leite?.unitPriceCentavos).toBe(489);
 
     const cafe = byRaw('café 500g');
-    expect(cafe?.categoryId).toBe('mercearia');
+    expect(cafe?.categoryId).toBe('outros');
     expect(cafe?.quantity).toBe(2);
     expect(cafe?.packageLabel).toBe('500g');
   });
@@ -93,12 +93,12 @@ item misterioso xyz
     const { items } = parseWhatsAppList(raw);
     const find = (sub: string) => items.find((i) => i.normalizedName.includes(sub));
 
-    expect(find('aveia')?.categoryId).toBe('padaria');
-    expect(find('achocolatado')?.categoryId).toBe('padaria');
-    expect(find('leite de coco')?.categoryId).toBe('mercearia');
+    expect(find('aveia')?.categoryId).toBe('outros');
+    expect(find('achocolatado')?.categoryId).toBe('outros');
+    expect(find('leite de coco')?.categoryId).toBe('outros');
     expect(find('agua sanitaria')?.categoryId).toBe('limpeza');
     expect(find('peito de peru')?.categoryId).toBe('laticinios');
-    expect(find('pao de queijo')?.categoryId).toBe('padaria');
+    expect(find('pao de queijo')?.categoryId).toBe('outros');
 
     const unknown = find('misterioso');
     expect(unknown?.categoryId).toBe('outros');

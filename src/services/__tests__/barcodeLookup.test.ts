@@ -32,11 +32,27 @@ describe('barcodeLookup — Leitor Offline-First e Open Food Facts', () => {
     });
 
     // Override via learnedMap
-    const learnedMap = new Map<string, CategoryId>([['leite integral italac', 'bebidas']]);
+    const learnedMap = new Map<string, CategoryId>([['leite integral italac', 'outros']]);
     const overridden = await lookupBarcode('7891000100103', learnedMap);
     expect(overridden.fromCache).toBe(true);
-    expect(overridden.categoryId).toBe('bebidas');
+    expect(overridden.categoryId).toBe('outros');
     expect(overridden.lastPriceCentavos).toBe(549);
+  });
+
+  it('normaliza categorias legadas (mercearia/padaria/bebidas) gravadas no cache offline para outros', async () => {
+    await db.barcodeCatalog.put({
+      barcode: '7894900011517',
+      name: 'Coca-Cola Original 2L',
+      normalizedName: 'coca cola original',
+      categoryId: 'bebidas' as CategoryId,
+      lastPriceCentavos: 999,
+      updatedAt: Date.now(),
+    });
+
+    const result = await lookupBarcode('7894900011517');
+    expect(result.found).toBe(true);
+    expect(result.fromCache).toBe(true);
+    expect(result.categoryId).toBe('outros');
   });
 
   it('busca no Open Food Facts, classifica, anexa quantidade curta e grava automaticamente no cache local', async () => {
@@ -64,7 +80,7 @@ describe('barcodeLookup — Leitor Offline-First e Open Food Facts', () => {
       found: true,
       barcode: '7896102501014',
       name: 'Molho de Tomate Tradicional 340g',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       fromCache: false,
       lastPriceCentavos: null,
     });
@@ -73,7 +89,7 @@ describe('barcodeLookup — Leitor Offline-First e Open Food Facts', () => {
     const saved = await db.barcodeCatalog.get('7896102501014');
     expect(saved).toBeDefined();
     expect(saved?.name).toBe('Molho de Tomate Tradicional 340g');
-    expect(saved?.categoryId).toBe('mercearia');
+    expect(saved?.categoryId).toBe('outros');
 
     // Segunda chamada deve vir do cache sem acionar rede
     fetchMock.mockClear();
@@ -115,19 +131,19 @@ describe('barcodeLookup — Leitor Offline-First e Open Food Facts', () => {
   });
 
   it('saveBarcodeProduct sanitiza código, salva preço e preserva preço anterior quando omitido', async () => {
-    await saveBarcodeProduct('789-4900-01151-7', '  Coca-Cola Original 2L  ', 'bebidas', 999);
+    await saveBarcodeProduct('789-4900-01151-7', '  Coca-Cola Original 2L  ', 'outros', 999);
 
     const first = await db.barcodeCatalog.get('7894900011517');
     expect(first).toMatchObject({
       barcode: '7894900011517',
       name: 'Coca-Cola Original 2L',
       normalizedName: 'coca cola original',
-      categoryId: 'bebidas',
+      categoryId: 'outros',
       lastPriceCentavos: 999,
     });
 
     // Atualiza nome sem passar lastPriceCentavos -> mantém 999
-    await saveBarcodeProduct('7894900011517', 'Coca-Cola 2L', 'bebidas');
+    await saveBarcodeProduct('7894900011517', 'Coca-Cola 2L', 'outros');
     const updated = await db.barcodeCatalog.get('7894900011517');
     expect(updated?.name).toBe('Coca-Cola 2L');
     expect(updated?.lastPriceCentavos).toBe(999);

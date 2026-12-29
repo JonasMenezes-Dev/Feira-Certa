@@ -1,3 +1,4 @@
+import { normalizeCategoryId } from './categories';
 import { classifyProduct } from './categorizer';
 import type { CategoryId, Centavos, PriceHistoryEntry } from './types';
 
@@ -34,7 +35,7 @@ function normalizeQueryText(text: string): string {
 
 /**
  * Catálogo curado 100% offline com ~130 produtos brasileiros mais comprados no supermercado,
- * cobrindo todas as 9 categorias do Feira Certa.
+ * cobrindo todas as 6 categorias canônicas do Feira Certa.
  */
 const CURATED_CATALOG_SEEDS: readonly CatalogSeed[] = [
   // Açougue & Proteínas (19)
@@ -58,36 +59,36 @@ const CURATED_CATALOG_SEEDS: readonly CatalogSeed[] = [
   { name: 'Ovos 30un', categoryId: 'acougue', pricingType: 'unit' },
   { name: 'Ovos 12un', categoryId: 'acougue', pricingType: 'unit' },
 
-  // Mercearia & Despensa (29)
-  { name: 'Arroz 5kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Arroz 1kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Feijão carioca 1kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Feijão preto 1kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Macarrão espaguete 500g', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Macarrão parafuso 500g', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Café 500g', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Açúcar 1kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Açúcar 5kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Óleo de soja', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Azeite de oliva', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Sal 1kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Farinha de trigo 1kg', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Farinha de mandioca', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Fubá', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Molho de tomate', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Extrato de tomate', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Leite condensado', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Leite em pó', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Milho verde', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Ervilha', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Atum em lata', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Sardinha em lata', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Maionese', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Ketchup', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Biscoito água e sal', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Biscoito recheado', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Chocolate', categoryId: 'mercearia', pricingType: 'unit' },
-  { name: 'Vinagre', categoryId: 'mercearia', pricingType: 'unit' },
+  // Geral & Extras — Despensa básica (29)
+  { name: 'Arroz 5kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Arroz 1kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Feijão carioca 1kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Feijão preto 1kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Macarrão espaguete 500g', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Macarrão parafuso 500g', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Café 500g', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Açúcar 1kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Açúcar 5kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Óleo de soja', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Azeite de oliva', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Sal 1kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Farinha de trigo 1kg', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Farinha de mandioca', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Fubá', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Molho de tomate', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Extrato de tomate', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Leite condensado', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Leite em pó', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Milho verde', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Ervilha', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Atum em lata', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Sardinha em lata', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Maionese', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Ketchup', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Biscoito água e sal', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Biscoito recheado', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Chocolate', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Vinagre', categoryId: 'outros', pricingType: 'unit' },
 
   // Hortifruti (24)
   { name: 'Tomate', categoryId: 'hortifruti', pricingType: 'weight' },
@@ -133,29 +134,27 @@ const CURATED_CATALOG_SEEDS: readonly CatalogSeed[] = [
   { name: 'Iogurte bandeja', categoryId: 'laticinios', pricingType: 'unit' },
   { name: 'Leite fermentado', categoryId: 'laticinios', pricingType: 'unit' },
 
-  // Padaria & Matinais (10)
-  { name: 'Pão francês', categoryId: 'padaria', pricingType: 'weight' },
-  { name: 'Pão de forma', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Pão integral', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Pão de queijo', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Bisnaguinha', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Torrada', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Bolo', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Aveia', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Achocolatado', categoryId: 'padaria', pricingType: 'unit' },
-  { name: 'Granola', categoryId: 'padaria', pricingType: 'unit' },
-
-  // Bebidas (10)
-  { name: 'Refrigerante 2L', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Coca-Cola 2L', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Guaraná 2L', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Água mineral 1,5L', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Água com gás', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Suco integral 1L', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Suco de caixinha', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Água de coco', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Cerveja lata', categoryId: 'bebidas', pricingType: 'unit' },
-  { name: 'Chá gelado', categoryId: 'bebidas', pricingType: 'unit' },
+  // Geral & Extras — Pães, matinais e bebidas (20)
+  { name: 'Pão francês', categoryId: 'outros', pricingType: 'weight' },
+  { name: 'Pão de forma', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Pão integral', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Pão de queijo', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Bisnaguinha', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Torrada', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Bolo', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Aveia', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Achocolatado', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Granola', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Refrigerante 2L', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Coca-Cola 2L', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Guaraná 2L', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Água mineral 1,5L', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Água com gás', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Suco integral 1L', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Suco de caixinha', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Água de coco', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Cerveja lata', categoryId: 'outros', pricingType: 'unit' },
+  { name: 'Chá gelado', categoryId: 'outros', pricingType: 'unit' },
 
   // Limpeza & Casa (14)
   { name: 'Detergente', categoryId: 'limpeza', pricingType: 'unit' },
@@ -260,7 +259,11 @@ export function suggestProducts(
       suggestion: {
         name: displayName,
         normalizedName: norm,
-        categoryId: resolveCategory(displayName, entry.categoryId, learnedMap),
+        categoryId: resolveCategory(
+          displayName,
+          normalizeCategoryId(entry.categoryId),
+          learnedMap,
+        ),
         lastPriceCentavos:
           Number.isSafeInteger(entry.unitPriceCentavos) && entry.unitPriceCentavos > 0
             ? entry.unitPriceCentavos

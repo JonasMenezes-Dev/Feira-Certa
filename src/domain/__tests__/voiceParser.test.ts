@@ -44,7 +44,7 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
 
     expect(parseVoiceInput('3 pacotes de macarrão 4 e 99')).toMatchObject({
       name: 'Macarrão',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       quantity: 3,
       unitPriceCentavos: 499,
     });
@@ -72,7 +72,7 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
     });
     expect(parseVoiceInput('duas latas de milho verde')).toMatchObject({
       name: 'Milho verde',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       quantity: 2,
       unitPriceCentavos: null,
     });
@@ -90,23 +90,23 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
     });
     expect(parseVoiceInput('sete pães')).toMatchObject({
       quantity: 7,
-      categoryId: 'padaria',
+      categoryId: 'outros',
     });
     expect(parseVoiceInput('oito cervejas')).toMatchObject({
       quantity: 8,
-      categoryId: 'bebidas',
+      categoryId: 'outros',
     });
     expect(parseVoiceInput('nove refrigerantes')).toMatchObject({
       quantity: 9,
-      categoryId: 'bebidas',
+      categoryId: 'outros',
     });
     expect(parseVoiceInput('dez pães franceses')).toMatchObject({
       quantity: 10,
-      categoryId: 'padaria',
+      categoryId: 'outros',
     });
   });
 
-  it('interpreta preços por extenso ("dois e cinquenta", "quatro e noventa e nove", "dez reais")', () => {
+  it('interpreta preços por extenso simples e compostos', () => {
     expect(parseVoiceInput('detergente dois e cinquenta')).toMatchObject({
       name: 'Detergente',
       unitPriceCentavos: 250,
@@ -114,14 +114,251 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
 
     expect(parseVoiceInput('molho de tomate quatro e noventa e nove')).toMatchObject({
       name: 'Molho de tomate',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       unitPriceCentavos: 499,
     });
 
     expect(parseVoiceInput('café dez reais')).toMatchObject({
       name: 'Café',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       unitPriceCentavos: 1000,
+    });
+
+    expect(parseVoiceInput('arroz vinte e cinco reais')).toMatchObject({
+      name: 'Arroz',
+      categoryId: 'outros',
+      unitPriceCentavos: 2500,
+    });
+
+    expect(parseVoiceInput('queijo trinta e dois e cinquenta')).toMatchObject({
+      name: 'Queijo',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 3250,
+    });
+
+    expect(parseVoiceInput('patinho quarenta e oito e noventa')).toMatchObject({
+      name: 'Patinho',
+      categoryId: 'acougue',
+      unitPriceCentavos: 4890,
+    });
+
+    expect(parseVoiceInput('picanha cento e vinte reais')).toMatchObject({
+      name: 'Picanha',
+      categoryId: 'acougue',
+      unitPriceCentavos: 12000,
+    });
+
+    expect(parseVoiceInput('detergente dois e noventa e nove')).toMatchObject({
+      name: 'Detergente',
+      categoryId: 'limpeza',
+      unitPriceCentavos: 299,
+    });
+
+    expect(parseVoiceInput('café dez e cinquenta')).toMatchObject({
+      name: 'Café',
+      categoryId: 'outros',
+      unitPriceCentavos: 1050,
+    });
+
+    expect(parseVoiceInput('leite cinco reais e vinte centavos')).toMatchObject({
+      name: 'Leite',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 520,
+    });
+
+    expect(parseVoiceInput('pão francês cinquenta centavos')).toMatchObject({
+      name: 'Pão francês',
+      categoryId: 'outros',
+      unitPriceCentavos: 50,
+    });
+
+    expect(parseVoiceInput('queijo minas vinte e cinco e noventa')).toMatchObject({
+      name: 'Queijo minas',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 2590,
+    });
+  });
+
+  it('interpreta formato de hora do Google/Apple STT ("3:40", "42:90", "5:00")', () => {
+    expect(parseVoiceInput('creme de leite 3:40')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      quantity: 1,
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('queijo 42:90')).toMatchObject({
+      name: 'Queijo',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 4290,
+    });
+
+    expect(parseVoiceInput('leite 5:00')).toMatchObject({
+      name: 'Leite',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 500,
+    });
+
+    expect(parseVoiceInput('2 creme de leite 3:40')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      quantity: 2,
+      unitPriceCentavos: 340,
+    });
+  });
+
+  it('interpreta espaço sem "e", ponto decimal e 1 dígito após vírgula/ponto ("3 40", "2.49", "48,9")', () => {
+    expect(parseVoiceInput('creme de leite 3 40')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('2 creme de leite 3 40')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      quantity: 2,
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('detergente 2.49')).toMatchObject({
+      name: 'Detergente',
+      categoryId: 'limpeza',
+      unitPriceCentavos: 249,
+    });
+
+    expect(parseVoiceInput('patinho 48,9')).toMatchObject({
+      name: 'Patinho',
+      categoryId: 'acougue',
+      unitPriceCentavos: 4890,
+    });
+
+    expect(parseVoiceInput('patinho 48.9')).toMatchObject({
+      name: 'Patinho',
+      categoryId: 'acougue',
+      unitPriceCentavos: 4890,
+    });
+  });
+
+  it('interpreta conectores falados reais ("por", "custou", "tá", "a", "de", "valor", "preço")', () => {
+    expect(parseVoiceInput('creme de leite por 3 e 40')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('manteiga custou 12,50')).toMatchObject({
+      name: 'Manteiga',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 1250,
+    });
+
+    expect(parseVoiceInput('requeijão tá 8 e 90')).toMatchObject({
+      name: 'Requeijão',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 890,
+    });
+
+    expect(parseVoiceInput('leite a 4 reais')).toMatchObject({
+      name: 'Leite',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 400,
+    });
+
+    expect(parseVoiceInput('queijo de 15 e 50')).toMatchObject({
+      name: 'Queijo',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 1550,
+    });
+
+    expect(parseVoiceInput('azeite valor 22 reais')).toMatchObject({
+      name: 'Azeite',
+      categoryId: 'outros',
+      unitPriceCentavos: 2200,
+    });
+
+    expect(parseVoiceInput('sabonete preço 9,99')).toMatchObject({
+      name: 'Sabonete',
+      categoryId: 'higiene',
+      unitPriceCentavos: 999,
+    });
+
+    expect(parseVoiceInput('detergente tá por 2,49')).toMatchObject({
+      name: 'Detergente',
+      categoryId: 'limpeza',
+      unitPriceCentavos: 249,
+    });
+  });
+
+  it('interpreta preço no INÍCIO da frase sem confundir com peso ou quantidade', () => {
+    expect(parseVoiceInput('3 e 40 creme de leite')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      quantity: 1,
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('R$ 3,40 creme de leite')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      quantity: 1,
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('3:40 creme de leite')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      unitPriceCentavos: 340,
+    });
+
+    expect(parseVoiceInput('25 reais arroz 5 kg')).toMatchObject({
+      name: 'Arroz 5kg',
+      categoryId: 'outros',
+      pricingType: 'unit',
+      unitPriceCentavos: 2500,
+    });
+
+    expect(parseVoiceInput('R$ 3,40 2 creme de leite')).toMatchObject({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      quantity: 2,
+      unitPriceCentavos: 340,
+    });
+
+    // Proteção: "1,5 kg patinho" NÃO pode virar preço!
+    expect(parseVoiceInput('1,5 kg patinho')).toMatchObject({
+      name: 'Patinho',
+      categoryId: 'acougue',
+      pricingType: 'weight',
+      weightGrams: 1500,
+      unitPriceCentavos: null,
+    });
+  });
+
+  it('protege embalagens contra confusão com preço ("arroz 5 kg 25 reais", "leite 1 litro 4 e 80")', () => {
+    expect(parseVoiceInput('arroz 5 kg 25 reais')).toMatchObject({
+      name: 'Arroz 5kg',
+      categoryId: 'outros',
+      pricingType: 'unit',
+      quantity: 1,
+      weightGrams: null,
+      unitPriceCentavos: 2500,
+    });
+
+    expect(parseVoiceInput('leite 1 litro 4 e 80')).toMatchObject({
+      name: 'Leite 1L',
+      categoryId: 'laticinios',
+      pricingType: 'unit',
+      quantity: 1,
+      weightGrams: null,
+      unitPriceCentavos: 480,
+    });
+
+    expect(parseVoiceInput('arroz 5 kg')).toMatchObject({
+      name: 'Arroz 5kg',
+      categoryId: 'outros',
+      pricingType: 'unit',
+      unitPriceCentavos: null,
     });
   });
 
@@ -136,13 +373,7 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
     });
   });
 
-  it('interpreta preço com conector "por", "a" ou "de"', () => {
-    expect(parseVoiceInput('feijão carioca por 7 e 90')).toMatchObject({
-      name: 'Feijão carioca',
-      categoryId: 'mercearia',
-      unitPriceCentavos: 790,
-    });
-
+  it('interpreta preço por quilo com conector "a"', () => {
     expect(parseVoiceInput('tomate a 6 e 50 o quilo')).toMatchObject({
       name: 'Tomate',
       categoryId: 'hortifruti',
@@ -185,7 +416,7 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
     const draft = parseVoiceInput('arroz 5 quilos 25 reais');
     expect(draft).toEqual({
       name: 'Arroz 5kg',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       pricingType: 'unit',
       quantity: 1,
       weightGrams: null,
@@ -199,7 +430,7 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
     const draft = parseVoiceInput('2 pacotes de arroz 5 quilos 25 reais');
     expect(draft).toMatchObject({
       name: 'Arroz 5kg',
-      categoryId: 'mercearia',
+      categoryId: 'outros',
       pricingType: 'unit',
       quantity: 2,
       weightGrams: null,
@@ -265,7 +496,7 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
   it('normaliza volumes e unidades no nome ("refrigerante 2 litros 8 e 50", "ovos 30 unidades 19 e 90")', () => {
     expect(parseVoiceInput('refrigerante 2 litros 8 e 50')).toMatchObject({
       name: 'Refrigerante 2L',
-      categoryId: 'bebidas',
+      categoryId: 'outros',
       pricingType: 'unit',
       quantity: 1,
       unitPriceCentavos: 850,
@@ -290,16 +521,16 @@ describe('voiceParser.ts — Parser de Voz Natural PT-BR (zero float)', () => {
   });
 
   it('respeita learnedMap na classificação automática', () => {
-    const learned = new Map<string, CategoryId>([['creme de leite', 'mercearia']]);
+    const learned = new Map<string, CategoryId>([['creme de leite', 'outros']]);
     const draft = parseVoiceInput('2 creme de leite 3 e 40', learned);
-    expect(draft?.categoryId).toBe('mercearia');
+    expect(draft?.categoryId).toBe('outros');
   });
 
   it('interpreta valores só em centavos ("90 centavos") e preserva inteiros seguros', () => {
     const draft = parseVoiceInput('pão francês 90 centavos');
     expect(draft).toMatchObject({
       name: 'Pão francês',
-      categoryId: 'padaria',
+      categoryId: 'outros',
       unitPriceCentavos: 90,
     });
     expect(Number.isSafeInteger(draft?.unitPriceCentavos)).toBe(true);

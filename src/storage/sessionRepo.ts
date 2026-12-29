@@ -1,5 +1,5 @@
 import { generateCategoryBudgets } from '../domain/budgetEngine';
-import { CATEGORY_IDS } from '../domain/categories';
+import { CATEGORY_IDS, normalizeCategoryId } from '../domain/categories';
 import { normalizeProductKey } from '../domain/categorizer';
 import { normalizeItemName } from '../domain/listParser';
 import {
@@ -176,6 +176,7 @@ export async function updateSessionPlan(
       });
 
       await database.sessions.put(updatedSession);
+      await database.categoryBudgets.where('sessionId').equals(sessionId).delete();
       await database.categoryBudgets.bulkPut(budgets);
 
       return { session: updatedSession, budgets };
@@ -230,6 +231,7 @@ export async function addItem(
     const now = Date.now();
     const status: ItemStatus = input.status ?? 'pending';
     const normalizedName = normalizeItemName(input.name);
+    const normalizedCategoryId = normalizeCategoryId(input.categoryId);
 
     let item: ShoppingItem;
     if (input.pricingType === 'weight') {
@@ -251,7 +253,7 @@ export async function addItem(
         name: input.name.trim(),
         normalizedName,
         packageLabel: input.packageLabel ?? null,
-        categoryId: input.categoryId,
+        categoryId: normalizedCategoryId,
         status,
         pricingType: 'weight',
         unitPriceCentavos,
@@ -287,7 +289,7 @@ export async function addItem(
         name: input.name.trim(),
         normalizedName,
         packageLabel: input.packageLabel ?? null,
-        categoryId: input.categoryId,
+        categoryId: normalizedCategoryId,
         status,
         pricingType: 'unit',
         unitPriceCentavos,
@@ -374,6 +376,7 @@ export async function addParsedItems(
       }
 
       const idempotencyKey = `${sessionId}:parsed:${parsed.dedupeKey}:${sortOrder}`;
+      const parsedCategoryId = normalizeCategoryId(parsed.categoryId);
       const newItem: ShoppingItem =
         parsed.pricingType === 'weight'
           ? {
@@ -382,7 +385,7 @@ export async function addParsedItems(
               name: parsed.name,
               normalizedName: parsed.normalizedName,
               packageLabel: parsed.packageLabel,
-              categoryId: parsed.categoryId,
+              categoryId: parsedCategoryId,
               status: 'pending',
               pricingType: 'weight',
               unitPriceCentavos: parsed.unitPriceCentavos,
@@ -406,7 +409,7 @@ export async function addParsedItems(
               name: parsed.name,
               normalizedName: parsed.normalizedName,
               packageLabel: parsed.packageLabel,
-              categoryId: parsed.categoryId,
+              categoryId: parsedCategoryId,
               status: 'pending',
               pricingType: 'unit',
               unitPriceCentavos: parsed.unitPriceCentavos,
@@ -500,7 +503,7 @@ export async function updateItem(
         ...existing,
         name: nextName,
         normalizedName: normalizeItemName(nextName),
-        categoryId: patch.categoryId ?? existing.categoryId,
+        categoryId: normalizeCategoryId(patch.categoryId ?? existing.categoryId),
         packageLabel:
           patch.packageLabel !== undefined ? patch.packageLabel : existing.packageLabel,
         status: nextStatus,
@@ -531,7 +534,7 @@ export async function updateItem(
         ...existing,
         name: nextName,
         normalizedName: normalizeItemName(nextName),
-        categoryId: patch.categoryId ?? existing.categoryId,
+        categoryId: normalizeCategoryId(patch.categoryId ?? existing.categoryId),
         packageLabel:
           patch.packageLabel !== undefined ? patch.packageLabel : existing.packageLabel,
         status: nextStatus,
@@ -605,31 +608,24 @@ export async function applyRebalance(
     database.sessions,
     database.categoryBudgets,
     async () => {
-      const budgets = await database.categoryBudgets
+      const rawBudgets = await database.categoryBudgets
         .where('sessionId')
         .equals(sessionId)
         .toArray();
-      if (budgets.length === 0) {
+      if (rawBudgets.length === 0) {
         throw new Error(`Orçamentos não encontrados para a sessão: ${sessionId}`);
       }
 
-      const byCat = new Map<CategoryId, CategoryBudget>();
-      for (const b of budgets) {
-        byCat.set(b.categoryId, b);
-      }
+      const budgets = consolidateLegacyBudgets(sessionId, rawBudgets);
 
       const deltaMap = new Map<CategoryId, number>();
       for (const t of transfers) {
         assertValidCentavos(t.amountCentavos, 'amountCentavos');
-        if (t.fromCategoryId === t.toCategoryId || t.amountCentavos === 0) continue;
-        deltaMap.set(
-          t.fromCategoryId,
-          (deltaMap.get(t.fromCategoryId) ?? 0) - t.amountCentavos,
-        );
-        deltaMap.set(
-          t.toCategoryId,
-          (deltaMap.get(t.toCategoryId) ?? 0) + t.amountCentavos,
-        );
+        const fromCat = normalizeCategoryId(t.fromCategoryId);
+        const toCat = normalizeCategoryId(t.toCategoryId);
+        if (fromCat === toCat || t.amountCentavos === 0) continue;
+        deltaMap.set(fromCat, (deltaMap.get(fromCat) ?? 0) - t.amountCentavos);
+        deltaMap.set(toCat, (deltaMap.get(toCat) ?? 0) + t.amountCentavos);
       }
 
       // Valida invariante soma-zero
@@ -658,6 +654,9 @@ export async function applyRebalance(
         });
       }
 
+      if (rawBudgets.length !== budgets.length) {
+        await database.categoryBudgets.where('sessionId').equals(sessionId).delete();
+      }
       await database.categoryBudgets.bulkPut(updatedBudgets);
       await database.sessions.update(sessionId, { updatedAt: now });
       return updatedBudgets;
@@ -706,7 +705,7 @@ export async function completeSession(
           normalizedName: item.normalizedName,
           displayName: item.name,
           packageLabel: item.packageLabel,
-          categoryId: item.categoryId,
+          categoryId: normalizeCategoryId(item.categoryId),
           pricingType: item.pricingType,
           unitPriceCentavos: item.unitPriceCentavos,
           storeName: session.storeName,
@@ -838,7 +837,7 @@ export async function cloneSessionForNewMonth(
           name: item.name,
           normalizedName: item.normalizedName,
           packageLabel: item.packageLabel,
-          categoryId: item.categoryId,
+          categoryId: normalizeCategoryId(item.categoryId),
           status: 'pending' as const,
           estimatedPriceCentavos: estimated,
           totalCentavos: 0,
@@ -882,6 +881,54 @@ export async function cloneSessionForNewMonth(
   );
 }
 
+/**
+ * Consolida budgets de sessões legadas (que tinham mercearia/padaria/bebidas)
+ * nas 6 categorias canônicas preservando exatamente a soma de centavos e pesos.
+ */
+function consolidateLegacyBudgets(
+  sessionId: string,
+  rawBudgets: readonly CategoryBudget[],
+): CategoryBudget[] {
+  const byCat = new Map<CategoryId, CategoryBudget>();
+
+  for (const b of rawBudgets) {
+    const catId = normalizeCategoryId(b.categoryId);
+    const existing = byCat.get(catId);
+    if (!existing) {
+      byCat.set(catId, {
+        ...b,
+        id: `${sessionId}:${catId}`,
+        categoryId: catId,
+      });
+    } else {
+      byCat.set(catId, {
+        ...existing,
+        weightBps: Math.min(10_000, existing.weightBps + b.weightBps),
+        allocatedCentavos: existing.allocatedCentavos + b.allocatedCentavos,
+        rebalancedDeltaCentavos:
+          existing.rebalancedDeltaCentavos + b.rebalancedDeltaCentavos,
+        isLocked: existing.isLocked || b.isLocked,
+        updatedAt: Math.max(existing.updatedAt, b.updatedAt),
+      });
+    }
+  }
+
+  return CATEGORY_IDS.map((catId) => {
+    const found = byCat.get(catId);
+    if (found) return found;
+    return {
+      id: `${sessionId}:${catId}`,
+      sessionId,
+      categoryId: catId,
+      weightBps: 0,
+      allocatedCentavos: 0,
+      rebalancedDeltaCentavos: 0,
+      isLocked: false,
+      updatedAt: Date.now(),
+    };
+  });
+}
+
 export async function getSessionWithDetails(
   sessionId: string,
   database: FeiraCertaDatabase = db,
@@ -889,13 +936,19 @@ export async function getSessionWithDetails(
   const session = await database.sessions.get(sessionId);
   if (!session || session.deletedAt !== null) return null;
 
-  const [budgets, allItems] = await Promise.all([
+  const [rawBudgets, allItems] = await Promise.all([
     database.categoryBudgets.where('sessionId').equals(sessionId).toArray(),
     database.items.where('sessionId').equals(sessionId).toArray(),
   ]);
 
+  const budgets = consolidateLegacyBudgets(sessionId, rawBudgets);
+
   const items = allItems
     .filter((i) => i.deletedAt === null)
+    .map((i) => {
+      const normalizedCat = normalizeCategoryId(i.categoryId);
+      return normalizedCat === i.categoryId ? i : { ...i, categoryId: normalizedCat };
+    })
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return { session, budgets, items };
@@ -908,7 +961,7 @@ export async function getUserCategoryHistoryMap(
   entries.sort((a, b) => a.recordedAt - b.recordedAt);
   const map: Record<string, CategoryId> = {};
   for (const entry of entries) {
-    map[entry.normalizedName] = entry.categoryId;
+    map[entry.normalizedName] = normalizeCategoryId(entry.categoryId);
   }
   return map;
 }
@@ -926,7 +979,7 @@ export async function saveLearnedCategory(
   if (!normalizedName) return;
   await database.learnedCategories.put({
     normalizedName,
-    categoryId,
+    categoryId: normalizeCategoryId(categoryId),
     updatedAt: Date.now(),
   });
 }
@@ -940,7 +993,7 @@ export async function getLearnedCategoriesMap(
   const entries = await database.learnedCategories.toArray();
   const map = new Map<string, CategoryId>();
   for (const entry of entries) {
-    map.set(entry.normalizedName, entry.categoryId);
+    map.set(entry.normalizedName, normalizeCategoryId(entry.categoryId));
   }
   return map;
 }

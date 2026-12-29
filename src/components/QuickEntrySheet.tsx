@@ -71,6 +71,7 @@ export type QuickEntryDraft = Partial<VoiceParsedDraft> & {
 };
 
 interface QuickEntrySheetProps {
+  readonly open?: boolean;
   readonly sessionId: string;
   readonly item: ShoppingItem | null; // null => novo item
   readonly defaultCategoryId?: CategoryId;
@@ -101,9 +102,10 @@ const QUICK_WEIGHTS_GRAMS: readonly { label: string; grams: Grams }[] = [
 ];
 
 export function QuickEntrySheet({
+  open = true,
   sessionId,
   item,
-  defaultCategoryId = 'mercearia',
+  defaultCategoryId = 'outros',
   learnedCategoriesMap,
   priceHistory = [],
   initialMode = 'product',
@@ -120,7 +122,7 @@ export function QuickEntrySheet({
   const learnedMap = learnedCategoriesMap ?? liveLearnedMap;
 
   const [entryMode, setEntryMode] = useState<QuickEntryMode>(() =>
-    isEditing ? 'product' : initialMode,
+    isEditing ? 'product' : (initialMode ?? 'product'),
   );
   const [quickCategoryId, setQuickCategoryId] = useState<CategoryId>(
     defaultCategoryId,
@@ -137,6 +139,14 @@ export function QuickEntrySheet({
   const [suggestionsDismissed, setSuggestionsDismissed] = useState<boolean>(
     () => isEditing || Boolean(initialDraft?.name),
   );
+
+  // Garante que ao abrir o sheet, entryMode SEMPRE respeita initialMode ?? 'product'
+  useEffect(() => {
+    if (open) {
+      setEntryMode(isEditing ? 'product' : (initialMode ?? 'product'));
+      setErrorMsg(null);
+    }
+  }, [open, isEditing, initialMode, item?.id]);
 
   const draftHasPrice = Boolean(
     !isEditing &&
@@ -396,17 +406,17 @@ export function QuickEntrySheet({
 
   // Prévia de impacto na categoria antes de confirmar
   const categoryImpact = useMemo(() => {
-    const stat = categoryStats[activeCategoryId];
+    const stat = categoryStats[activeCategoryId] ?? categoryStats.outros;
     const previousContribution =
       item && item.status === 'in_cart' && item.categoryId === activeCategoryId
         ? item.totalCentavos
         : 0;
-    const currentSpent = stat.inCartCentavos;
+    const currentSpent = stat?.inCartCentavos ?? 0;
     const projectedSpent = Math.max(
       0,
       currentSpent - previousContribution + computedTotalCentavos,
     );
-    const limit = stat.allocatedCentavos;
+    const limit = stat?.allocatedCentavos ?? 0;
     const projectedStatus = getBudgetStatus(projectedSpent, limit);
     return { currentSpent, projectedSpent, limit, projectedStatus };
   }, [categoryStats, activeCategoryId, item, computedTotalCentavos]);
@@ -459,6 +469,7 @@ export function QuickEntrySheet({
     const trimmedName = name.trim();
     if (!trimmedName) {
       setErrorMsg('Digite o nome do produto para salvar.');
+      nameInputRef.current?.focus();
       return;
     }
     setErrorMsg(null);
@@ -557,7 +568,7 @@ export function QuickEntrySheet({
   const tabs: readonly { id: EntryTab; label: string; icon?: typeof Scale }[] = [
     { id: 'unit', label: 'Unidade' },
     { id: 'weight', label: 'Peso/kg', icon: Scale },
-    { id: 'promo', label: 'Promoção', icon: Tag },
+    { id: 'promo', label: 'Promo', icon: Tag },
   ];
 
   const contextBanner = useMemo(() => {
@@ -619,8 +630,8 @@ export function QuickEntrySheet({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -638,15 +649,15 @@ export function QuickEntrySheet({
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-2 shadow-warm-hero"
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        style={{ willChange: 'transform' }}
+        className="flex w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] shadow-warm-hero overflow-hidden"
       >
-        {/* Cabeçalho */}
-        <div className="sticky top-0 z-10 border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-4 pb-3.5 space-y-3">
-          <div className="mx-auto mb-0.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
+        {/* Cabeçalho fixo (Toggle Produto | Só valor + atalhos + Fechar) */}
+        <div className="shrink-0 border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-3 pb-3">
+          <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
-          {/* Barra superior: Toggle Produto | Só valor + atalhos discretos + Fechar */}
-          {!isEditing && (
+          {!isEditing ? (
             <div className="flex items-center justify-between gap-2">
               <div className="grid flex-1 grid-cols-2 gap-1 rounded-2xl bg-[var(--surface-secundaria)] p-1">
                 {(
@@ -667,30 +678,17 @@ export function QuickEntrySheet({
                       }}
                       className={`relative flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-colors ${
                         active
-                          ? 'text-[var(--ink-sobre-escuro)]'
+                          ? 'bg-[var(--espresso)] text-[var(--ink-sobre-escuro)] shadow-warm-sm'
                           : 'text-[var(--ink-apoio)]'
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="quickEntryModePill"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
-                          }}
-                          className="absolute inset-0 rounded-xl bg-[var(--espresso)] shadow-warm-sm"
+                      {ModeIcon && (
+                        <ModeIcon
+                          size={13}
+                          className={active ? 'text-[var(--gold-bright)]' : ''}
                         />
                       )}
-                      <span className="relative z-10 flex items-center gap-1.5">
-                        {ModeIcon && (
-                          <ModeIcon
-                            size={13}
-                            className={active ? 'text-[var(--gold-bright)]' : ''}
-                          />
-                        )}
-                        {modeOpt.label}
-                      </span>
+                      <span>{modeOpt.label}</span>
                     </button>
                   );
                 })}
@@ -698,40 +696,37 @@ export function QuickEntrySheet({
 
               <div className="flex shrink-0 items-center gap-1">
                 {onTriggerBarcode && (
-                  <motion.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.92 }}
                     onClick={onTriggerBarcode}
                     aria-label="Ler código de barras"
                     title="Ler código de barras"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] hover:border-[var(--gold)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:scale-95 transition-transform"
                   >
                     <ScanBarcode size={16} className="text-[var(--gold)]" />
-                  </motion.button>
+                  </button>
                 )}
                 {onTriggerVoice && (
-                  <motion.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.92 }}
                     onClick={onTriggerVoice}
                     aria-label="Falar item por voz"
                     title="Ditar item por voz"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] hover:border-[var(--gold)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:scale-95 transition-transform"
                   >
                     <Mic size={16} className="text-[var(--gold)]" />
-                  </motion.button>
+                  </button>
                 )}
                 {onTriggerPhoto && (
-                  <motion.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.92 }}
                     onClick={onTriggerPhoto}
                     aria-label="Identificar produto por foto"
                     title="Foto Express"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] hover:border-[var(--gold)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:scale-95 transition-transform"
                   >
                     <Camera size={16} className="text-[var(--gold)]" />
-                  </motion.button>
+                  </button>
                 )}
                 <button
                   type="button"
@@ -743,12 +738,29 @@ export function QuickEntrySheet({
                 </button>
               </div>
             </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-bold text-[var(--ink-cupom)] truncate">
+                Editar item
+              </h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fechar"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
+              >
+                <X size={20} />
+              </button>
+            </div>
           )}
+        </div>
 
-          {/* Campo de nome + autocomplete + categoria (somente no modo Produto) */}
-          {entryMode === 'product' && (
+        {/* Corpo rolável suave */}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4 space-y-3.5">
+          {entryMode === 'product' ? (
             <>
-              <div className="flex items-center justify-between gap-2.5">
+              {/* 1. Campo Nome do Produto logo no topo */}
+              <div className="space-y-2">
                 <input
                   ref={nameInputRef}
                   type="text"
@@ -765,75 +777,49 @@ export function QuickEntrySheet({
                       (initialDraft.sourceHint === 'barcode' &&
                         initialDraft.barcodeFound === false))
                   }
-                  className="min-h-12 flex-1 rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-4 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
+                  className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-4 text-base font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
                 />
-                {isEditing && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Fechar"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
-                  >
-                    <X size={20} />
-                  </button>
-                )}
-              </div>
 
-              {/* Autocomplete Offline Instantâneo (>= 2 letras) */}
-              <AnimatePresence initial={false}>
+                {/* Autocomplete Offline Instantâneo (>= 2 letras) */}
                 {suggestions.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.16 }}
-                    className="overflow-hidden"
+                  <div
+                    role="listbox"
+                    aria-label="Sugestões de produtos"
+                    className="divide-y divide-[var(--border-etiqueta)]/60 overflow-hidden rounded-2xl border border-[var(--gold)]/40 bg-[var(--bg-gondola)] shadow-warm-sm"
                   >
-                    <div
-                      role="listbox"
-                      aria-label="Sugestões de produtos"
-                      className="divide-y divide-[var(--border-etiqueta)]/60 overflow-hidden rounded-2xl border border-[var(--gold)]/35 bg-[var(--bg-gondola)] shadow-warm-sm"
-                    >
-                      {suggestions.map((suggestion) => (
-                        <motion.button
-                          key={suggestion.normalizedName}
-                          type="button"
-                          role="option"
-                          whileTap={{ scale: 0.985 }}
-                          onClick={() => handleSelectSuggestion(suggestion)}
-                          className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-colors hover:bg-[var(--gold-soft)]/50 active:bg-[var(--gold-soft)]"
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <CategoryIcon
-                              categoryId={suggestion.categoryId}
-                              size={14}
-                            />
-                            <span className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
-                              {suggestion.name}
-                            </span>
-                            <span className="shrink-0 text-[11px] text-[var(--ink-apoio)]">
-                              · {CATEGORY_MAP[suggestion.categoryId].shortName}
-                            </span>
+                    {suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion.normalizedName}
+                        type="button"
+                        role="option"
+                        onClick={() => handleSelectSuggestion(suggestion)}
+                        className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-colors hover:bg-[var(--gold-soft)]/50 active:bg-[var(--gold-soft)]"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <CategoryIcon
+                            categoryId={suggestion.categoryId}
+                            size={14}
+                          />
+                          <span className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
+                            {suggestion.name}
                           </span>
-                          {suggestion.lastPriceCentavos !== null && (
-                            <span className="shrink-0 rounded-lg bg-[var(--gold-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--gold-soft-ink)]">
-                              último {formatBRL(suggestion.lastPriceCentavos)}
-                            </span>
-                          )}
-                        </motion.button>
-                      ))}
-                    </div>
-                  </motion.div>
+                          <span className="shrink-0 text-[11px] text-[var(--ink-apoio)]">
+                            · {CATEGORY_MAP[suggestion.categoryId].shortName}
+                          </span>
+                        </span>
+                        {suggestion.lastPriceCentavos !== null && (
+                          <span className="shrink-0 rounded-lg bg-[var(--gold-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--gold-soft-ink)]">
+                            último {formatBRL(suggestion.lastPriceCentavos)}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 )}
-              </AnimatePresence>
 
-              {/* Banner suave de contexto (Foto Express ou Voz) */}
-              <AnimatePresence initial={false}>
+                {/* Banner suave de contexto (Foto Express / Voz / Código) */}
                 {contextBanner && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
+                  <div
                     className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
                       contextBanner.tone === 'detected'
                         ? 'border-[var(--status-saudavel)]/25 bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
@@ -849,133 +835,77 @@ export function QuickEntrySheet({
                       }
                     />
                     <span>{contextBanner.text}</span>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
-
-              {/* Pílula discreta de auto-categorização + Trocar sob demanda */}
-              <div className="flex items-center justify-between gap-2.5">
-                <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]">
-                  <CategoryIcon categoryId={productCategoryId} size={14} />
-                  <span className="truncate font-semibold">
-                    {CATEGORY_MAP[productCategoryId].name}
-                  </span>
-                  <span className="shrink-0 text-[var(--ink-apoio)]">
-                    · {categoryBadgeLabel}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsCategoryPickerOpen((open) => !open)}
-                  aria-expanded={isCategoryPickerOpen}
-                  className="min-h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold-soft)]"
-                >
-                  {isCategoryPickerOpen ? 'Fechar' : 'Trocar'}
-                </button>
               </div>
 
-              <AnimatePresence initial={false}>
-                {isCategoryPickerOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden"
+              {/* 2. Pílula automática de categoria + Trocar (grade 3x2 das 6 categorias) */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]">
+                    <CategoryIcon categoryId={productCategoryId} size={14} />
+                    <span className="truncate font-semibold">
+                      {CATEGORY_MAP[productCategoryId].name}
+                    </span>
+                    <span className="shrink-0 text-[var(--ink-apoio)]">
+                      · {categoryBadgeLabel}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsCategoryPickerOpen((o) => !o)}
+                    aria-expanded={isCategoryPickerOpen}
+                    className="min-h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold-soft)]"
                   >
-                    <div className="grid grid-cols-3 gap-2 pt-1.5">
-                      {CATEGORIES.map((cat) => {
-                        const selected = cat.id === productCategoryId;
-                        return (
-                          <motion.button
-                            key={cat.id}
-                            type="button"
-                            whileTap={{ scale: 0.95 }}
-                            onClick={() => {
-                              setManualCategoryId(cat.id);
-                              setIsCategoryPickerOpen(false);
-                              const trimmed = name.trim();
-                              if (trimmed) {
-                                void saveLearnedCategory(trimmed, cat.id);
-                              }
-                            }}
-                            className={`flex min-h-10 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors ${
-                              selected
-                                ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                                : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
-                            }`}
-                          >
-                            {!selected && (
-                              <CategoryIcon categoryId={cat.id} size={13} />
-                            )}
-                            <span className="truncate">{cat.shortName}</span>
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </>
-          )}
-        </div>
-
-        <div className="px-5 sm:px-6 pt-4 pb-6 space-y-4">
-          {entryMode === 'quick_value' ? (
-            <>
-              {/* Visor de preço do modo Só valor */}
-              <div className="hero-espresso flex items-center justify-between rounded-2xl border border-[var(--gold)]/25 px-5 py-4 shadow-warm-sm">
-                <div className="space-y-0.5">
-                  <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
-                    Valor rápido
-                  </div>
-                  <motion.div
-                    key={priceCentavos}
-                    initial={{ scale: 0.96, opacity: 0.85 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.12 }}
-                    className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]"
-                  >
-                    {formatBRL(priceCentavos)}
-                  </motion.div>
+                    {isCategoryPickerOpen ? 'Fechar' : 'Trocar'}
+                  </button>
                 </div>
-                <div className="space-y-1 text-right">
-                  <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
-                    Categoria
-                  </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[var(--gold-bright)]">
-                    <CategoryIcon categoryId={quickCategoryId} size={13} />
-                    <span>{CATEGORY_MAP[quickCategoryId].shortName}</span>
-                  </div>
-                </div>
-              </div>
 
-              {/* Grade compacta dos 9 ícones de categoria (1 toque!) */}
-              <div className="grid grid-cols-3 gap-2">
-                {CATEGORIES.map((cat) => {
-                  const selected = cat.id === quickCategoryId;
-                  return (
-                    <motion.button
-                      key={cat.id}
-                      type="button"
-                      whileTap={{ scale: 0.94 }}
-                      onClick={() => setQuickCategoryId(cat.id)}
-                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors ${
-                        selected
-                          ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm'
-                          : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
-                      }`}
+                <AnimatePresence initial={false}>
+                  {isCategoryPickerOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
                     >
-                      <CategoryIcon categoryId={cat.id} size={14} />
-                      <span className="truncate">{cat.shortName}</span>
-                    </motion.button>
-                  );
-                })}
+                      <div className="grid grid-cols-3 gap-2 pt-1">
+                        {CATEGORIES.map((cat) => {
+                          const selected = cat.id === productCategoryId;
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => {
+                                setManualCategoryId(cat.id);
+                                setIsCategoryPickerOpen(false);
+                                const trimmed = name.trim();
+                                if (trimmed) {
+                                  void saveLearnedCategory(trimmed, cat.id);
+                                }
+                              }}
+                              className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors active:scale-95 ${
+                                selected
+                                  ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
+                                  : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
+                              }`}
+                            >
+                              {!selected && (
+                                <CategoryIcon categoryId={cat.id} size={13} />
+                              )}
+                              <span className="truncate">{cat.shortName}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </>
-          ) : (
-            <>
-              {/* Abas Unidade / Peso / Promoção com pílula deslizante */}
-              <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--surface-secundaria)] p-1.5">
+
+              {/* 3. Abas Unidade | Peso/kg | Promo compactas */}
+              <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--surface-secundaria)] p-1">
                 {tabs.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
@@ -993,34 +923,21 @@ export function QuickEntrySheet({
                           setKeypadTarget('main');
                         }
                       }}
-                      className={`relative flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors ${
+                      className={`flex min-h-9 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold transition-colors ${
                         active
-                          ? 'text-[var(--ink-cupom)]'
+                          ? 'bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
                           : 'text-[var(--ink-apoio)]'
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="quickEntryTab"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
-                          }}
-                          className="absolute inset-0 rounded-xl bg-[var(--surface-folha)] shadow-warm-sm"
-                        />
-                      )}
-                      <span className="relative z-10 flex items-center gap-1.5">
-                        {Icon && <Icon size={14} />}
-                        {tab.label}
-                      </span>
+                      {Icon && <Icon size={13} />}
+                      <span>{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Visor de preço + total com transição suave */}
-              <div className="hero-espresso flex items-center justify-between rounded-2xl border border-[var(--gold)]/25 px-5 py-4 shadow-warm-sm">
+              {/* 4. Visor de preço + total */}
+              <div className="hero-espresso flex items-center justify-between rounded-2xl border border-[var(--gold)]/25 px-4 py-3.5 shadow-warm-sm">
                 <button
                   type="button"
                   onClick={() => setKeypadTarget('main')}
@@ -1028,76 +945,62 @@ export function QuickEntrySheet({
                     keypadTarget === 'main' ? 'opacity-100' : 'opacity-65'
                   }`}
                 >
-                  <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+                  <div className="text-[11px] text-[var(--ink-sobre-escuro)]/70">
                     {pricingType === 'weight'
                       ? useScaleLabel
                         ? 'Valor da etiqueta da balança'
                         : 'Preço por 1 kg'
                       : 'Preço unitário'}
                   </div>
-                  <motion.div
-                    key={priceCentavos}
-                    initial={{ scale: 0.96, opacity: 0.85 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.12 }}
-                    className="font-display text-2xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]"
-                  >
+                  <div className="font-display text-2xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
                     {formatBRL(priceCentavos)}
-                  </motion.div>
+                  </div>
                 </button>
                 <div className="space-y-0.5 text-right">
-                  <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+                  <div className="text-[11px] text-[var(--ink-sobre-escuro)]/70">
                     Total do item
                   </div>
-                  <motion.div
-                    key={computedTotalCentavos}
-                    initial={{ scale: 0.96 }}
-                    animate={{ scale: 1 }}
-                    transition={{ duration: 0.12 }}
-                    className="font-display text-xl font-bold tabular-nums text-[var(--gold-bright)]"
-                  >
+                  <div className="font-display text-xl font-bold tabular-nums text-[var(--gold-bright)]">
                     {formatBRL(computedTotalCentavos)}
-                  </motion.div>
+                  </div>
                 </div>
               </div>
 
               {/* Controles específicos da aba ativa */}
               {activeTab === 'unit' && (
-                <div className="flex items-center justify-between rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/50 px-4 py-3">
+                <div className="flex items-center justify-between rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/60 px-4 py-2.5">
                   <span className="text-sm font-semibold text-[var(--ink-cupom)]">
                     Quantidade
                   </span>
                   <div className="flex items-center gap-2.5">
-                    <motion.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.9 }}
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label="Diminuir quantidade"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm active:scale-95 transition-transform"
                     >
-                      <Minus size={18} />
-                    </motion.button>
-                    <span className="w-10 text-center font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
+                      <Minus size={17} />
+                    </button>
+                    <span className="w-9 text-center font-display text-lg font-bold tabular-nums text-[var(--ink-cupom)]">
                       {quantity}
                     </span>
-                    <motion.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.9 }}
                       onClick={() =>
                         setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))
                       }
                       aria-label="Aumentar quantidade"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm active:scale-95 transition-transform"
                     >
-                      <Plus size={18} />
-                    </motion.button>
+                      <Plus size={17} />
+                    </button>
                   </div>
                 </div>
               )}
 
               {activeTab === 'weight' && (
-                <div className="space-y-3 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/40 p-4">
-                  <label className="flex min-h-10 cursor-pointer items-center justify-between gap-2">
+                <div className="space-y-3 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/50 p-3.5">
+                  <label className="flex min-h-9 cursor-pointer items-center justify-between gap-2">
                     <span className="text-sm font-medium text-[var(--ink-cupom)]">
                       Digitar valor da etiqueta da balança
                     </span>
@@ -1134,7 +1037,7 @@ export function QuickEntrySheet({
                             setWeightGrams(val);
                           }
                         }}
-                        className="h-11 w-28 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-right font-semibold tabular-nums"
+                        className="h-10 w-28 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-right font-semibold tabular-nums"
                       />
                       <span className="text-sm text-[var(--ink-apoio)]">g</span>
                     </div>
@@ -1142,26 +1045,25 @@ export function QuickEntrySheet({
 
                   <div className="grid grid-cols-4 gap-1.5">
                     {QUICK_WEIGHTS_GRAMS.map((preset) => (
-                      <motion.button
+                      <button
                         key={preset.grams}
                         type="button"
-                        whileTap={{ scale: 0.94 }}
                         onClick={() => setWeightGrams(preset.grams)}
-                        className={`min-h-10 rounded-xl border text-sm font-semibold transition-colors ${
+                        className={`min-h-10 rounded-xl border text-xs font-semibold transition-colors active:scale-95 ${
                           weightGrams === preset.grams
                             ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                             : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                         }`}
                       >
                         {preset.label}
-                      </motion.button>
+                      </button>
                     ))}
                   </div>
                 </div>
               )}
 
               {activeTab === 'promo' && (
-                <div className="space-y-2.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/40 p-3">
+                <div className="space-y-2.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/50 p-3">
                   <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
@@ -1174,10 +1076,9 @@ export function QuickEntrySheet({
                         { id: 'percent_off', label: '% de desconto' },
                       ] as const
                     ).map((opt) => (
-                      <motion.button
+                      <button
                         key={opt.id}
                         type="button"
-                        whileTap={{ scale: 0.96 }}
                         onClick={() => {
                           setPromoKind(opt.id);
                           if (opt.id === 'wholesale_threshold') {
@@ -1190,14 +1091,14 @@ export function QuickEntrySheet({
                             setKeypadTarget('main');
                           }
                         }}
-                        className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors ${
+                        className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors active:scale-95 ${
                           promoKind === opt.id
                             ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                             : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                         }`}
                       >
                         {opt.label}
-                      </motion.button>
+                      </button>
                     ))}
                   </div>
 
@@ -1221,7 +1122,7 @@ export function QuickEntrySheet({
                               ),
                             )
                           }
-                          className="mt-1 h-11 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 tabular-nums"
+                          className="mt-1 h-10 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 tabular-nums"
                         />
                       </div>
                       <button
@@ -1263,7 +1164,7 @@ export function QuickEntrySheet({
                             setBuyQty(v);
                             if (payQty >= v) setPayQty(v - 1);
                           }}
-                          className="mt-1 h-11 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 tabular-nums"
+                          className="mt-1 h-10 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 tabular-nums"
                         />
                       </div>
                       <div>
@@ -1287,7 +1188,7 @@ export function QuickEntrySheet({
                               ),
                             )
                           }
-                          className="mt-1 h-11 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 tabular-nums"
+                          className="mt-1 h-10 w-full rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 tabular-nums"
                         />
                       </div>
                     </div>
@@ -1315,18 +1216,63 @@ export function QuickEntrySheet({
                             ),
                           )
                         }
-                        className="h-11 w-24 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-right tabular-nums"
+                        className="h-10 w-24 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-right tabular-nums"
                       />
                     </div>
                   )}
                 </div>
               )}
             </>
+          ) : (
+            <>
+              {/* Modo Só valor: Visor + Grade 3x2 super limpa das 6 categorias */}
+              <div className="hero-espresso flex items-center justify-between rounded-2xl border border-[var(--gold)]/25 px-5 py-4 shadow-warm-sm">
+                <div className="space-y-0.5">
+                  <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+                    Valor rápido
+                  </div>
+                  <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
+                    {formatBRL(priceCentavos)}
+                  </div>
+                </div>
+                <div className="space-y-1 text-right">
+                  <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+                    Categoria
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[var(--gold-bright)]">
+                    <CategoryIcon categoryId={quickCategoryId} size={13} />
+                    <span>{CATEGORY_MAP[quickCategoryId].shortName}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grade 3x2 limpa das 6 categorias */}
+              <div className="grid grid-cols-3 gap-2">
+                {CATEGORIES.map((cat) => {
+                  const selected = cat.id === quickCategoryId;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setQuickCategoryId(cat.id)}
+                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors active:scale-95 ${
+                        selected
+                          ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm'
+                          : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
+                      }`}
+                    >
+                      <CategoryIcon categoryId={cat.id} size={14} />
+                      <span className="truncate">{cat.shortName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
 
           {/* Prévia instantânea de impacto na categoria */}
           <div
-            className={`rounded-xl px-4 py-2.5 text-xs font-semibold tabular-nums ${impactColor}`}
+            className={`rounded-xl px-4 py-2 text-xs font-semibold tabular-nums ${impactColor}`}
           >
             {CATEGORY_MAP[activeCategoryId].shortName}:{' '}
             {formatBRL(categoryImpact.currentSpent)} →{' '}
@@ -1334,21 +1280,20 @@ export function QuickEntrySheet({
             {formatBRL(categoryImpact.limit)}
           </div>
 
-          {/* Teclado numérico próprio (54px, gap-2.5 para evitar toque errado no mercado) */}
+          {/* Teclado numérico próprio (52px, responsivo e fluido) */}
           <div
-            className={`grid grid-cols-3 gap-2.5 rounded-2xl transition-all ${
+            className={`grid grid-cols-3 gap-2 rounded-2xl transition-all ${
               highlightKeypad
                 ? 'p-1.5 ring-2 ring-[var(--gold)] bg-[var(--gold-soft)]/35'
                 : ''
             }`}
           >
             {KEYPAD_ROWS.flat().map((key) => (
-              <motion.button
+              <button
                 key={key}
                 type="button"
-                whileTap={{ scale: 0.93 }}
                 onClick={() => handleKeypadPress(key)}
-                className="flex h-[54px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
+                className="flex h-[52px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:scale-95 active:bg-[var(--surface-secundaria)] transition-transform"
               >
                 {key === 'back' ? (
                   <Delete size={20} aria-label="Apagar dígito" />
@@ -1359,77 +1304,72 @@ export function QuickEntrySheet({
                 ) : (
                   key
                 )}
-              </motion.button>
+              </button>
             ))}
           </div>
+        </div>
 
+        {/* Rodapé fixo: Colocar no carrinho sempre visível e nunca cortado */}
+        <div className="shrink-0 border-t border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-3 pb-[calc(0.85rem+var(--safe-bottom))] md:pb-4 space-y-2">
           {errorMsg && (
             <p
               role="alert"
-              className="text-sm font-medium text-[var(--status-estouro)]"
+              className="text-xs font-semibold text-[var(--status-estouro)]"
             >
               {errorMsg}
             </p>
           )}
 
-          {/* Ações */}
-          <div className="space-y-2.5 pt-1">
-            <motion.button
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() => void handleSave('in_cart')}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:scale-[0.98] active:bg-[var(--espresso-soft)] transition-transform disabled:opacity-50"
+          >
+            <Check size={18} className="text-[var(--gold-bright)]" />
+            <span>Colocar no carrinho</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
               type="button"
-              whileTap={{ scale: 0.97 }}
               disabled={isSaving}
-              onClick={() => void handleSave('in_cart')}
-              className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:bg-[var(--espresso-soft)] disabled:opacity-50"
+              onClick={() => void handleSave('pending')}
+              className="min-h-10 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 text-xs font-semibold text-[var(--ink-cupom)] active:scale-[0.98] transition-transform"
             >
-              <Check size={18} className="text-[var(--gold-bright)]" />
-              <span>Colocar no carrinho</span>
-            </motion.button>
+              Só salvar na lista
+            </button>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                disabled={isSaving}
-                onClick={() => void handleSave('pending')}
-                className="min-h-12 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 text-sm font-semibold text-[var(--ink-cupom)]"
-              >
-                Só salvar na lista
-              </motion.button>
-
-              {isEditing ? (
-                <motion.button
+            {isEditing ? (
+              <>
+                <button
                   type="button"
-                  whileTap={{ scale: 0.97 }}
                   disabled={isSaving}
                   onClick={() => void handleSkip()}
-                  className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-sm font-medium text-[var(--ink-apoio)]"
+                  className="flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)] active:scale-[0.98] transition-transform"
                 >
-                  <Clock size={16} />
-                  <span>Deixar pra depois</span>
-                </motion.button>
-              ) : (
-                <motion.button
+                  <Clock size={14} />
+                  <span>Depois</span>
+                </button>
+                <button
                   type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={onClose}
-                  className="min-h-12 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-sm font-medium text-[var(--ink-apoio)]"
+                  disabled={isSaving}
+                  onClick={() => void handleDelete()}
+                  aria-label="Remover item"
+                  title="Remover item"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--status-estouro)]/30 bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] active:scale-95 transition-transform disabled:opacity-50"
                 >
-                  Cancelar
-                </motion.button>
-              )}
-            </div>
-
-            {isEditing && (
-              <motion.button
+                  <Trash2 size={16} />
+                </button>
+              </>
+            ) : (
+              <button
                 type="button"
-                whileTap={{ scale: 0.97 }}
-                disabled={isSaving}
-                onClick={() => void handleDelete()}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--status-estouro)]/25 bg-[var(--status-estouro-bg)]/70 text-sm font-semibold text-[var(--status-estouro)] transition-colors hover:bg-[var(--status-estouro-bg)] active:bg-[var(--status-estouro)]/15 disabled:opacity-50"
+                onClick={onClose}
+                className="min-h-10 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)] active:scale-[0.98] transition-transform"
               >
-                <Trash2 size={16} />
-                <span>Remover item</span>
-              </motion.button>
+                Cancelar
+              </button>
             )}
           </div>
         </div>

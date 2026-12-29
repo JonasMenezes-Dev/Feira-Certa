@@ -3,76 +3,70 @@
 :root {
   color-scheme: light;
 
-  /* Paleta Empório Aconchegante — Marrom Claro, Espresso & Dourado */
-  --bg-gondola: #F4EBE0;
-  --surface-folha: #FCF7F0;
-  --surface-secundaria: #ECE0D1;
-  --border-etiqueta: #DFCEBA;
+  /* Paleta Empório Refinado — Mais contraste, luminosidade e calor */
+  --bg-gondola: #F7F1E8;
+  --surface-folha: #FFFFFF;
+  --surface-secundaria: #EFE5D8;
+  --border-etiqueta: #E4D5C3;
 
   /* Marrom Escuro / Espresso */
-  --brand-feira: #2B1B12;
-  --brand-feira-hover: #3D271A;
-  --brand-espresso: #2B1B12;
-  --brand-espresso-soft: #3D271A;
-  --brand-espresso-ink: #FAF3E8;
-  --espresso: #2B1B12;
-  --espresso-soft: #3D271A;
-  --ink-sobre-escuro: #FAF3E8;
+  --brand-feira: #24150D;
+  --brand-feira-hover: #3A2316;
+  --brand-espresso: #24150D;
+  --brand-espresso-soft: #3A2316;
+  --brand-espresso-ink: #FCF7F0;
+  --espresso: #24150D;
+  --espresso-soft: #3A2316;
+  --ink-sobre-escuro: #FCF7F0;
 
-  /* Texto quente */
-  --ink-cupom: #24160E;
-  --ink-apoio: #6E523F;
+  /* Texto quente de alto contraste */
+  --ink-cupom: #1E130C;
+  --ink-apoio: #6B5140;
 
-  /* Dourado Empório */
-  --accent-ouro: #C89236;
-  --accent-ouro-soft: #F5E6C8;
-  --gold: #C89236;
-  --gold-bright: #E2B35B;
-  --gold-soft: #F5E6C8;
-  --gold-soft-ink: #2B1B12;
+  /* Dourado Âmbar Rico */
+  --accent-ouro: #C88726;
+  --accent-ouro-soft: #FBF0DC;
+  --gold: #C88726;
+  --gold-bright: #E8B654;
+  --gold-soft: #FBF0DC;
+  --gold-soft-ink: #24150D;
 
   /* Checklist Marrom da Paleta */
-  --check-done-bg: #3D271A;
-  --check-done-ink: #FAF3E8;
+  --check-done-bg: #3A2316;
+  --check-done-ink: #FCF7F0;
   --check-pending-border: #9E7F69;
-  --check-badge-bg: #ECE0D1;
-  --check-badge-ink: #3D271A;
+  --check-badge-bg: #EFE5D8;
+  --check-badge-ink: #24150D;
 
   /* Estados semânticos harmonizados (WCAG AA+) */
-  --status-saudavel: #2E6B47;
-  --status-saudavel-soft: #E4F0E8;
-  --status-saudavel-bg: #E4F0E8;
-  --status-atencao: #B87314;
-  --status-atencao-soft: #FAF0DC;
-  --status-atencao-bg: #FAF0DC;
-  --status-estouro: #A82E26;
-  --status-estouro-soft: #F9E4E2;
-  --status-estouro-bg: #F9E4E2;
+  --status-saudavel: #236B42;
+  --status-saudavel-soft: #E3F4EA;
+  --status-saudavel-bg: #E3F4EA;
+  --status-atencao: #B86F10;
+  --status-atencao-soft: #FDF0D5;
+  --status-atencao-bg: #FDF0D5;
+  --status-estouro: #B42820;
+  --status-estouro-soft: #FCE5E3;
+  --status-estouro-bg: #FCE5E3;
 
-  /* Categorias (Claro) */
-  --cat-acougue-ink: #991B1B;
-  --cat-acougue-bg: #FEE2E2;
-  --cat-mercearia-ink: #92400E;
-  --cat-mercearia-bg: #FEF3C7;
-  --cat-hortifruti-ink: #166534;
-  --cat-hortifruti-bg: #DCFCE7;
-  --cat-laticinios-ink: #1E40AF;
-  --cat-laticinios-bg: #DBEAFE;
-  --cat-padaria-ink: #9A3412;
-  --cat-padaria-bg: #FFEDD5;
-  --cat-bebidas-ink: #0E7490;
-  --cat-bebidas-bg: #CFFAFE;
-  --cat-limpeza-ink: #0F766E;
-  --cat-limpeza-bg: #CCFBF1;
-  --cat-higiene-ink: #6D28D9;
-  --cat-higiene-bg: #EDE9FE;
-  --cat-outros-ink: #4B5B56;
-  --cat-outros-bg: #E5ECE9;
+  /* 6 Categorias Canônicas (Claro — harmoniosas, vivas e distintas) */
+  --cat-acougue-ink: #A32A29;
+  --cat-acougue-bg: #FDE7E5;
+  --cat-laticinios-ink: #B37212;
+  --cat-laticinios-bg: #FEF2D6;
+  --cat-hortifruti-ink: #2E6F3A;
+  --cat-hortifruti-bg: #E3F5E6;
+  --cat-limpeza-ink: #0F6E78;
+  --cat-limpeza-bg: #DFF4F6;
+  --cat-higiene-ink: #6D3D8F;
+  --cat-higiene-bg: #F1E8F9;
+  --cat-outros-ink: #8C5832;
+  --cat-outros-bg: #F4E8DC;
 
-  /* Sombras quentes suaves para leveza dos cartões */
-  --shadow-warm-sm: 0 2px 10px rgba(43, 27, 18, 0.05), 0 1px 2px rgba(43, 27, 18, 0.03);
-  --shadow-warm-md: 0 10px 28px rgba(43, 27, 18, 0.08), 0 2px 8px rgba(43, 27, 18, 0.04);
-  --shadow-warm-hero: 0 14px 32px rgba(43, 27, 18, 0.22), 0 3px 8px rgba(43, 27, 18, 0.12);
+  /* Sombras quentes suaves para clareza e profundidade dos cartões */
+  --shadow-warm-sm: 0 2px 8px rgba(36, 21, 13, 0.05), 0 1px 2px rgba(36, 21, 13, 0.03);
+  --shadow-warm-md: 0 8px 24px rgba(36, 21, 13, 0.08), 0 2px 6px rgba(36, 21, 13, 0.04);
+  --shadow-warm-hero: 0 14px 32px rgba(36, 21, 13, 0.22), 0 3px 8px rgba(36, 21, 13, 0.12);
 
   /* Tipografia */
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
@@ -88,76 +82,70 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Empório Noturno — Marrom Espresso Profundo & Dourado Quente (ZERO preto/cinza frio) */
-  --bg-gondola: #1A120D;
-  --surface-folha: #261A13;
-  --surface-secundaria: #332319;
-  --border-etiqueta: #4A3426;
+  /* Espresso Luxury — Profundidade real e calor dourado */
+  --bg-gondola: #120C08;
+  --surface-folha: #1E150F;
+  --surface-secundaria: #2B1E16;
+  --border-etiqueta: #3E2C20;
 
-  /* Espresso ainda mais profundo */
-  --brand-feira: #120B07;
-  --brand-feira-hover: #2A1C14;
-  --brand-espresso: #120B07;
-  --brand-espresso-soft: #2A1C14;
-  --brand-espresso-ink: #FAF3E8;
-  --espresso: #120B07;
-  --espresso-soft: #2A1C14;
-  --ink-sobre-escuro: #FAF3E8;
+  /* Espresso profundo */
+  --brand-feira: #0D0805;
+  --brand-feira-hover: #241810;
+  --brand-espresso: #0D0805;
+  --brand-espresso-soft: #241810;
+  --brand-espresso-ink: #FCF7F0;
+  --espresso: #0D0805;
+  --espresso-soft: #241810;
+  --ink-sobre-escuro: #FCF7F0;
 
   /* Texto quente de alto contraste */
-  --ink-cupom: #F7EFE5;
-  --ink-apoio: #C5AD96;
+  --ink-cupom: #FCF7F0;
+  --ink-apoio: #C7AE98;
 
   /* Dourado luminoso no escuro */
-  --accent-ouro: #E5B863;
-  --accent-ouro-soft: rgba(229, 184, 99, 0.16);
-  --gold: #E5B863;
-  --gold-bright: #F2CB7E;
-  --gold-soft: rgba(229, 184, 99, 0.16);
-  --gold-soft-ink: #F2CB7E;
+  --accent-ouro: #E8B654;
+  --accent-ouro-soft: rgba(232, 182, 84, 0.16);
+  --gold: #E8B654;
+  --gold-bright: #F5CA73;
+  --gold-soft: rgba(232, 182, 84, 0.16);
+  --gold-soft-ink: #F5CA73;
 
   /* Checklist dourado elegante no escuro */
-  --check-done-bg: #E5B863;
-  --check-done-ink: #1A120D;
+  --check-done-bg: #E8B654;
+  --check-done-ink: #120C08;
   --check-pending-border: #8F735B;
-  --check-badge-bg: #332319;
-  --check-badge-ink: #E5B863;
+  --check-badge-bg: #2B1E16;
+  --check-badge-ink: #E8B654;
 
   /* Semânticas legíveis no escuro */
-  --status-saudavel: #58B87E;
-  --status-saudavel-soft: rgba(88, 184, 126, 0.16);
-  --status-saudavel-bg: rgba(88, 184, 126, 0.16);
-  --status-atencao: #E8A849;
-  --status-atencao-soft: rgba(232, 168, 73, 0.16);
-  --status-atencao-bg: rgba(232, 168, 73, 0.16);
-  --status-estouro: #E66B63;
-  --status-estouro-soft: rgba(230, 107, 99, 0.16);
-  --status-estouro-bg: rgba(230, 107, 99, 0.16);
+  --status-saudavel: #5EC286;
+  --status-saudavel-soft: rgba(94, 194, 134, 0.16);
+  --status-saudavel-bg: rgba(94, 194, 134, 0.16);
+  --status-atencao: #F0AE4A;
+  --status-atencao-soft: rgba(240, 174, 74, 0.16);
+  --status-atencao-bg: rgba(240, 174, 74, 0.16);
+  --status-estouro: #F06D64;
+  --status-estouro-soft: rgba(240, 109, 100, 0.16);
+  --status-estouro-bg: rgba(240, 109, 100, 0.16);
 
-  /* Categorias (Empório Noturno — alto contraste sobre marrom escuro) */
-  --cat-acougue-ink: #F48A83;
-  --cat-acougue-bg: rgba(244, 138, 131, 0.16);
-  --cat-mercearia-ink: #F2BD66;
-  --cat-mercearia-bg: rgba(242, 189, 102, 0.16);
-  --cat-hortifruti-ink: #68CE8E;
-  --cat-hortifruti-bg: rgba(104, 206, 142, 0.16);
-  --cat-laticinios-ink: #7FB2F5;
-  --cat-laticinios-bg: rgba(127, 178, 245, 0.16);
-  --cat-padaria-ink: #F4A36C;
-  --cat-padaria-bg: rgba(244, 163, 108, 0.16);
-  --cat-bebidas-ink: #5ED3E5;
-  --cat-bebidas-bg: rgba(94, 211, 229, 0.16);
-  --cat-limpeza-ink: #5DD2C1;
-  --cat-limpeza-bg: rgba(93, 210, 193, 0.16);
-  --cat-higiene-ink: #C39EF8;
-  --cat-higiene-bg: rgba(195, 158, 248, 0.16);
-  --cat-outros-ink: #C5AD96;
-  --cat-outros-bg: rgba(197, 173, 150, 0.16);
+  /* 6 Categorias Canônicas (Espresso Luxury — alto contraste) */
+  --cat-acougue-ink: #F58982;
+  --cat-acougue-bg: rgba(245, 137, 130, 0.16);
+  --cat-laticinios-ink: #F4C364;
+  --cat-laticinios-bg: rgba(244, 195, 100, 0.16);
+  --cat-hortifruti-ink: #72D492;
+  --cat-hortifruti-bg: rgba(114, 212, 146, 0.16);
+  --cat-limpeza-ink: #5FD3DF;
+  --cat-limpeza-bg: rgba(95, 211, 223, 0.16);
+  --cat-higiene-ink: #CFA4F7;
+  --cat-higiene-bg: rgba(207, 164, 247, 0.16);
+  --cat-outros-ink: #E0A87A;
+  --cat-outros-bg: rgba(224, 168, 122, 0.16);
 
   /* Sombras quentes profundas */
-  --shadow-warm-sm: 0 2px 10px rgba(8, 4, 2, 0.34), 0 1px 2px rgba(8, 4, 2, 0.24);
-  --shadow-warm-md: 0 10px 28px rgba(8, 4, 2, 0.48), 0 2px 8px rgba(8, 4, 2, 0.32);
-  --shadow-warm-hero: 0 16px 36px rgba(6, 3, 1, 0.62), 0 3px 10px rgba(6, 3, 1, 0.4);
+  --shadow-warm-sm: 0 2px 10px rgba(5, 2, 1, 0.36), 0 1px 2px rgba(5, 2, 1, 0.24);
+  --shadow-warm-md: 0 10px 28px rgba(5, 2, 1, 0.50), 0 2px 8px rgba(5, 2, 1, 0.34);
+  --shadow-warm-hero: 0 16px 36px rgba(4, 2, 1, 0.65), 0 3px 10px rgba(4, 2, 1, 0.42);
 }
 
 @layer base {
@@ -177,8 +165,8 @@
     background-color: var(--bg-gondola);
     background-image: radial-gradient(
       circle at 50% 0%,
-      rgba(200, 146, 54, 0.08) 0%,
-      rgba(244, 235, 224, 0) 55%
+      rgba(200, 135, 38, 0.09) 0%,
+      rgba(247, 241, 232, 0) 52%
     );
     color: var(--ink-cupom);
     letter-spacing: 0.012em;
@@ -190,14 +178,14 @@
     padding-bottom: var(--safe-bottom);
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
-    transition: background-color 220ms ease, color 220ms ease;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   :root[data-theme="dark"] body {
     background-image: radial-gradient(
       circle at 50% 0%,
-      rgba(229, 184, 99, 0.09) 0%,
-      rgba(26, 18, 13, 0) 55%
+      rgba(232, 182, 84, 0.09) 0%,
+      rgba(18, 12, 8, 0) 52%
     );
   }
 
@@ -236,12 +224,12 @@
 }
 
 .hero-espresso {
-  background: linear-gradient(155deg, #3D271A 0%, #2B1B12 60%, #22140D 100%);
+  background: linear-gradient(155deg, #3A2316 0%, #24150D 60%, #1B0F09 100%);
   color: var(--ink-sobre-escuro);
 }
 
 :root[data-theme="dark"] .hero-espresso {
-  background: linear-gradient(155deg, #25170F 0%, #160E09 58%, #0E0805 100%);
+  background: linear-gradient(155deg, #271911 0%, #170E09 58%, #0E0805 100%);
   color: var(--ink-sobre-escuro);
 }
 

@@ -1,6 +1,6 @@
 import LZString from 'lz-string';
 import { z } from 'zod';
-import { CATEGORY_IDS, CATEGORY_MAP } from '../domain/categories';
+import { CATEGORY_IDS, CATEGORY_MAP, normalizeCategoryId } from '../domain/categories';
 import { formatBRL, MAX_HOUSEHOLD_SIZE, MAX_QUANTITY, MAX_UNIT_PRICE_CENTAVOS, MAX_WEIGHT_GRAMS, MIN_HOUSEHOLD_SIZE } from '../domain/money';
 import { FOCUS_MODE_IDS, FOCUS_PRESETS } from '../domain/presets';
 import type {
@@ -13,9 +13,17 @@ import type {
 } from '../domain/types';
 import { CURRENT_SCHEMA_VERSION, db, type FeiraCertaDatabase } from './db';
 
-const CategoryIdSchema = z.enum(
-  CATEGORY_IDS as [CategoryId, ...CategoryId[]],
-);
+const ACCEPTED_CATEGORY_IDS: [string, ...string[]] = [
+  'outros',
+  ...CATEGORY_IDS.filter((id) => id !== 'outros'),
+  'mercearia',
+  'padaria',
+  'bebidas',
+];
+
+const CategoryIdSchema = z
+  .enum(ACCEPTED_CATEGORY_IDS)
+  .transform((raw): CategoryId => normalizeCategoryId(raw));
 
 const FocusModeIdSchema = z.enum(
   FOCUS_MODE_IDS as [FocusModeId, ...FocusModeId[]],
@@ -64,7 +72,7 @@ export function buildCompactSharePayload(
       .filter((item) => item.deletedAt === null)
       .map((item) => ({
         n: item.name,
-        c: item.categoryId,
+        c: normalizeCategoryId(item.categoryId),
         t: item.pricingType === 'weight' ? 'w' : 'u',
         ...(item.pricingType === 'weight'
           ? { g: item.weightGrams }
@@ -261,9 +269,31 @@ export async function importBackupJson(
       }
 
       if (backup.categoryBudgets.length > 0) {
-        await database.categoryBudgets.bulkPut(
-          backup.categoryBudgets as CategoryBudget[],
-        );
+        // Consolida budgets legados (mercearia/padaria/bebidas -> outros) por sessão
+        const mergedBudgets = new Map<string, CategoryBudget>();
+        for (const rawBudget of backup.categoryBudgets as CategoryBudget[]) {
+          const catId = normalizeCategoryId(rawBudget.categoryId);
+          const mergedId = `${rawBudget.sessionId}:${catId}`;
+          const existing = mergedBudgets.get(mergedId);
+          if (!existing) {
+            mergedBudgets.set(mergedId, {
+              ...rawBudget,
+              id: mergedId,
+              categoryId: catId,
+            });
+          } else {
+            mergedBudgets.set(mergedId, {
+              ...existing,
+              weightBps: Math.min(10_000, existing.weightBps + rawBudget.weightBps),
+              allocatedCentavos: existing.allocatedCentavos + rawBudget.allocatedCentavos,
+              rebalancedDeltaCentavos:
+                existing.rebalancedDeltaCentavos + rawBudget.rebalancedDeltaCentavos,
+              isLocked: existing.isLocked || rawBudget.isLocked,
+              updatedAt: Math.max(existing.updatedAt, rawBudget.updatedAt),
+            });
+          }
+        }
+        await database.categoryBudgets.bulkPut(Array.from(mergedBudgets.values()));
       }
 
       for (const item of backup.items as ShoppingItem[]) {
@@ -307,7 +337,7 @@ export function formatWhatsAppShoppingList(
   ];
 
   for (const catId of CATEGORY_IDS) {
-    const catItems = active.filter((i) => i.categoryId === catId);
+    const catItems = active.filter((i) => normalizeCategoryId(i.categoryId) === catId);
     if (catItems.length === 0) continue;
 
     lines.push(`*${CATEGORY_MAP[catId].name}*`);
@@ -339,14 +369,15 @@ export function formatWhatsAppSummary(
   const spentByCat = new Map<CategoryId, number>();
   for (const catId of CATEGORY_IDS) spentByCat.set(catId, 0);
   for (const item of inCart) {
-    spentByCat.set(
-      item.categoryId,
-      (spentByCat.get(item.categoryId) ?? 0) + item.totalCentavos,
-    );
+    const catId = normalizeCategoryId(item.categoryId);
+    spentByCat.set(catId, (spentByCat.get(catId) ?? 0) + item.totalCentavos);
   }
 
   const budgetByCat = new Map<CategoryId, number>();
-  for (const b of budgets) budgetByCat.set(b.categoryId, b.allocatedCentavos);
+  for (const b of budgets) {
+    const catId = normalizeCategoryId(b.categoryId);
+    budgetByCat.set(catId, (budgetByCat.get(catId) ?? 0) + b.allocatedCentavos);
+  }
 
   const ranked = [...CATEGORY_IDS]
     .map((catId) => ({

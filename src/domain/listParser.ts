@@ -1,3 +1,4 @@
+import { normalizeCategoryId } from './categories';
 import { classifyProduct } from './categorizer';
 import { calculateItemTotalCentavos, parseBRLToCentavos } from './money';
 import type {
@@ -44,25 +45,25 @@ const GREETING_NOISE_PATTERNS: readonly RegExp[] = [
 
 const SECTION_HEADER_MAP: readonly (readonly [RegExp, CategoryId])[] = [
   [/^(a[cç]ougue|carnes?|prote[ií]nas?)\s*:?$/i, 'acougue'],
-  [/^(mercearia|despensa|gr[aã]os|b[aá]sicos)\s*:?$/i, 'mercearia'],
+  [/^(mercearia|despensa|gr[aã]os|b[aá]sicos)\s*:?$/i, 'outros'],
   [/^(hortifruti|frutas|verduras|legumes|feira)\s*:?$/i, 'hortifruti'],
-  [/^(latic[ií]nios|frios|leite e derivados)\s*:?$/i, 'laticinios'],
-  [/^(padaria|matinais|caf[eé] da manh[aã]|p[aã]es)\s*:?$/i, 'padaria'],
-  [/^(bebidas?)\s*:?$/i, 'bebidas'],
+  [/^(latic[ií]nios|frios|queijos|leite e derivados)\s*:?$/i, 'laticinios'],
+  [/^(padaria|matinais|caf[eé] da manh[aã]|p[aã]es)\s*:?$/i, 'outros'],
+  [/^(bebidas?)\s*:?$/i, 'outros'],
   [/^(limpeza|casa|produtos de limpeza)\s*:?$/i, 'limpeza'],
   [/^(higiene|higiene pessoal|banheiro)\s*:?$/i, 'higiene'],
-  [/^(outros|extras)\s*:?$/i, 'outros'],
+  [/^(outros|extras|geral)\s*:?$/i, 'outros'],
 ];
 
 const EMOJI_CATEGORY_HINTS: readonly (readonly [RegExp, CategoryId])[] = [
   [/[🥩🍗🍖🥓🐟🥚]/u, 'acougue'],
   [/[🍅🥔🍌🍎🍊🥬🥕🧅🧄🥦🍇🍓🍉🍋]/u, 'hortifruti'],
   [/[🥛🧀🧈]/u, 'laticinios'],
-  [/[🍞🥐🥖🥞]/u, 'padaria'],
-  [/[🥤🧃🍺🍷☕💧]/u, 'bebidas'],
+  [/[🍞🥐🥖🥞]/u, 'outros'],
+  [/[🥤🧃🍺🍷☕💧]/u, 'outros'],
   [/[🧼🧽🧹🧺]/u, 'limpeza'],
   [/[🧻🪥🧴🪒]/u, 'higiene'],
-  [/[🍚🍝🥫🧂]/u, 'mercearia'],
+  [/[🍚🍝🥫🧂]/u, 'outros'],
 ];
 
 const PACKAGED_PRODUCT_HINTS: readonly string[] = [
@@ -151,7 +152,10 @@ function classifyItem(
 
   // Fallback 1: histórico legado de preços
   if (userHistoryCategories && userHistoryCategories[normalizedName]) {
-    return { categoryId: userHistoryCategories[normalizedName], confidence: 'medium' };
+    return {
+      categoryId: normalizeCategoryId(userHistoryCategories[normalizedName]),
+      confidence: 'medium',
+    };
   }
 
   // Fallback 2: hint de seção ou emoji

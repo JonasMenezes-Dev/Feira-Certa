@@ -286,12 +286,55 @@ function clampCentavos(value: number): Centavos | null {
   return value <= MAX_UNIT_PRICE_CENTAVOS ? value : null;
 }
 
+const PRICE_CONNECTOR_WORDS = new Set<string>([
+  'por',
+  'a',
+  'de',
+  'custando',
+  'custou',
+  'custa',
+  'saiu',
+  'sai',
+  'foi',
+  'deu',
+  'total',
+  'etiqueta',
+  'ta',
+  'esta',
+  'valor',
+  'preco',
+  'ficou',
+  'paguei',
+  'vale',
+]);
+
+const PRICE_SECONDARY_CONNECTORS = new Set<string>(['por', 'a', 'de', 'uns', 'umas']);
+
+const SCALE_TOTAL_CONNECTORS = new Set<string>(['deu', 'total', 'etiqueta']);
+
+const UNIT_GUARD_REGEX =
+  /\b(?:quilo|quilos|kilo|kilos|kg|grama|gramas|gr|g|litro|litros|lt|l|ml|meio|meia)\b/;
+
+const LEADING_UNIT_REGEX =
+  /^(?:quilos?|kilos?|kg|gramas?|gr|g|litros?|lt|l|ml)\b/i;
+
+function parseColonPrice(phrase: string): Centavos | null {
+  const match = /^(\d{1,5}):(\d{2})$/.exec(phrase.trim());
+  if (!match?.[1] || !match[2]) return null;
+  const reais = Number.parseInt(match[1], 10);
+  const cents = Number.parseInt(match[2], 10);
+  if (!Number.isSafeInteger(reais) || !Number.isSafeInteger(cents)) return null;
+  return clampCentavos(reais * 100 + cents);
+}
+
 /**
- * Converte expressão falada de preço (no final da frase) para centavos inteiros.
+ * Converte expressão falada de preço para centavos inteiros (zero float).
  * Suporta:
- * - "R$ 12,50", "12,50", "R$ 25"
- * - "3 e 40", "48 e 90", "dois e cinquenta", "quatro e noventa e nove"
- * - "3 reais e 40 centavos", "25 reais", "dez reais", "1 real e 50"
+ * - "R$ 12,50", "12,50", "2.49", "48,9", "R$ 25"
+ * - "3:40", "42:90", "5:00" (formato de hora do STT Android/iPhone)
+ * - "3 40", "42 90" (espaço sem "e" ou vírgula)
+ * - "3 e 40", "48 e 90", "dois e cinquenta", "quatro e noventa e nove", "trinta e dois e cinquenta"
+ * - "3 reais e 40 centavos", "25 reais", "cento e vinte reais", "cinco reais e vinte centavos"
  * - "90 centavos", "cinquenta centavos"
  */
 function parseSpokenPricePhrase(phrase: string): Centavos | null {
@@ -301,11 +344,15 @@ function parseSpokenPricePhrase(phrase: string): Centavos | null {
     .trim();
   if (!cleaned) return null;
 
-  // 1. Formato numérico explícito com R$ ou vírgula decimal: "R$ 12,50", "12,50", "R$ 25"
+  // 0. Formato de hora do Google/Apple STT: "3:40", "42:90", "5:00"
+  const colonPrice = parseColonPrice(cleaned.replace(/^r\$\s*/i, ''));
+  if (colonPrice !== null) return colonPrice;
+
+  // 1. Formato numérico explícito com R$, vírgula ou ponto decimal: "R$ 12,50", "12,50", "2.49", "48,9", "R$ 25"
   const explicitBrlMatch = /^(?:r\$\s*)?(\d{1,5}(?:[.,]\d{1,2})?)$/i.exec(cleaned);
   if (explicitBrlMatch?.[1]) {
     const rawNum = explicitBrlMatch[1];
-    // Só aceita número puro sem R$/vírgula se veio de um padrão que exigiu marcador (reais/por/r$)
+    // Só aceita número puro sem R$/vírgula/ponto se veio de um padrão que exigiu marcador (reais/por/r$)
     if (/^r\$/i.test(cleaned) || /[.,]/.test(rawNum)) {
       try {
         return clampCentavos(parseBRLToCentavos(rawNum));
@@ -324,6 +371,17 @@ function parseSpokenPricePhrase(phrase: string): Centavos | null {
 
   if (tokens.length === 0) return null;
 
+  // 1b. Dois números separados por espaço (sem "e" nem vírgula): "3 40", "42 90", "5 00"
+  if (
+    tokens.length === 2 &&
+    /^\d{1,4}$/.test(tokens[0] ?? '') &&
+    /^\d{2}$/.test(tokens[1] ?? '')
+  ) {
+    const reais = Number.parseInt(tokens[0]!, 10);
+    const cents = Number.parseInt(tokens[1]!, 10);
+    return clampCentavos(reais * 100 + cents);
+  }
+
   // 2. Somente centavos: "90 centavos", "cinquenta centavos"
   const lastToken = tokens[tokens.length - 1];
   if (lastToken === 'centavo' || lastToken === 'centavos') {
@@ -337,7 +395,7 @@ function parseSpokenPricePhrase(phrase: string): Centavos | null {
     }
   }
 
-  // 3. Com "real" / "reais": "3 reais e 40 centavos", "3 reais e 40", "25 reais", "dez reais", "1 real e 50"
+  // 3. Com "real" / "reais": "3 reais e 40 centavos", "3 reais e 40", "25 reais", "cento e vinte reais", "1 real e 50"
   const reaisIdx = tokens.findIndex((t) => t === 'real' || t === 'reais');
   if (reaisIdx > 0) {
     const reaisTokens = tokens.slice(0, reaisIdx);
@@ -365,8 +423,7 @@ function parseSpokenPricePhrase(phrase: string): Centavos | null {
     return clampCentavos(reaisVal * 100 + centsVal);
   }
 
-  // 4. Formato falado "<reais> e <centavos>": "3 e 40", "48 e 90", "dois e cinquenta", "quatro e noventa e nove"
-  // Para "quarenta e oito e noventa" ou "quatro e noventa e nove", testamos cada "e" como separador reais/centavos.
+  // 4. Formato falado "<reais> e <centavos>": "3 e 40", "48 e 90", "dois e cinquenta", "quatro e noventa e nove", "trinta e dois e cinquenta"
   const eIndices: number[] = [];
   for (let i = 1; i < tokens.length - 1; i++) {
     if (tokens[i] === 'e') eIndices.push(i);
@@ -395,7 +452,6 @@ function parseSpokenPricePhrase(phrase: string): Centavos | null {
     const reaisVal = parseSpokenIntegerTokens(leftTokens);
     const centsVal = parseSpokenIntegerTokens(rightTokens);
     if (reaisVal !== null && centsVal !== null && centsVal >= 0 && centsVal <= 99) {
-      // Evita ambiguidade quando a direita tem apenas 1 dígito zero-padded ou natural
       const centavos = reaisVal * 100 + centsVal;
       const valid = clampCentavos(centavos);
       if (valid !== null) return valid;
@@ -403,6 +459,48 @@ function parseSpokenPricePhrase(phrase: string): Centavos | null {
   }
 
   return null;
+}
+
+/**
+ * Inspeciona conectores imediatamente antes de `startIdx` (1 ou 2 palavras, ex.: "por", "custou", "tá", "tá por", "valor de").
+ */
+function detectPrecedingConnector(
+  tokens: readonly string[],
+  startIdx: number,
+): {
+  readonly cutIdx: number;
+  readonly hasConnector: boolean;
+  readonly primaryConnector: string;
+  readonly isScaleTotal: boolean;
+} {
+  if (startIdx <= 0) {
+    return { cutIdx: startIdx, hasConnector: false, primaryConnector: '', isScaleTotal: false };
+  }
+
+  const prev1 = stripAccents(tokens[startIdx - 1] ?? '').toLowerCase();
+  if (!PRICE_CONNECTOR_WORDS.has(prev1)) {
+    return { cutIdx: startIdx, hasConnector: false, primaryConnector: '', isScaleTotal: false };
+  }
+
+  // Checa se há conector composto (ex.: "tá por", "saiu por", "valor de", "preço de")
+  if (startIdx >= 2 && PRICE_SECONDARY_CONNECTORS.has(prev1)) {
+    const prev2 = stripAccents(tokens[startIdx - 2] ?? '').toLowerCase();
+    if (PRICE_CONNECTOR_WORDS.has(prev2) && prev2 !== prev1) {
+      return {
+        cutIdx: startIdx - 2,
+        hasConnector: true,
+        primaryConnector: prev2,
+        isScaleTotal: SCALE_TOTAL_CONNECTORS.has(prev2),
+      };
+    }
+  }
+
+  return {
+    cutIdx: startIdx - 1,
+    hasConnector: true,
+    primaryConnector: prev1,
+    isScaleTotal: SCALE_TOTAL_CONNECTORS.has(prev1),
+  };
 }
 
 function extractTrailingPrice(text: string): ExtractedPrice | null {
@@ -417,40 +515,66 @@ function extractTrailingPrice(text: string): ExtractedPrice | null {
     working = working.replace(perKgSuffix, '').trim();
   }
 
-  // Caso A: Preço explícito com R$ no final (ex.: "... por R$ 12,50" ou "... R$ 12,50")
-  const rDollarRegex =
-    /(?:^|\s+)(?:(por|a|de|custando|saiu|foi|deu|total|etiqueta)\s+)?(r\$\s*\d{1,5}(?:[.,]\d{1,2})?)\s*$/i;
+  const connectorRegexPart =
+    '(?:(por|a|de|custando|custou|custa|saiu|sai|foi|deu|total|etiqueta|t[aá]|est[aá]|valor|pre[cç]o|ficou|paguei|vale)(?:\\s+(?:por|a|de))?\\s+)?';
+
+  // Caso A: Preço explícito com R$ no final (ex.: "... por R$ 12,50", "... custou R$ 12,50", "... R$ 25")
+  const rDollarRegex = new RegExp(
+    `(?:^|\\s+)${connectorRegexPart}(r\\$\\s*\\d{1,5}(?:[.,:]\\d{1,2})?)\\s*$`,
+    'i',
+  );
   const rDollarMatch = rDollarRegex.exec(working);
   if (rDollarMatch?.[2]) {
     const centavos = parseSpokenPricePhrase(rDollarMatch[2]);
     if (centavos !== null) {
-      const connector = (rDollarMatch[1] ?? '').toLowerCase();
-      const isScaleTotal =
-        connector === 'deu' || connector === 'total' || connector === 'etiqueta';
+      const connector = stripAccents(rDollarMatch[1] ?? '').toLowerCase();
+      const isScaleTotal = SCALE_TOTAL_CONNECTORS.has(connector);
       const remaining = working.slice(0, rDollarMatch.index).trim();
-      return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
+      if (remaining.length > 0) {
+        return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
+      }
     }
   }
 
-  // Caso B: Decimal com vírgula no final (ex.: "... 12,50", "... por 48,90", "... deu 24,45")
-  // Protege contra peso decimal seguido de unidade já removida? Não, unidade de peso fica no texto se houver.
-  const decimalEndRegex =
-    /(?:^|\s+)(?:(por|a|de|custando|saiu|foi|deu|total|etiqueta)\s+)?(\d{1,5},\d{1,2})\s*$/i;
+  // Caso B: Formato de hora do STT no final (ex.: "creme de leite 3:40", "queijo 42:90", "leite 5:00")
+  const colonEndRegex = new RegExp(
+    `(?:^|\\s+)${connectorRegexPart}(\\d{1,5}:\\d{2})\\s*$`,
+    'i',
+  );
+  const colonMatch = colonEndRegex.exec(working);
+  if (colonMatch?.[2]) {
+    const centavos = parseColonPrice(colonMatch[2]);
+    if (centavos !== null) {
+      const connector = stripAccents(colonMatch[1] ?? '').toLowerCase();
+      const isScaleTotal = SCALE_TOTAL_CONNECTORS.has(connector);
+      const remaining = working.slice(0, colonMatch.index).trim();
+      if (remaining.length > 0) {
+        return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
+      }
+    }
+  }
+
+  // Caso C: Decimal com vírgula ou ponto no final (ex.: "... 12,50", "... 2.49", "... 48,9", "... custou 12,50")
+  const decimalEndRegex = new RegExp(
+    `(?:^|\\s+)${connectorRegexPart}(\\d{1,5}[.,]\\d{1,2})\\s*$`,
+    'i',
+  );
   const decimalMatch = decimalEndRegex.exec(working);
   if (decimalMatch?.[2]) {
     const centavos = parseSpokenPricePhrase(decimalMatch[2]);
     if (centavos !== null) {
-      const connector = (decimalMatch[1] ?? '').toLowerCase();
-      const isScaleTotal =
-        connector === 'deu' || connector === 'total' || connector === 'etiqueta';
+      const connector = stripAccents(decimalMatch[1] ?? '').toLowerCase();
+      const isScaleTotal = SCALE_TOTAL_CONNECTORS.has(connector);
       const remaining = working.slice(0, decimalMatch.index).trim();
-      return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
+      if (remaining.length > 0) {
+        return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
+      }
     }
   }
 
-  // Caso C: Preço falado com tokens no final (ex.: "3 e 40", "25 reais", "dois e cinquenta", "quatro e noventa e nove", "por 25")
+  // Caso D: Preço falado com tokens no final (ex.: "3 e 40", "3 40", "25 reais", "trinta e dois e cinquenta", "por 25")
   const tokens = working.split(/\s+/).filter(Boolean);
-  const maxTailTokens = Math.min(tokens.length, 8);
+  const maxTailTokens = Math.min(tokens.length, 12);
 
   // Testa do maior sufixo possível para o menor para capturar "quarenta e oito e noventa" antes de "oito e noventa"
   for (let len = maxTailTokens; len >= 1; len--) {
@@ -458,36 +582,22 @@ function extractTrailingPrice(text: string): ExtractedPrice | null {
     const candidateTokens = tokens.slice(startIdx);
     const candidatePhrase = candidateTokens.join(' ');
 
-    // Checa se há conector logo antes do candidato
-    const prevToken = startIdx > 0 ? stripAccents(tokens[startIdx - 1] ?? '').toLowerCase() : '';
-    const hasConnector =
-      prevToken === 'por' ||
-      prevToken === 'a' ||
-      prevToken === 'de' ||
-      prevToken === 'custando' ||
-      prevToken === 'saiu' ||
-      prevToken === 'foi' ||
-      prevToken === 'deu' ||
-      prevToken === 'total' ||
-      prevToken === 'etiqueta';
-
-    const isScaleTotal =
-      prevToken === 'deu' || prevToken === 'total' || prevToken === 'etiqueta';
+    const { cutIdx, hasConnector, primaryConnector, isScaleTotal } =
+      detectPrecedingConnector(tokens, startIdx);
 
     // Evita consumir o texto inteiro se sobrar nada de nome
-    const cutIdx = hasConnector ? startIdx - 1 : startIdx;
     if (cutIdx <= 0) continue;
 
-    // Evita interpretar "1 quilo e meio" como preço!
+    // Evita interpretar "1 quilo e meio" ou "5 kg" como preço!
     const normCandidate = stripAccents(candidatePhrase).toLowerCase();
-    if (/\b(?:quilo|quilos|kilo|kilos|kg|grama|gramas|litro|litros|meio|meia)\b/.test(normCandidate)) {
+    if (UNIT_GUARD_REGEX.test(normCandidate)) {
       continue;
     }
 
     let centavos = parseSpokenPricePhrase(candidatePhrase);
 
-    // Se houver conector explícito ("por 25", "deu 18", "por dez"), aceita inteiro puro como reais
-    if (centavos === null && hasConnector && prevToken !== 'de') {
+    // Se houver conector explícito ("por 25", "custou 18", "tá 8", "valor 22", "preço 10", "deu 18"), aceita inteiro puro como reais
+    if (centavos === null && hasConnector && primaryConnector !== 'de') {
       const intVal = parseSpokenIntegerTokens(candidateTokens);
       if (intVal !== null && intVal > 0) {
         centavos = clampCentavos(intVal * 100);
@@ -499,6 +609,148 @@ function extractTrailingPrice(text: string): ExtractedPrice | null {
       if (remaining.length > 0) {
         return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
       }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extrai preço quando falado no INÍCIO da frase:
+ * - "3 e 40 creme de leite"
+ * - "R$ 3,40 creme de leite"
+ * - "3:40 creme de leite"
+ * - "3,40 creme de leite" / "3.40 creme de leite"
+ * - "25 reais arroz 5 kg"
+ * - "por 3 e 40 creme de leite"
+ * Protege pesos/volumes iniciais como "1,5 kg patinho" e quantidades como "2 creme de leite".
+ */
+function extractLeadingPrice(text: string): ExtractedPrice | null {
+  let working = text.trim().replace(/[.!?]+$/g, '').trim();
+  if (!working) return null;
+
+  // Conector opcional no início ("por 3 e 40 creme de leite", "valor 22 reais queijo")
+  let isScaleTotal = false;
+  const leadConnRegex =
+    /^(por|a|de|custando|custou|custa|saiu|sai|foi|deu|total|etiqueta|t[aá]|est[aá]|valor|pre[cç]o|ficou|paguei|vale)(?:\s+(?:por|a|de))?\s+(.+)$/i;
+  const leadConnMatch = leadConnRegex.exec(working);
+  if (leadConnMatch?.[1] && leadConnMatch[2]) {
+    const conn = stripAccents(leadConnMatch[1]).toLowerCase();
+    // Evita consumir "de patinho" como conector de preço
+    if (conn !== 'de') {
+      isScaleTotal = SCALE_TOTAL_CONNECTORS.has(conn);
+      working = leadConnMatch[2].trim();
+    }
+  }
+
+  const stripLeadingSep = (rest: string): string =>
+    rest
+      .replace(/^[-–—,:]+\s*/, '')
+      .replace(/^(?:o|a|os|as|de|da|do)\s+/i, '')
+      .trim();
+
+  // Caso 1: "R$ 3,40 creme de leite" / "R$ 25 arroz 5kg"
+  const leadRDollar =
+    /^(r\$\s*\d{1,5}(?:[.,:]\d{1,2})?)(\s*(?:\/\s*kg|\b(?:o|por|ao)\s+(?:quilo|kilo|kg)))?\s+(.+)$/i.exec(
+      working,
+    );
+  if (leadRDollar?.[1] && leadRDollar[3]) {
+    const centavos = parseSpokenPricePhrase(leadRDollar[1]);
+    const remaining = stripLeadingSep(leadRDollar[3]);
+    if (centavos !== null && remaining.length > 0) {
+      return {
+        centavos,
+        isPerKg: Boolean(leadRDollar[2]),
+        isScaleTotal,
+        remainingText: remaining,
+      };
+    }
+  }
+
+  // Caso 2: "3:40 creme de leite"
+  const leadColon =
+    /^(\d{1,5}:\d{2})(\s*(?:\/\s*kg|\b(?:o|por|ao)\s+(?:quilo|kilo|kg)))?\s+(.+)$/i.exec(
+      working,
+    );
+  if (leadColon?.[1] && leadColon[3]) {
+    const centavos = parseColonPrice(leadColon[1]);
+    const remaining = stripLeadingSep(leadColon[3]);
+    if (centavos !== null && remaining.length > 0) {
+      return {
+        centavos,
+        isPerKg: Boolean(leadColon[2]),
+        isScaleTotal,
+        remainingText: remaining,
+      };
+    }
+  }
+
+  // Caso 3: "3,40 creme de leite" / "48,9 patinho" / "2.49 detergente" (protegendo "1,5 kg patinho")
+  const leadDecimal =
+    /^(\d{1,5}[.,]\d{1,2})(\s*(?:\/\s*kg|\b(?:o|por|ao)\s+(?:quilo|kilo|kg)))?\s+(.+)$/i.exec(
+      working,
+    );
+  if (leadDecimal?.[1] && leadDecimal[3]) {
+    const rawRest = leadDecimal[3].trim();
+    if (!LEADING_UNIT_REGEX.test(stripAccents(rawRest))) {
+      const centavos = parseSpokenPricePhrase(leadDecimal[1]);
+      const remaining = stripLeadingSep(rawRest);
+      if (centavos !== null && remaining.length > 0) {
+        return {
+          centavos,
+          isPerKg: Boolean(leadDecimal[2]),
+          isScaleTotal,
+          remainingText: remaining,
+        };
+      }
+    }
+  }
+
+  // Caso 4: Expressão falada no início ("3 e 40 creme de leite", "25 reais arroz 5kg", "vinte e cinco e noventa queijo")
+  const tokens = working.split(/\s+/).filter(Boolean);
+  const maxHeadTokens = Math.min(tokens.length - 1, 10);
+
+  for (let len = maxHeadTokens; len >= 2; len--) {
+    const candidateTokens = tokens.slice(0, len);
+    const candidatePhrase = candidateTokens.join(' ');
+    const normCandidate = stripAccents(candidatePhrase).toLowerCase();
+
+    if (UNIT_GUARD_REGEX.test(normCandidate)) continue;
+
+    // Não usa espaço-sem-"e" no início ("2 30 ovos" seria ambíguo); exige "e", "reais", "centavos"
+    const hasExplicitSpokenMarker =
+      candidateTokens.some((t) => {
+        const nt = stripAccents(t).toLowerCase();
+        return (
+          nt === 'e' ||
+          nt === 'real' ||
+          nt === 'reais' ||
+          nt === 'centavo' ||
+          nt === 'centavos'
+        );
+      });
+    if (!hasExplicitSpokenMarker) continue;
+
+    const centavos = parseSpokenPricePhrase(candidatePhrase);
+    if (centavos === null) continue;
+
+    let restTokens = tokens.slice(len);
+    let isPerKg = false;
+
+    // Verifica se logo após o preço há "o quilo" / "por quilo" / "por kg"
+    const restJoined = restTokens.join(' ');
+    const perKgLead = /^(?:\/\s*kg|(?:o|por|ao)\s+(?:quilo|kilo|kg))\s+(.+)$/i.exec(restJoined);
+    let remainingRaw = restJoined;
+    if (perKgLead?.[1]) {
+      isPerKg = true;
+      remainingRaw = perKgLead[1];
+    }
+
+    if (LEADING_UNIT_REGEX.test(stripAccents(remainingRaw))) continue;
+
+    const remaining = stripLeadingSep(remainingRaw);
+    if (remaining.length > 0) {
+      return { centavos, isPerKg, isScaleTotal, remainingText: remaining };
     }
   }
 
@@ -742,12 +994,12 @@ export function parseVoiceInput(
 
   if (!working) return null;
 
-  // 1. Extrai preço do final (se houver)
+  // 1. Extrai preço do final ou do início (se houver)
   let unitPriceCentavos: Centavos | null = null;
   let scaleLabelTotalCentavos: Centavos | null = null;
   let priceWasPerKg = false;
 
-  const extractedPrice = extractTrailingPrice(working);
+  const extractedPrice = extractTrailingPrice(working) ?? extractLeadingPrice(working);
   if (extractedPrice) {
     priceWasPerKg = extractedPrice.isPerKg;
     if (extractedPrice.isScaleTotal) {
