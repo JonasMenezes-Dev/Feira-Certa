@@ -1,6 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
   CategoryBudget,
+  CategoryId,
+  Centavos,
   FocusPreset,
   LearnedCategoryEntry,
   PriceHistoryEntry,
@@ -9,7 +11,16 @@ import type {
 } from '../domain/types';
 
 export const DB_NAME = 'feiracerta-db';
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
+
+export interface BarcodeCatalogRecord {
+  barcode: string;
+  name: string;
+  normalizedName: string;
+  categoryId: CategoryId;
+  lastPriceCentavos: Centavos | null;
+  updatedAt: number;
+}
 
 export class FeiraCertaDatabase extends Dexie {
   sessions!: EntityTable<ShoppingSession, 'id'>;
@@ -18,6 +29,7 @@ export class FeiraCertaDatabase extends Dexie {
   priceHistory!: EntityTable<PriceHistoryEntry, 'id'>;
   focusPresets!: EntityTable<FocusPreset, 'id'>;
   learnedCategories!: EntityTable<LearnedCategoryEntry, 'normalizedName'>;
+  barcodeCatalog!: EntityTable<BarcodeCatalogRecord, 'barcode'>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -30,6 +42,16 @@ export class FeiraCertaDatabase extends Dexie {
         'id, [normalizedName+recordedAt], categoryId, sessionId, &idempotencyKey',
       focusPresets: 'id, isCustom',
     });
+    this.version(2).stores({
+      sessions: 'id, monthKey, status, updatedAt, deletedAt',
+      categoryBudgets: 'id, sessionId, [sessionId+categoryId]',
+      items:
+        'id, sessionId, [sessionId+status], [sessionId+categoryId], normalizedName, &idempotencyKey, deletedAt',
+      priceHistory:
+        'id, [normalizedName+recordedAt], categoryId, sessionId, &idempotencyKey',
+      focusPresets: 'id, isCustom',
+      learnedCategories: 'normalizedName, categoryId, updatedAt',
+    });
     this.version(CURRENT_SCHEMA_VERSION).stores({
       sessions: 'id, monthKey, status, updatedAt, deletedAt',
       categoryBudgets: 'id, sessionId, [sessionId+categoryId]',
@@ -39,6 +61,7 @@ export class FeiraCertaDatabase extends Dexie {
         'id, [normalizedName+recordedAt], categoryId, sessionId, &idempotencyKey',
       focusPresets: 'id, isCustom',
       learnedCategories: 'normalizedName, categoryId, updatedAt',
+      barcodeCatalog: 'barcode, normalizedName, updatedAt',
     });
   }
 }

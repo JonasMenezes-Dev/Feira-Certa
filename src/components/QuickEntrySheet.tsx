@@ -10,6 +10,7 @@ import {
   Minus,
   Plus,
   Scale,
+  ScanBarcode,
   Sparkles,
   Tag,
   Trash2,
@@ -52,6 +53,7 @@ import {
   softDeleteItem,
   updateItem,
 } from '../storage/sessionRepo';
+import { saveBarcodeProduct } from '../services/barcodeLookup';
 import { CategoryIcon } from './CategoryIcon';
 
 type EntryTab = 'unit' | 'weight' | 'promo';
@@ -60,8 +62,12 @@ type PromoKind = 'none' | 'wholesale_threshold' | 'buy_x_pay_y' | 'percent_off';
 export type QuickEntryMode = 'product' | 'quick_value';
 
 export type QuickEntryDraft = Partial<VoiceParsedDraft> & {
-  readonly sourceHint?: 'voice' | 'photo';
+  readonly sourceHint?: 'voice' | 'photo' | 'barcode';
   readonly detectedPriceFromTag?: boolean;
+  readonly barcode?: string;
+  readonly barcodeFound?: boolean;
+  readonly barcodeFromCache?: boolean;
+  readonly barcodeLastPriceCentavos?: Centavos | null;
 };
 
 interface QuickEntrySheetProps {
@@ -72,6 +78,7 @@ interface QuickEntrySheetProps {
   readonly priceHistory?: readonly PriceHistoryEntry[];
   readonly initialMode?: QuickEntryMode;
   readonly initialDraft?: QuickEntryDraft | null;
+  readonly onTriggerBarcode?: () => void;
   readonly onTriggerVoice?: () => void;
   readonly onTriggerPhoto?: () => void;
   readonly categoryStats: Readonly<Record<CategoryId, CategoryLiveStat>>;
@@ -101,6 +108,7 @@ export function QuickEntrySheet({
   priceHistory = [],
   initialMode = 'product',
   initialDraft = null,
+  onTriggerBarcode,
   onTriggerVoice,
   onTriggerPhoto,
   categoryStats,
@@ -143,7 +151,8 @@ export function QuickEntrySheet({
     () =>
       !isEditing &&
       Boolean(initialDraft?.sourceHint) &&
-      !draftHasPrice,
+      !draftHasPrice &&
+      !(initialDraft?.sourceHint === 'barcode' && initialDraft.barcodeFound === false),
   );
   const highlightTimerRef = useRef<number | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -470,6 +479,17 @@ export function QuickEntrySheet({
         await saveLearnedCategory(trimmedName, manualCategoryId);
       }
 
+      if (initialDraft?.barcode) {
+        void saveBarcodeProduct(
+          initialDraft.barcode,
+          trimmedName,
+          productCategoryId,
+          unitPrice ?? scaleLabel,
+        ).catch(() => {
+          // Cache local de código de barras é best-effort e não bloqueia o salvamento
+        });
+      }
+
       if (isEditing && item) {
         await updateItem(item.id, {
           name: trimmedName,
@@ -544,6 +564,26 @@ export function QuickEntrySheet({
     if (isEditing || entryMode !== 'product' || !initialDraft?.sourceHint) {
       return null;
     }
+    if (initialDraft.sourceHint === 'barcode') {
+      if (initialDraft.barcodeFound === false) {
+        return {
+          tone: 'prompt' as const,
+          icon: ScanBarcode,
+          text: `Código ${initialDraft.barcode ?? ''} lido! Digite o nome só desta vez — da próxima o app já reconhece offline!`,
+        };
+      }
+      const originLabel = initialDraft.barcodeFromCache ? 'offline' : 'catálogo';
+      const lastPriceHint =
+        initialDraft.barcodeLastPriceCentavos != null &&
+        initialDraft.barcodeLastPriceCentavos > 0
+          ? ` Último: ${formatBRL(initialDraft.barcodeLastPriceCentavos)}.`
+          : '';
+      return {
+        tone: 'detected' as const,
+        icon: ScanBarcode,
+        text: `Código reconhecido (${originLabel})!${lastPriceHint} Só digitar o preço!`,
+      };
+    }
     if (draftHasPrice) {
       return {
         tone: 'detected' as const,
@@ -563,7 +603,16 @@ export function QuickEntrySheet({
       icon: Mic,
       text: 'Entendido por voz — só digitar o preço!',
     };
-  }, [isEditing, entryMode, initialDraft?.sourceHint, draftHasPrice]);
+  }, [
+    isEditing,
+    entryMode,
+    initialDraft?.sourceHint,
+    initialDraft?.barcode,
+    initialDraft?.barcodeFound,
+    initialDraft?.barcodeFromCache,
+    initialDraft?.barcodeLastPriceCentavos,
+    draftHasPrice,
+  ]);
 
   return (
     <motion.div
@@ -648,6 +697,18 @@ export function QuickEntrySheet({
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
+                {onTriggerBarcode && (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={onTriggerBarcode}
+                    aria-label="Ler código de barras"
+                    title="Ler código de barras"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] hover:border-[var(--gold)]"
+                  >
+                    <ScanBarcode size={16} className="text-[var(--gold)]" />
+                  </motion.button>
+                )}
                 {onTriggerVoice && (
                   <motion.button
                     type="button"
@@ -698,7 +759,12 @@ export function QuickEntrySheet({
                     setSuggestionsDismissed(false);
                   }}
                   placeholder="Nome do produto (ex.: Creme de leite)"
-                  autoFocus={!isEditing && !initialDraft}
+                  autoFocus={
+                    !isEditing &&
+                    (!initialDraft ||
+                      (initialDraft.sourceHint === 'barcode' &&
+                        initialDraft.barcodeFound === false))
+                  }
                   className="min-h-12 flex-1 rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-4 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
                 />
                 {isEditing && (
@@ -1359,10 +1425,10 @@ export function QuickEntrySheet({
                 whileTap={{ scale: 0.97 }}
                 disabled={isSaving}
                 onClick={() => void handleDelete()}
-                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold text-[var(--status-estouro)] hover:bg-[var(--status-estouro-bg)]"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--status-estouro)]/25 bg-[var(--status-estouro-bg)]/70 text-sm font-semibold text-[var(--status-estouro)] transition-colors hover:bg-[var(--status-estouro-bg)] active:bg-[var(--status-estouro)]/15 disabled:opacity-50"
               >
                 <Trash2 size={16} />
-                <span>Excluir item</span>
+                <span>Remover item</span>
               </motion.button>
             )}
           </div>

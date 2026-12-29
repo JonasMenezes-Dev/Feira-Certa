@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
@@ -11,11 +20,13 @@ import {
   Mic,
   Plus,
   Scale,
+  ScanBarcode,
   Search,
   SlidersHorizontal,
   Sparkles,
   Square,
   Sun,
+  Trash2,
   X,
 } from 'lucide-react';
 import { CATEGORIES, CATEGORY_MAP } from '../domain/categories';
@@ -34,7 +45,12 @@ import {
   getStoredGeminiKey,
   identifySingleProductFromImage,
 } from '../services/geminiAi';
-import { toggleItemInCart, updateItem } from '../storage/sessionRepo';
+import { lookupBarcode } from '../services/barcodeLookup';
+import {
+  softDeleteItem,
+  toggleItemInCart,
+  updateItem,
+} from '../storage/sessionRepo';
 import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon } from './CategoryIcon';
 import { PasteListModal } from './PasteListModal';
@@ -44,6 +60,12 @@ import {
   type QuickEntryMode,
 } from './QuickEntrySheet';
 import { RebalanceSheet } from './RebalanceSheet';
+
+const BarcodeScannerModal = lazy(() =>
+  import('./BarcodeScannerModal').then((m) => ({
+    default: m.BarcodeScannerModal,
+  })),
+);
 
 const EXPRESS_PHOTO_MAX_SIDE = 960;
 const EXPRESS_PHOTO_JPEG_QUALITY = 0.78;
@@ -195,6 +217,17 @@ export function MarketView({
     categoryId: CategoryId;
     neededCentavos: number;
   } | null>(null);
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [hasOpenedScanner, setHasOpenedScanner] = useState(false);
+  const [isLookingUpBarcode, setIsLookingUpBarcode] = useState(false);
+
+  const handleQuickDeleteItem = useCallback(
+    async (item: ShoppingItem) => {
+      await softDeleteItem(item.id);
+      onItemDeleted(item.id, item.name);
+    },
+    [onItemDeleted],
+  );
 
   // Toast amigável para captura por voz / foto express
   const [captureToast, setCaptureToast] = useState<string | null>(null);
@@ -264,6 +297,72 @@ export function MarketView({
     setSheetState((prev) => (prev.open ? { ...prev, open: false } : prev));
     voice.startListening();
   }, [voice, showCaptureToast]);
+
+  // Captura por Código de Barras (Offline-first + Open Food Facts)
+  const triggerBarcodeCapture = useCallback(() => {
+    setSheetState((prev) => (prev.open ? { ...prev, open: false } : prev));
+    setHasOpenedScanner(true);
+    setBarcodeScannerOpen(true);
+  }, []);
+
+  const handleBarcodeDetected = useCallback(
+    async (rawBarcode: string) => {
+      setBarcodeScannerOpen(false);
+      setIsLookingUpBarcode(true);
+      try {
+        const result = await lookupBarcode(rawBarcode, data.learnedCategoriesMap);
+        if (result.found) {
+          setSheetState({
+            open: true,
+            item: null,
+            mode: 'product',
+            draft: {
+              name: result.name,
+              categoryId: result.categoryId,
+              pricingType: 'unit',
+              quantity: 1,
+              weightGrams: null,
+              unitPriceCentavos: null,
+              scaleLabelTotalCentavos: null,
+              barcode: result.barcode,
+              barcodeFound: true,
+              barcodeFromCache: result.fromCache,
+              barcodeLastPriceCentavos: result.lastPriceCentavos,
+              sourceHint: 'barcode',
+            },
+          });
+        } else {
+          setSheetState({
+            open: true,
+            item: null,
+            mode: 'product',
+            draft: {
+              name: '',
+              categoryId:
+                selectedCategory === 'all' ? 'mercearia' : selectedCategory,
+              pricingType: 'unit',
+              quantity: 1,
+              weightGrams: null,
+              unitPriceCentavos: null,
+              scaleLabelTotalCentavos: null,
+              barcode: result.barcode,
+              barcodeFound: false,
+              barcodeFromCache: false,
+              barcodeLastPriceCentavos: null,
+              sourceHint: 'barcode',
+            },
+          });
+        }
+      } catch {
+        showCaptureToast(
+          'Não foi possível consultar o código agora. Você pode digitar o nome do item.',
+        );
+      } finally {
+        setIsLookingUpBarcode(false);
+      }
+    },
+    [data.learnedCategoriesMap, selectedCategory, showCaptureToast],
+  );
 
   // Captura por Foto Express (1 produto)
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -838,7 +937,7 @@ export function MarketView({
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     whileTap={{ scale: 0.985 }}
-                    className="flex items-center gap-3 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 py-3.5 shadow-warm-sm"
+                    className="flex items-center gap-2.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-3.5 py-3.5 shadow-warm-sm"
                   >
                     <motion.button
                       type="button"
@@ -871,7 +970,7 @@ export function MarketView({
                           draft: null,
                         })
                       }
-                      className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-left"
+                      className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2.5 text-left"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="truncate font-medium text-[var(--ink-cupom)]">
@@ -891,12 +990,26 @@ export function MarketView({
                             {formatBRL(item.totalCentavos)}
                           </div>
                         ) : (
-                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--espresso)]">
+                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--espresso)]">
                             + Preço
                           </span>
                         )}
                       </div>
                     </button>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.88 }}
+                      aria-label="Remover item"
+                      title={`Remover ${item.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleQuickDeleteItem(item);
+                      }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
+                    >
+                      <Trash2 size={16} />
+                    </motion.button>
                   </motion.li>
                 ))}
               </AnimatePresence>
@@ -949,7 +1062,7 @@ export function MarketView({
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         whileTap={{ scale: 0.985 }}
-                        className="flex items-center gap-3 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--check-badge-bg)]/45 px-4 py-3.5"
+                        className="flex items-center gap-2.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--check-badge-bg)]/45 px-3.5 py-3.5"
                       >
                         <motion.button
                           type="button"
@@ -971,7 +1084,7 @@ export function MarketView({
                               draft: null,
                             })
                           }
-                          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-left"
+                          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2.5 text-left"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="truncate font-medium text-[var(--ink-apoio)] line-through decoration-[var(--ink-apoio)]/60">
@@ -991,6 +1104,20 @@ export function MarketView({
                             {formatBRL(item.totalCentavos)}
                           </div>
                         </button>
+
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.88 }}
+                          aria-label="Remover item"
+                          title={`Remover ${item.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleQuickDeleteItem(item);
+                          }}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
+                        >
+                          <Trash2 size={16} />
+                        </motion.button>
                       </motion.li>
                     ))}
                   </AnimatePresence>
@@ -1028,7 +1155,7 @@ export function MarketView({
                   {skippedItems.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#DFCEBA]/70 bg-[var(--surface-folha)]/70 px-4 py-3.5"
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-[#DFCEBA]/70 bg-[var(--surface-folha)]/70 px-3.5 py-3.5"
                     >
                       <button
                         type="button"
@@ -1053,9 +1180,22 @@ export function MarketView({
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => void updateItem(item.id, { status: 'pending' })}
-                        className="min-h-9 shrink-0 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 text-xs font-semibold text-[var(--espresso)]"
+                        className="min-h-10 shrink-0 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3 text-xs font-semibold text-[var(--espresso)]"
                       >
                         Voltar à lista
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.88 }}
+                        aria-label="Remover item"
+                        title={`Remover ${item.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleQuickDeleteItem(item);
+                        }}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
+                      >
+                        <Trash2 size={16} />
                       </motion.button>
                     </li>
                   ))}
@@ -1117,6 +1257,24 @@ export function MarketView({
             </motion.div>
           )}
 
+          {isLookingUpBarcode && (
+            <motion.div
+              key="barcode-loading"
+              role="status"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+            >
+              <Loader2
+                size={18}
+                className="shrink-0 animate-spin text-[var(--gold-bright)]"
+              />
+              <span>Buscando código...</span>
+            </motion.div>
+          )}
+
           {isIdentifyingPhoto && (
             <motion.div
               key="photo-loading"
@@ -1135,7 +1293,10 @@ export function MarketView({
             </motion.div>
           )}
 
-          {captureToast && !voice.isListening && !isIdentifyingPhoto && (
+          {captureToast &&
+            !voice.isListening &&
+            !isIdentifyingPhoto &&
+            !isLookingUpBarcode && (
             <motion.div
               key="capture-toast"
               role="status"
@@ -1160,8 +1321,8 @@ export function MarketView({
       </div>
 
       {/* Barra Flutuante de Captura Rápida (Zona do Polegar — Empório Aconchegante) */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.6rem+var(--safe-bottom))] z-30 mx-auto max-w-[430px] px-4">
-        <div className="pointer-events-auto flex items-center gap-1.5 rounded-3xl border border-[#DFCEBA]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.6rem+var(--safe-bottom))] z-30 mx-auto max-w-[430px] px-3">
+        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1 rounded-3xl border border-[#DFCEBA]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
@@ -1173,10 +1334,27 @@ export function MarketView({
                 draft: null,
               })
             }
-            className="flex min-h-[50px] flex-[1.3] items-center justify-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-3.5 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
+            aria-label="Adicionar novo item"
+            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
           >
-            <Plus size={18} className="shrink-0 text-[var(--gold-bright)]" />
-            <span>Item</span>
+            <Plus size={17} className="shrink-0 text-[var(--gold-bright)]" />
+            <span>+ Item</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            disabled={isLookingUpBarcode}
+            onClick={triggerBarcodeCapture}
+            aria-label="Ler código de barras"
+            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+          >
+            {isLookingUpBarcode ? (
+              <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
+            ) : (
+              <ScanBarcode size={17} className="text-[var(--gold)]" />
+            )}
+            <span>Código</span>
           </motion.button>
 
           <motion.button
@@ -1185,7 +1363,7 @@ export function MarketView({
             onClick={triggerVoiceCapture}
             aria-label="Adicionar item por voz"
             aria-pressed={voice.isListening}
-            className={`flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border px-1.5 text-[11px] font-semibold transition-colors ${
+            className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border px-1 text-[11px] font-semibold leading-none whitespace-nowrap transition-colors ${
               voice.isListening
                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
                 : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] active:bg-[var(--surface-secundaria)]'
@@ -1208,7 +1386,7 @@ export function MarketView({
             disabled={isIdentifyingPhoto}
             onClick={triggerPhotoCapture}
             aria-label="Identificar produto por foto"
-            className="flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1.5 text-[11px] font-semibold text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
           >
             {isIdentifyingPhoto ? (
               <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
@@ -1230,10 +1408,10 @@ export function MarketView({
               })
             }
             aria-label="Lançamento rápido só valor"
-            className="flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 text-[11px] font-semibold text-[var(--espresso)] transition-colors active:bg-[var(--gold)]/25"
+            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--gold)]/25"
           >
             <Calculator size={17} className="text-[var(--gold)]" />
-            <span>R$ Rápido</span>
+            <span>R$</span>
           </motion.button>
         </div>
       </div>
@@ -1407,6 +1585,7 @@ export function MarketView({
             priceHistory={priceHistory}
             initialMode={sheetState.mode}
             initialDraft={sheetState.draft}
+            onTriggerBarcode={triggerBarcodeCapture}
             onTriggerVoice={triggerVoiceCapture}
             onTriggerPhoto={triggerPhotoCapture}
             categoryStats={categoryStats}
@@ -1422,6 +1601,17 @@ export function MarketView({
           />
         )}
       </AnimatePresence>
+
+      {/* Modal de Leitor de Código de Barras (lazy-loaded) */}
+      {hasOpenedScanner && (
+        <Suspense fallback={null}>
+          <BarcodeScannerModal
+            open={barcodeScannerOpen}
+            onClose={() => setBarcodeScannerOpen(false)}
+            onDetected={(barcode) => void handleBarcodeDetected(barcode)}
+          />
+        </Suspense>
+      )}
 
       {/* Modal de Colar Lista */}
       <AnimatePresence>

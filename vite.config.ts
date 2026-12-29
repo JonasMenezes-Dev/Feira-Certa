@@ -79,6 +79,9 @@ export default defineConfig(({ mode }) => {
             if (id.includes('lucide-react')) {
               return 'vendor-icons';
             }
+            if (id.includes('html5-qrcode')) {
+              return 'vendor-barcode';
+            }
             if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
               return 'vendor-react';
             }
