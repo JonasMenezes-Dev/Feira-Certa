@@ -184,19 +184,23 @@ export function BarcodeScannerModal({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18 }}
-        className="fixed inset-0 z-50 flex flex-col bg-[#2B1B12] text-[#FAF3E8] safe-area-top safe-area-bottom"
+        className="fixed inset-0 z-50 flex items-stretch md:items-center justify-center bg-[#2B1B12] md:bg-[#1C110B]/70 md:backdrop-blur-sm md:p-6"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
         role="dialog"
         aria-modal="true"
         aria-label="Leitor de código de barras"
       >
+        <div className="flex w-full md:max-w-xl md:max-h-[88dvh] flex-col overflow-hidden bg-[#2B1B12] text-[#FAF3E8] safe-area-top safe-area-bottom md:rounded-3xl md:border md:border-[#E2B35B]/30 md:shadow-warm-hero">
         {/* Cabeçalho Empório */}
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E2B35B]/20 bg-[#2B1B12]/95">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#E2B35B]/20 bg-[#2B1B12]/95">
+          <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3D271A] text-[#E2B35B] border border-[#E2B35B]/30">
               <ScanBarcode className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="font-display text-base font-semibold leading-tight text-[#FAF3E8]">
+            <div className="space-y-0.5">
+              <h2 className="font-display text-base font-semibold leading-snug text-[#FAF3E8]">
                 Ler código de barras
               </h2>
               <p className="text-xs text-[#DFCEBA]/80">EAN-13 · EAN-8 · UPC</p>
@@ -214,7 +218,7 @@ export function BarcodeScannerModal({
         </div>
 
         {/* Corpo Principal */}
-        <div className="flex-1 flex flex-col items-center justify-center px-5 py-6 overflow-y-auto">
+        <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-6 py-6 overflow-y-auto">
           {!showManualInput && cameraState !== 'error' ? (
             <div className="w-full max-w-sm flex flex-col items-center gap-5">
               {/* Visor da câmera com moldura dourada */}
@@ -309,12 +313,12 @@ export function BarcodeScannerModal({
         </div>
 
         {/* Rodapé discreto para alternar modo manual / câmera */}
-        <div className="px-5 pb-6 pt-2 flex justify-center">
+        <div className="px-5 sm:px-6 pb-6 pt-2 flex justify-center">
           {!showManualInput && cameraState !== 'error' ? (
             <button
               type="button"
               onClick={() => setShowManualInput(true)}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A] active:scale-95 transition"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A] active:scale-95 transition"
             >
               <Keyboard className="h-3.5 w-3.5" />
               Digitar código manualmente
@@ -327,12 +331,13 @@ export function BarcodeScannerModal({
                 setCameraError(null);
                 setCameraState('starting');
               }}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A] active:scale-95 transition"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A] active:scale-95 transition"
             >
               <Camera className="h-3.5 w-3.5" />
               Tentar abrir câmera novamente
             </button>
           )}
+        </div>
         </div>
       </motion.div>
     </AnimatePresence>

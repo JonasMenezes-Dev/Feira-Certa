@@ -509,7 +509,7 @@ export function AiAssistantSheet({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C110B]/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -523,19 +523,19 @@ export function AiAssistantSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-            className="flex w-full max-w-[430px] max-h-[92dvh] flex-col rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] shadow-warm-hero"
+            className="flex w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-4 shadow-warm-hero"
           >
             {/* Alça superior */}
-            <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+            <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
             {/* Cabeçalho */}
-            <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 px-5 sm:px-6 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm">
                   <Sparkles size={18} />
                 </div>
                 <div className="space-y-0.5">
-                  <h2 className="font-display text-base font-bold leading-tight text-[var(--ink-cupom)]">
+                  <h2 className="font-display text-base font-bold leading-snug text-[var(--ink-cupom)]">
                     Superpoderes IA
                   </h2>
                   <p className="text-[11px] font-medium text-[var(--ink-apoio)]">
@@ -555,7 +555,7 @@ export function AiAssistantSheet({
             </div>
 
             {/* Navegação das 4 abas */}
-            <div className="grid grid-cols-4 gap-2 border-b border-[#DFCEBA]/70 bg-[var(--bg-gondola)]/70 px-4 py-2.5">
+            <div className="grid grid-cols-4 gap-2 border-b border-[#DFCEBA]/70 bg-[var(--bg-gondola)]/70 px-5 sm:px-6 py-2.5">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -588,7 +588,7 @@ export function AiAssistantSheet({
             </div>
 
             {/* Conteúdo rolável */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
               {needsKey ? (
                 <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold-soft)]/55 p-4 text-center space-y-3">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm">
@@ -1006,7 +1006,7 @@ export function AiAssistantSheet({
 
             {/* Rodapé fixo de importação para Foto / Pedido */}
             {activeImportItems.length > 0 && (
-              <div className="border-t border-[#DFCEBA]/80 px-5 pt-4 pb-2">
+              <div className="border-t border-[#DFCEBA]/80 px-5 sm:px-6 pt-4 pb-2">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}

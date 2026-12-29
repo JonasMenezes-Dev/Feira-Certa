@@ -83,7 +83,7 @@ export function ImportView({
 
   if (decoded.error || !decoded.payload) {
     return (
-      <div className="px-5 py-16 space-y-5 text-center">
+      <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-16 space-y-5 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] shadow-warm-sm">
           <AlertTriangle size={24} />
         </div>
@@ -106,8 +106,8 @@ export function ImportView({
   const p = decoded.payload;
 
   return (
-    <div className="px-5 pt-6 pb-16 space-y-6">
-      <header className="flex items-center gap-3.5">
+    <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-6">
+      <header className="flex items-center gap-4">
         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
@@ -116,7 +116,7 @@ export function ImportView({
           />
         </div>
         <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-2xl font-bold leading-tight text-[var(--ink-cupom)]">
+          <h1 className="font-display text-2xl font-bold leading-snug tracking-normal text-[var(--ink-cupom)]">
             Importar lista compartilhada
           </h1>
           <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">

@@ -475,7 +475,7 @@ export function MarketView({
 
   if (!activeSession) {
     return (
-      <div className="px-5 py-16 text-center space-y-5">
+      <div className="px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
         <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
@@ -511,10 +511,10 @@ export function MarketView({
     data.projectedTotalCentavos > totalBudget && data.inCartCentavos <= totalBudget;
 
   return (
-    <div className="pb-32">
+    <div className="pb-40">
       {/* BARRA DE ORÇAMENTO VIVA — HERO ESPRESSO & DOURADO */}
-      <div className="sticky top-0 z-20 bg-[var(--bg-gondola)]/95 px-5 pt-4 pb-3 backdrop-blur-md">
-        <header className="hero-espresso rounded-3xl border border-[var(--gold)]/25 px-5 py-4 shadow-warm-hero">
+      <div className="sticky top-0 z-20 bg-[var(--bg-gondola)]/95 px-4 sm:px-6 lg:px-8 pt-4 pb-3 backdrop-blur-md">
+        <header className="hero-espresso rounded-3xl border border-[var(--gold)]/25 px-5 sm:px-6 py-4 sm:py-5 shadow-warm-hero">
           <button
             type="button"
             onClick={() => setProjectionExpanded((v) => !v)}
@@ -542,17 +542,17 @@ export function MarketView({
                   <ChevronDown size={14} />
                 </motion.span>
               </div>
-              <div className="mt-1 font-display text-[28px] font-bold leading-none tabular-nums text-[var(--ink-sobre-escuro)]">
+              <div className="mt-1.5 font-display text-[28px] sm:text-3xl font-bold leading-snug tabular-nums text-[var(--ink-sobre-escuro)]">
                 {formatBRL(data.inCartCentavos)}
               </div>
             </div>
 
             <div className="shrink-0 text-right">
-              <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
+              <div className="text-xs text-[var(--ink-sobre-escuro)]/75">
                 {data.remainingCentavos >= 0 ? 'Restante' : 'Acima da meta'}
               </div>
               <div
-                className={`mt-1 font-display text-xl font-bold leading-tight tabular-nums ${getHeroRemainingColor(data.budgetStatus)}`}
+                className={`mt-1.5 font-display text-xl sm:text-2xl font-bold leading-snug tabular-nums ${getHeroRemainingColor(data.budgetStatus)}`}
               >
                 {formatBRL(Math.abs(data.remainingCentavos))}
               </div>
@@ -658,7 +658,7 @@ export function MarketView({
         </header>
       </div>
 
-      <div className="px-5 pt-3 space-y-5">
+      <div className="px-4 sm:px-6 lg:px-8 pt-3 space-y-6">
         {/* Banner gentil de Rebalanceamento quando alguma categoria estoura > 100% */}
         <AnimatePresence>
           {overBudgetCategories.length > 0 && (
@@ -704,12 +704,12 @@ export function MarketView({
         </AnimatePresence>
 
         {/* LINHA ÚNICA E LIMPA DE AÇÕES: Colar lista · ✦ IA · Filtrar · Buscar */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 md:justify-between">
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setPasteModalOpen(true)}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
             <ClipboardList size={15} className="text-[var(--gold)]" />
             <span>Colar lista</span>
@@ -720,7 +720,7 @@ export function MarketView({
             whileTap={{ scale: 0.95 }}
             onClick={() => onOpenAi('photo')}
             aria-label="Assistente IA (foto de lista ou pedido)"
-            className="flex min-h-11 shrink-0 items-center gap-1 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-3 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-3.5 py-2 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
             <Sparkles size={14} className="text-[var(--gold)]" />
             <span>IA</span>
@@ -730,13 +730,13 @@ export function MarketView({
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setFilterDrawerOpen(true)}
-            className={`flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border px-3.5 text-sm font-medium shadow-warm-sm transition-colors ${
+            className={`flex min-h-11 min-w-0 flex-1 md:max-w-xs items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-sm font-medium shadow-warm-sm transition-colors ${
               selectedCategory === 'all'
                 ? 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                 : 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
             }`}
           >
-            <span className="flex min-w-0 items-center gap-1.5">
+            <span className="flex min-w-0 items-center gap-2">
               <SlidersHorizontal
                 size={15}
                 className={
@@ -926,7 +926,7 @@ export function MarketView({
               </h2>
             </div>
 
-            <ul className="space-y-3">
+            <ul className="space-y-3.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start">
               <AnimatePresence initial={false}>
                 {pendingItems.map((item) => (
                   <motion.li
@@ -1050,7 +1050,7 @@ export function MarketView({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="space-y-3 overflow-hidden"
+                  className="space-y-3.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start overflow-hidden"
                 >
                   <AnimatePresence initial={false}>
                     {inCartItems.map((item) => (
@@ -1150,7 +1150,7 @@ export function MarketView({
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="space-y-3 overflow-hidden"
+                  className="space-y-3.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:items-start overflow-hidden"
                 >
                   {skippedItems.map((item) => (
                     <li
@@ -1217,7 +1217,7 @@ export function MarketView({
       />
 
       {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(9.75rem+var(--safe-bottom))] z-30 mx-auto max-w-[430px] px-4 space-y-2">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10.25rem+var(--safe-bottom))] md:bottom-[11.25rem] z-30 mx-auto w-full md:max-w-2xl px-4 space-y-2">
         <AnimatePresence>
           {voice.isListening && (
             <motion.div
@@ -1320,9 +1320,9 @@ export function MarketView({
         </AnimatePresence>
       </div>
 
-      {/* Barra Flutuante de Captura Rápida (Zona do Polegar — Empório Aconchegante) */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.6rem+var(--safe-bottom))] z-30 mx-auto max-w-[430px] px-3">
-        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1 rounded-3xl border border-[#DFCEBA]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
+      {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 100% fluida no celular, centralizada em telas maiores) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-30 mx-auto w-full md:max-w-2xl px-3 md:px-4">
+        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[#DFCEBA]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
@@ -1335,7 +1335,7 @@ export function MarketView({
               })
             }
             aria-label="Adicionar novo item"
-            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
           >
             <Plus size={17} className="shrink-0 text-[var(--gold-bright)]" />
             <span>+ Item</span>
@@ -1347,7 +1347,7 @@ export function MarketView({
             disabled={isLookingUpBarcode}
             onClick={triggerBarcodeCapture}
             aria-label="Ler código de barras"
-            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
           >
             {isLookingUpBarcode ? (
               <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
@@ -1363,7 +1363,7 @@ export function MarketView({
             onClick={triggerVoiceCapture}
             aria-label="Adicionar item por voz"
             aria-pressed={voice.isListening}
-            className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border px-1 text-[11px] font-semibold leading-none whitespace-nowrap transition-colors ${
+            className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap transition-colors ${
               voice.isListening
                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
                 : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] active:bg-[var(--surface-secundaria)]'
@@ -1386,7 +1386,7 @@ export function MarketView({
             disabled={isIdentifyingPhoto}
             onClick={triggerPhotoCapture}
             aria-label="Identificar produto por foto"
-            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
           >
             {isIdentifyingPhoto ? (
               <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
@@ -1408,7 +1408,7 @@ export function MarketView({
               })
             }
             aria-label="Lançamento rápido só valor"
-            className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--gold)]/25"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--gold)]/25"
           >
             <Calculator size={17} className="text-[var(--gold)]" />
             <span>R$</span>
@@ -1424,7 +1424,7 @@ export function MarketView({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C110B]/55 backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
             onClick={(e) => {
               if (e.target === e.currentTarget) setFilterDrawerOpen(false);
             }}
@@ -1437,9 +1437,9 @@ export function MarketView({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="w-full max-w-[430px] max-h-[82dvh] overflow-y-auto rounded-t-3xl border-t border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 pt-4 pb-[calc(1.5rem+var(--safe-bottom))] shadow-warm-hero"
+              className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
             >
-              <div className="mx-auto mb-3.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+              <div className="mx-auto mb-3.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
               <div className="flex items-center justify-between pb-4">
                 <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">

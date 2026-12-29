@@ -87,7 +87,7 @@ export function HistoryView({
     !isLoading && monthly.length === 0 && productComparisons.length === 0;
 
   return (
-    <div className="px-5 pt-6 pb-12 space-y-6">
+    <div className="px-4 sm:px-6 lg:px-8 pt-5 pb-36 space-y-7">
       {/* Cabeçalho limpo com logo oficial */}
       <header className="flex items-center gap-3.5">
         <img
@@ -96,10 +96,10 @@ export function HistoryView({
           className="h-11 w-11 shrink-0 rounded-2xl border border-[#DFCEBA] bg-[#FCF7F0] object-cover shadow-warm-sm"
         />
         <div className="min-w-0 space-y-0.5">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#24160E]">
+          <h1 className="font-display text-2xl font-bold tracking-normal text-[#24160E]">
             Histórico &amp; Preços
           </h1>
-          <p className="text-sm text-[#6E523F]">
+          <p className="text-sm leading-relaxed text-[#6E523F]">
             Evolução das compras e inflação pessoal
           </p>
         </div>
@@ -150,9 +150,9 @@ export function HistoryView({
           </div>
         </section>
       ) : (
-        <>
+        <div className="space-y-7 md:grid md:grid-cols-12 md:gap-7 md:items-start md:space-y-0">
           {/* BLOCO 1 — EVOLUÇÃO DAS COMPRAS (MÊS A MÊS) */}
-          <section className="space-y-4">
+          <section className="space-y-4 md:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-[#24160E]">
                 Evolução das Compras
@@ -364,7 +364,7 @@ export function HistoryView({
           </section>
 
           {/* BLOCO 2 — INFLAÇÃO PESSOAL DOS PRODUTOS */}
-          <section className="space-y-4 pt-1">
+          <section className="space-y-4 pt-1 md:pt-0 md:col-span-7">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-[#24160E]">
                 Inflação Pessoal dos Produtos
@@ -525,7 +525,7 @@ export function HistoryView({
               </>
             )}
           </section>
-        </>
+        </div>
       )}
     </div>
   );

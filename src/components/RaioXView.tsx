@@ -89,7 +89,7 @@ export function RaioXView({
 
   if (!activeSession) {
     return (
-      <div className="px-5 py-16 text-center space-y-5">
+      <div className="px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
           <Receipt size={26} />
         </div>
@@ -279,13 +279,13 @@ export function RaioXView({
   };
 
   return (
-    <div className="px-5 pt-5 pb-32 space-y-6">
+    <div className="px-4 sm:px-6 lg:px-8 pt-5 pb-36 space-y-7">
       {/* Cabeçalho Raio-X */}
       <header className="space-y-1">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-cupom)]">
+        <h1 className="font-display text-2xl font-bold tracking-normal text-[var(--ink-cupom)]">
           Raio-X da Compra
         </h1>
-        <p className="text-sm text-[var(--ink-apoio)]">{activeSession.title}</p>
+        <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">{activeSession.title}</p>
       </header>
 
       <AnimatePresence>
@@ -385,12 +385,12 @@ export function RaioXView({
         </span>
       </motion.button>
 
-      {/* 4 INDICADORES EXPLICADOS (GRID 2×2 ACOLHEDOR) */}
+      {/* 4 INDICADORES EXPLICADOS (2x2 no celular, 4 colunas em dobráveis/tablets/desktop) */}
       <section className="space-y-3.5">
         <h2 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
           Entenda sua compra
         </h2>
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
           {/* 1. Média por produto */}
           <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
@@ -475,8 +475,10 @@ export function RaioXView({
         </div>
       </section>
 
+      {/* CORPO PRINCIPAL: Ranking (7 cols) + Top 5 & Conferência (5 cols) em dobráveis/tablets/desktop */}
+      <div className="space-y-7 md:grid md:grid-cols-12 md:gap-7 md:items-start md:space-y-0">
       {/* ONDE O DINHEIRO FOI (RANKING DAS CATEGORIAS) */}
-      <section className="space-y-3.5">
+      <section className="space-y-3.5 md:col-span-7">
         <div className="px-1 space-y-0.5">
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             Onde o dinheiro foi
@@ -564,6 +566,8 @@ export function RaioXView({
         </ul>
       </section>
 
+      {/* COLUNA DIREITA: TOP 5 + CONFERÊNCIA NO CAIXA & COMPARTILHAMENTO */}
+      <div className="space-y-6 md:col-span-5">
       {/* TOP 5 ITENS QUE MAIS PESARAM */}
       {topItems.length > 0 && (
         <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
@@ -722,6 +726,8 @@ export function RaioXView({
           <span>Repetir compra para o próximo mês</span>
         </motion.button>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

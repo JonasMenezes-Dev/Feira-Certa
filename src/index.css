@@ -75,6 +75,11 @@
       rgba(244, 235, 224, 0) 55%
     );
     color: var(--ink-cupom);
+    letter-spacing: 0.012em;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
     padding-left: var(--safe-left);
@@ -83,15 +88,24 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: 0.005em;
+    line-height: 1.25;
   }
 
   input, select, textarea, button {
     font-size: 16px;
+    letter-spacing: inherit;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.015em;
+}
+
+.safe-area-x {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
 
 .shadow-warm-sm {

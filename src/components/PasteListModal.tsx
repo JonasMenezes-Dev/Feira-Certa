@@ -120,7 +120,7 @@ export function PasteListModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C110B]/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -133,12 +133,12 @@ export function PasteListModal({
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className="flex w-full max-w-[430px] max-h-[92dvh] flex-col rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] shadow-warm-hero"
+        className="flex w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-4 shadow-warm-hero"
       >
-        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 px-5 sm:px-6 py-4">
           <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
             Colar lista do WhatsApp
           </h2>
@@ -153,7 +153,7 @@ export function PasteListModal({
         </div>
 
         {/* Corpo rolável */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
@@ -280,7 +280,7 @@ export function PasteListModal({
         </div>
 
         {/* Rodapé */}
-        <div className="border-t border-[#DFCEBA]/80 px-5 pt-4 pb-2">
+        <div className="border-t border-[#DFCEBA]/80 px-5 sm:px-6 pt-4 pb-2">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}

@@ -268,7 +268,7 @@ export function PlanView({
     const aiConfigured = hasGeminiApiKey();
 
     return (
-      <div className="px-5 pt-5 pb-32 space-y-6">
+      <div className="px-4 sm:px-6 lg:px-8 pt-5 pb-36 space-y-7">
         {/* Cabeçalho Feira Certa com Logo Oficial */}
         <header className="flex items-center justify-between gap-3.5">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -280,10 +280,10 @@ export function PlanView({
               />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-cupom)]">
+              <h1 className="font-display text-2xl font-bold leading-snug tracking-normal text-[var(--ink-cupom)]">
                 Feira Certa
               </h1>
-              <p className="truncate text-xs text-[var(--ink-apoio)]">
+              <p className="truncate text-xs leading-relaxed text-[var(--ink-apoio)]">
                 Plano do mês e metas por corredor
               </p>
             </div>
@@ -292,224 +292,240 @@ export function PlanView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={openCreateForm}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 py-2 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
           >
             <Plus size={16} className="text-[var(--gold)]" />
             <span>Nova compra</span>
           </motion.button>
         </header>
 
-        {/* Cartão Hero Espresso do Plano Ativo + Lista de Categorias */}
-        <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
-          <div className="hero-espresso p-5 space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
-                  {activeSession.title}
-                </h2>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/75">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
-                    <Users size={12} className="text-[var(--gold-bright)]" />
-                    {activeSession.householdSize}{' '}
-                    {activeSession.householdSize === 1 ? 'pessoa' : 'pessoas'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)]/20 px-3 py-1 font-medium text-[var(--gold-bright)]">
-                    <Sparkles size={12} />
-                    Foco: {FOCUS_PRESETS[activeSession.focusMode].shortName}
-                  </span>
-                  {activeSession.status === 'completed' && (
-                    <span className="rounded-full bg-[var(--status-saudavel)]/30 px-3 py-1 font-medium text-[#AEE3C2]">
-                      Encerrada
+        {/* Layout 1 coluna no celular, 2 colunas equilibradas em dobráveis/tablets/desktop */}
+        <div className="space-y-7 md:grid md:grid-cols-12 md:gap-7 md:items-start md:space-y-0">
+          {/* Coluna Esquerda: Resumo Hero + IA + Histórico de Compras */}
+          <div className="space-y-6 md:col-span-6 lg:col-span-5">
+            {/* Cartão Hero Espresso do Plano Ativo */}
+            <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 sm:p-6 space-y-5 shadow-warm-hero">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
+                    {activeSession.title}
+                  </h2>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/80">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5">
+                      <Users size={12} className="text-[var(--gold-bright)]" />
+                      {activeSession.householdSize}{' '}
+                      {activeSession.householdSize === 1 ? 'pessoa' : 'pessoas'}
                     </span>
-                  )}
+                    <span className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)]/20 px-3.5 py-1.5 font-medium text-[var(--gold-bright)]">
+                      <Sparkles size={12} />
+                      Foco: {FOCUS_PRESETS[activeSession.focusMode].shortName}
+                    </span>
+                    {activeSession.status === 'completed' && (
+                      <span className="rounded-full bg-[var(--status-saudavel)]/30 px-3.5 py-1.5 font-medium text-[#AEE3C2]">
+                        Encerrada
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={openEditForm}
+                  aria-label="Editar plano"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--ink-sobre-escuro)] hover:bg-white/15"
+                >
+                  <Edit3 size={16} />
+                </motion.button>
+              </div>
+
+              <div className="flex items-end justify-between gap-3 pt-1">
+                <div className="space-y-1">
+                  <div className="text-xs text-[var(--ink-sobre-escuro)]/75">
+                    Orçamento total
+                  </div>
+                  <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
+                    {formatBRL(activeSession.totalBudgetCentavos)}
+                  </div>
+                </div>
+                <div className="space-y-1 text-right">
+                  <div className="text-xs text-[var(--ink-sobre-escuro)]/75">
+                    Já no carrinho
+                  </div>
+                  <div className="font-display text-lg font-bold tabular-nums text-[var(--gold-bright)]">
+                    {formatBRL(inCartCentavos)}
+                  </div>
                 </div>
               </div>
+
               <motion.button
                 type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={openEditForm}
-                aria-label="Editar plano"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--ink-sobre-escuro)] hover:bg-white/15"
+                whileTap={{ scale: 0.97 }}
+                onClick={onGoToMarket}
+                className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--gold)] px-4 py-2.5 font-semibold text-[var(--espresso)] shadow-warm-sm active:opacity-90"
               >
-                <Edit3 size={16} />
+                <ShoppingCart size={18} />
+                <span>Abrir modo mercado</span>
+                <ArrowRight size={16} />
               </motion.button>
-            </div>
+            </section>
 
-            <div className="flex items-end justify-between gap-3 pt-1">
-              <div className="space-y-0.5">
-                <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
-                  Orçamento total
-                </div>
-                <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
-                  {formatBRL(activeSession.totalBudgetCentavos)}
-                </div>
-              </div>
-              <div className="space-y-0.5 text-right">
-                <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
-                  Já no carrinho
-                </div>
-                <div className="font-display text-lg font-bold tabular-nums text-[var(--gold-bright)]">
-                  {formatBRL(inCartCentavos)}
-                </div>
-              </div>
-            </div>
-
+            {/* Card discreto: Superpoderes IA (Opcional) */}
             <motion.button
               type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={onGoToMarket}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--gold)] px-4 font-semibold text-[var(--espresso)] shadow-warm-sm active:opacity-90"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => onOpenAi(aiConfigured ? 'prompt' : 'settings')}
+              className="flex w-full items-center justify-between gap-3.5 rounded-3xl border border-[var(--gold)]/40 bg-[var(--surface-folha)] px-5 py-4 text-left shadow-warm-sm"
             >
-              <ShoppingCart size={18} />
-              <span>Abrir modo mercado</span>
-              <ArrowRight size={16} />
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)]">
+                  <Sparkles size={19} />
+                </span>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate font-display text-sm font-bold text-[var(--ink-cupom)]">
+                      Superpoderes IA
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-0.5 text-[11px] font-semibold ${
+                        aiConfigured
+                          ? 'bg-[var(--gold-soft)] text-[var(--espresso)] border border-[var(--gold)]/40'
+                          : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
+                      }`}
+                    >
+                      {aiConfigured ? 'Ativa' : 'Configurar grátis'}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs leading-relaxed text-[var(--ink-apoio)]">
+                    Foto de lista, pedido solto e Raio-X inteligente (opcional)
+                  </p>
+                </div>
+              </div>
+              <ArrowRight size={16} className="shrink-0 text-[var(--gold)]" />
             </motion.button>
+
+            {/* Histórico local de compras */}
+            {otherSessions.length > 0 && (
+              <section className="space-y-3">
+                <h3 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
+                  Compras anteriores
+                </h3>
+                <ul className="divide-y divide-[#DFCEBA]/65 rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+                  {otherSessions.map((s) => (
+                    <li
+                      key={s.id}
+                      className="flex items-center justify-between gap-3 px-5 py-4"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onSelectSession(s.id)}
+                        className="min-w-0 flex-1 space-y-1 text-left"
+                      >
+                        <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
+                          {s.title}
+                        </div>
+                        <div className="flex items-center gap-2.5 text-xs text-[var(--ink-apoio)] tabular-nums">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Calendar size={12} />
+                            {s.monthKey}
+                          </span>
+                          <span>{formatBRL(s.totalBudgetCentavos)}</span>
+                          <span>{s.householdSize}p</span>
+                        </div>
+                      </button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.95 }}
+                        disabled={isSaving}
+                        onClick={() => void handleCloneSession(s)}
+                        className="flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--espresso)]"
+                      >
+                        <Copy size={13} className="text-[var(--gold)]" />
+                        <span>Repetir</span>
+                      </motion.button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
 
-          {/* Lista das 9 categorias */}
-          <ul className="divide-y divide-[#DFCEBA]/65">
-            {CATEGORIES.map((cat) => {
-              const b = budgetByCat.get(cat.id);
-              const allocated = b?.allocatedCentavos ?? 0;
-              const pct = b ? (b.weightBps / 100).toFixed(0) : '0';
-              return (
-                <li
-                  key={cat.id}
-                  className="flex items-center justify-between gap-3.5 px-5 py-3.5"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{ backgroundColor: cat.bgColor }}
-                    >
-                      <CategoryIcon categoryId={cat.id} size={16} />
-                    </span>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
-                        {cat.name}
-                      </div>
-                      <div className="text-xs text-[var(--ink-apoio)] tabular-nums">
-                        {pct}% do orçamento
-                        {b && b.rebalancedDeltaCentavos !== 0 && (
-                          <span className="ml-1.5 font-medium text-[var(--gold)]">
-                            (ajustado {b.rebalancedDeltaCentavos > 0 ? '+' : ''}
-                            {formatBRL(b.rebalancedDeltaCentavos)})
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
-                    {formatBRL(allocated)}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Tradução física realista */}
-        <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-3.5 shadow-warm-sm">
-          <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
-            O que esse plano cobre na prática
-          </h3>
-          <ul className="space-y-3 text-sm leading-relaxed text-[var(--ink-apoio)]">
-            {activeHints.map((hint) => (
-              <li key={hint.categoryId} className="flex items-start gap-3">
-                <CategoryIcon
-                  categoryId={hint.categoryId}
-                  size={16}
-                  className="mt-1 shrink-0"
-                />
-                <span>
-                  <strong className="text-[var(--ink-cupom)]">
-                    {CATEGORY_MAP[hint.categoryId].shortName}:
-                  </strong>{' '}
-                  {hint.summary}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Card discreto: Superpoderes IA (Opcional) */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.98 }}
-          onClick={() => onOpenAi(aiConfigured ? 'prompt' : 'settings')}
-          className="flex w-full items-center justify-between gap-3.5 rounded-3xl border border-[var(--gold)]/40 bg-[var(--surface-folha)] px-5 py-4 text-left shadow-warm-sm"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)]">
-              <Sparkles size={19} />
-            </span>
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex items-center gap-2">
-                <span className="truncate font-display text-sm font-bold text-[var(--ink-cupom)]">
-                  Superpoderes IA
-                </span>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    aiConfigured
-                      ? 'bg-[var(--gold-soft)] text-[var(--espresso)] border border-[var(--gold)]/40'
-                      : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
-                  }`}
-                >
-                  {aiConfigured ? 'Ativa' : 'Configurar grátis'}
+          {/* Coluna Direita: Metas das 9 categorias + Tradução física */}
+          <div className="space-y-6 md:col-span-6 lg:col-span-7">
+            <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
+              <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
+                <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
+                  Metas por corredor
+                </h3>
+                <span className="text-xs font-semibold text-[var(--ink-apoio)]">
+                  9 categorias
                 </span>
               </div>
-              <p className="truncate text-xs leading-relaxed text-[var(--ink-apoio)]">
-                Foto de lista, pedido solto e Raio-X inteligente (opcional)
-              </p>
-            </div>
-          </div>
-          <ArrowRight size={16} className="shrink-0 text-[var(--gold)]" />
-        </motion.button>
+              <ul className="divide-y divide-[#DFCEBA]/65">
+                {CATEGORIES.map((cat) => {
+                  const b = budgetByCat.get(cat.id);
+                  const allocated = b?.allocatedCentavos ?? 0;
+                  const pct = b ? (b.weightBps / 100).toFixed(0) : '0';
+                  return (
+                    <li
+                      key={cat.id}
+                      className="flex items-center justify-between gap-3.5 px-5 py-4"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                          style={{ backgroundColor: cat.bgColor }}
+                        >
+                          <CategoryIcon categoryId={cat.id} size={16} />
+                        </span>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
+                            {cat.name}
+                          </div>
+                          <div className="text-xs text-[var(--ink-apoio)] tabular-nums">
+                            {pct}% do orçamento
+                            {b && b.rebalancedDeltaCentavos !== 0 && (
+                              <span className="ml-1.5 font-medium text-[var(--gold)]">
+                                (ajustado {b.rebalancedDeltaCentavos > 0 ? '+' : ''}
+                                {formatBRL(b.rebalancedDeltaCentavos)})
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
+                        {formatBRL(allocated)}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
 
-        {/* Histórico local de compras */}
-        {otherSessions.length > 0 && (
-          <section className="space-y-3">
-            <h3 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
-              Compras anteriores
-            </h3>
-            <ul className="divide-y divide-[#DFCEBA]/65 rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
-              {otherSessions.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex items-center justify-between gap-3 px-5 py-4"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelectSession(s.id)}
-                    className="min-w-0 flex-1 space-y-1 text-left"
-                  >
-                    <div className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
-                      {s.title}
-                    </div>
-                    <div className="flex items-center gap-2.5 text-xs text-[var(--ink-apoio)] tabular-nums">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar size={12} />
-                        {s.monthKey}
-                      </span>
-                      <span>{formatBRL(s.totalBudgetCentavos)}</span>
-                      <span>{s.householdSize}p</span>
-                    </div>
-                  </button>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.95 }}
-                    disabled={isSaving}
-                    onClick={() => void handleCloneSession(s)}
-                    className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 text-xs font-semibold text-[var(--espresso)]"
-                  >
-                    <Copy size={13} className="text-[var(--gold)]" />
-                    <span>Repetir</span>
-                  </motion.button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+            {/* Tradução física realista */}
+            <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 space-y-3.5 shadow-warm-sm">
+              <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
+                O que esse plano cobre na prática
+              </h3>
+              <ul className="space-y-3 text-sm leading-relaxed text-[var(--ink-apoio)]">
+                {activeHints.map((hint) => (
+                  <li key={hint.categoryId} className="flex items-start gap-3">
+                    <CategoryIcon
+                      categoryId={hint.categoryId}
+                      size={16}
+                      className="mt-1 shrink-0"
+                    />
+                    <span>
+                      <strong className="text-[var(--ink-cupom)]">
+                        {CATEGORY_MAP[hint.categoryId].shortName}:
+                      </strong>{' '}
+                      {hint.summary}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
       </div>
     );
   }
@@ -518,7 +534,7 @@ export function PlanView({
   const isEditing = effectiveMode === 'edit' && activeSession !== null;
 
   return (
-    <div className="px-5 pt-5 pb-32 space-y-6">
+    <div className="px-4 sm:px-6 lg:px-8 pt-5 pb-36 space-y-7">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
@@ -529,7 +545,7 @@ export function PlanView({
             />
           </div>
           <div className="min-w-0 space-y-0.5">
-            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[var(--ink-cupom)]">
+            <h1 className="font-display text-2xl font-bold leading-snug tracking-normal text-[var(--ink-cupom)]">
               {isEditing ? 'Editar plano do mês' : 'Nova compra do mês'}
             </h1>
             <p className="text-xs leading-relaxed text-[var(--ink-apoio)]">
@@ -542,12 +558,16 @@ export function PlanView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => setFormMode('view')}
-            className="min-h-11 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
+            className="min-h-11 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 py-2 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
           >
             Voltar
           </motion.button>
         )}
       </header>
+
+      <div className="space-y-7 md:grid md:grid-cols-12 md:gap-7 md:items-start md:space-y-0">
+        {/* Coluna Esquerda: Formulário Principal */}
+        <div className="space-y-6 md:col-span-6 lg:col-span-5">
 
       {/* 1. Nome da compra */}
       <div className="space-y-2.5">
@@ -804,7 +824,10 @@ export function PlanView({
           </motion.section>
         )}
       </AnimatePresence>
+        </div>
 
+        {/* Coluna Direita: Prévia das 9 categorias + Tradução física */}
+        <div className="space-y-6 md:col-span-6 lg:col-span-7">
       {/* 5. Prévia instantânea das 9 categorias + avisos */}
       <motion.section
         initial={{ opacity: 0, y: 8 }}
@@ -880,7 +903,7 @@ export function PlanView({
       </motion.section>
 
       {/* Tradução física realista */}
-      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-3 shadow-warm-sm">
+      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 space-y-3 shadow-warm-sm">
         <h3 className="font-display text-sm font-bold text-[var(--ink-cupom)]">
           Referência prática ({householdSize}{' '}
           {householdSize === 1 ? 'pessoa' : 'pessoas'})
@@ -896,6 +919,8 @@ export function PlanView({
           ))}
         </ul>
       </section>
+        </div>
+      </div>
 
       {formError && (
         <p role="alert" className="text-sm font-medium text-[var(--status-estouro)]">
@@ -908,7 +933,7 @@ export function PlanView({
         whileTap={{ scale: 0.97 }}
         disabled={isSaving}
         onClick={() => void handleSubmitForm()}
-        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-display text-base font-bold text-[var(--ink-sobre-escuro)] shadow-warm-hero active:bg-[var(--espresso-soft)] disabled:opacity-50"
+        className="flex min-h-14 w-full md:max-w-md md:mx-auto items-center justify-center gap-2.5 rounded-2xl bg-[var(--espresso)] px-5 font-display text-base font-bold text-[var(--ink-sobre-escuro)] shadow-warm-hero active:bg-[var(--espresso-soft)] disabled:opacity-50"
       >
         <Check size={20} className="text-[var(--gold-bright)]" />
         <span>{isEditing ? 'Salvar alterações do plano' : 'Começar compra do mês'}</span>

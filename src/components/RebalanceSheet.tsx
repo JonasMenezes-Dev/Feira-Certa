@@ -51,7 +51,7 @@ export function RebalanceSheet({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C110B]/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -64,9 +64,9 @@ export function RebalanceSheet({
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className="w-full max-w-[430px] rounded-t-3xl border-t border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 pt-4 pb-[calc(1.5rem+var(--safe-bottom))] shadow-warm-hero"
+        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
       >
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
         <div className="flex items-center justify-between pb-3.5 border-b border-[#DFCEBA]/80">
           <div className="flex items-center gap-2.5">

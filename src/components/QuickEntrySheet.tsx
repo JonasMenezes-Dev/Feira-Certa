@@ -620,7 +620,7 @@ export function QuickEntrySheet({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C110B]/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C110B]/55 backdrop-blur-[2px] md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -639,11 +639,11 @@ export function QuickEntrySheet({
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className="w-full max-w-[430px] max-h-[92dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] shadow-warm-hero"
+        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-2 shadow-warm-hero"
       >
         {/* Cabeçalho */}
-        <div className="sticky top-0 z-10 border-b border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 pt-4 pb-3.5 space-y-3">
-          <div className="mx-auto mb-0.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)]" />
+        <div className="sticky top-0 z-10 border-b border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-4 pb-3.5 space-y-3">
+          <div className="mx-auto mb-0.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
           {/* Barra superior: Toggle Produto | Só valor + atalhos discretos + Fechar */}
           {!isEditing && (
@@ -919,7 +919,7 @@ export function QuickEntrySheet({
           )}
         </div>
 
-        <div className="px-5 pt-4 pb-6 space-y-4">
+        <div className="px-5 sm:px-6 pt-4 pb-6 space-y-4">
           {entryMode === 'quick_value' ? (
             <>
               {/* Visor de preço do modo Só valor */}
