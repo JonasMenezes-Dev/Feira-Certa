@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { BarChart3, ClipboardCheck, ShoppingCart, TrendingUp, Undo2 } from 'lucide-react';
 import { AiAssistantSheet, type AiTab } from './components/AiAssistantSheet';
@@ -11,6 +12,7 @@ import { RaioXView } from './components/RaioXView';
 import type { ParsedListItem } from './domain/types';
 import { useHashRoute, type AppRoute } from './hooks/useHashRoute';
 import { useSessionData } from './hooks/useSessionData';
+import { db } from './storage/db';
 import { addParsedItems, restoreItem } from './storage/sessionRepo';
 
 const SELECTED_SESSION_STORAGE_KEY = 'feira-certa:selected-session-id';
@@ -36,6 +38,7 @@ export default function App() {
   }, []);
 
   const data = useSessionData(selectedSessionId);
+  const priceHistory = useLiveQuery(() => db.priceHistory.toArray(), []) ?? [];
 
   // Assistente de IA opcional (Gemini BYOK)
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
@@ -151,6 +154,7 @@ export default function App() {
                   ) : route === 'mercado' ? (
                     <MarketView
                       data={data}
+                      priceHistory={priceHistory}
                       onGoToPlan={() => navigate('plano')}
                       onItemDeleted={handleItemDeleted}
                       onOpenAi={openAiSheet}

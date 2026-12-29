@@ -7,6 +7,7 @@ import {
   generateSmartListFromPrompt,
   getStoredGeminiKey,
   hasGeminiApiKey,
+  identifySingleProductFromImage,
   setStoredGeminiKey,
   testGeminiConnection,
 } from '../geminiAi';
@@ -239,5 +240,109 @@ describe('geminiAi.ts — Módulo opcional de IA Gemini 2.5 Flash', () => {
     expect(result.headline).toContain('Compra bem controlada');
     expect(result.tips).toHaveLength(3);
     expect(result.nextMonthSuggestion).toContain('R$ 800,00');
+  });
+
+  it('identifica 1 produto com etiqueta de preço em identifySingleProductFromImage (temperature 0.1)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockGeminiSuccess(
+        JSON.stringify({
+          name: 'Creme de leite',
+          categoryId: 'laticinios',
+          pricingType: 'unit',
+          quantity: 1,
+          weightGrams: null,
+          unitPriceReais: 3.49,
+          detectedPriceFromTag: true,
+        }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const draft = await identifySingleProductFromImage(
+      'AIzaTest',
+      'data:image/jpeg;base64,BBBB',
+      'image/jpeg',
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsedBody = JSON.parse(String(init.body)) as {
+      generationConfig: { temperature: number };
+    };
+    expect(parsedBody.generationConfig.temperature).toBe(0.1);
+
+    expect(draft).toEqual({
+      name: 'Creme de leite',
+      categoryId: 'laticinios',
+      pricingType: 'unit',
+      quantity: 1,
+      weightGrams: null,
+      unitPriceCentavos: 349,
+      detectedPriceFromTag: true,
+    });
+  });
+
+  it('retorna unitPriceCentavos null e detectedPriceFromTag false quando foto não tem etiqueta', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        mockGeminiSuccess(
+          JSON.stringify({
+            name: 'Patinho',
+            categoryId: 'categoria_desconhecida',
+            pricingType: 'weight',
+            quantity: 1,
+            weightGrams: null,
+            unitPriceReais: null,
+            detectedPriceFromTag: true, // deve ser corrigido para false pois não há preço
+          }),
+        ),
+      ),
+    );
+
+    const draft = await identifySingleProductFromImage(
+      'AIzaTest',
+      'CCCC',
+      'image/jpeg',
+    );
+
+    expect(draft).toEqual({
+      name: 'Patinho',
+      categoryId: 'acougue', // fallback via classifyProduct
+      pricingType: 'weight',
+      quantity: 1,
+      weightGrams: null,
+      unitPriceCentavos: null,
+      detectedPriceFromTag: false,
+    });
+  });
+
+  it('respeita learnedMap em identifySingleProductFromImage e rejeita imagem vazia', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        mockGeminiSuccess(
+          JSON.stringify({
+            name: 'Creme de leite',
+            categoryId: 'laticinios',
+            pricingType: 'unit',
+            quantity: 2,
+            weightGrams: null,
+            unitPriceReais: 'R$ 3,40',
+            detectedPriceFromTag: true,
+          }),
+        ),
+      ),
+    );
+
+    const learned = new Map<string, CategoryId>([['creme de leite', 'mercearia']]);
+    const draft = await identifySingleProductFromImage('AIzaTest', 'DDDD', 'image/png', learned);
+    expect(draft.categoryId).toBe('mercearia');
+    expect(draft.unitPriceCentavos).toBe(340);
+    expect(draft.quantity).toBe(2);
+
+    await expect(
+      identifySingleProductFromImage('AIzaTest', '   ', 'image/jpeg'),
+    ).rejects.toThrow('Imagem inválida ou vazia');
   });
 });

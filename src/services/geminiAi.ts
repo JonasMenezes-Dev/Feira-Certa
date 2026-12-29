@@ -378,7 +378,7 @@ function extractCandidateText(responseJson: unknown): string {
 async function callGeminiJson(
   apiKey: string,
   parts: readonly GeminiPart[],
-  options?: { readonly maxOutputTokens?: number },
+  options?: { readonly maxOutputTokens?: number; readonly temperature?: number },
 ): Promise<unknown> {
   const trimmedKey = apiKey.trim();
   if (!trimmedKey) {
@@ -399,7 +399,7 @@ async function callGeminiJson(
     contents: [{ role: 'user', parts }],
     generationConfig: {
       responseMimeType: 'application/json',
-      temperature: 0.2,
+      temperature: options?.temperature ?? 0.2,
       ...(options?.maxOutputTokens ? { maxOutputTokens: options.maxOutputTokens } : {}),
     },
   };
@@ -651,5 +651,110 @@ export async function analyzeRaioXWithAi(
         ? tips
         : ['Compare o preço por quilo nos itens que mais pesaram nesta compra.'],
     nextMonthSuggestion,
+  };
+}
+
+export interface ExpressPhotoDraft {
+  name: string;
+  categoryId: CategoryId;
+  pricingType: 'unit' | 'weight';
+  quantity: number;
+  weightGrams: number | null;
+  unitPriceCentavos: Centavos | null;
+  detectedPriceFromTag: boolean;
+}
+
+export async function identifySingleProductFromImage(
+  apiKey: string,
+  base64Data: string,
+  mimeType: string,
+  learnedMap?: ReadonlyMap<string, CategoryId>,
+): Promise<ExpressPhotoDraft> {
+  const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/i, '').trim();
+  if (!cleanBase64) {
+    throw new Error('Imagem inválida ou vazia. Tire outra foto e tente novamente.');
+  }
+
+  const prompt = [
+    'Identifique 1 único produto de supermercado brasileiro nesta foto (embalagem ou etiqueta de preço da gôndola).',
+    `categoryId deve ser UM destes: ${VALID_CATEGORIES_LIST}.`,
+    'Responda ESTRITAMENTE em JSON válido:',
+    '{',
+    '  "name": "Nome curto limpo em pt-BR (ex.: Creme de leite, Patinho, Arroz 5kg)",',
+    '  "categoryId": "laticinios",',
+    '  "pricingType": "unit" ou "weight",',
+    '  "quantity": 1,',
+    '  "weightGrams": null ou inteiro em gramas (apenas se weight com peso visível),',
+    '  "unitPriceReais": null ou número decimal em reais (APENAS se houver preço visível na etiqueta; se weight, preço por kg),',
+    '  "detectedPriceFromTag": true se leu preço na etiqueta, false caso contrário',
+    '}',
+    'Regras: nome curto sem slogans; embalados usam "unit"; se não houver etiqueta de preço visível, use unitPriceReais null e detectedPriceFromTag false.',
+  ].join('\n');
+
+  const data = await callGeminiJson(
+    apiKey,
+    [
+      { text: prompt },
+      {
+        inlineData: {
+          mimeType: mimeType || 'image/jpeg',
+          data: cleanBase64,
+        },
+      },
+    ],
+    { temperature: 0.1, maxOutputTokens: 256 },
+  );
+
+  if (!isRecord(data)) {
+    throw new Error('Não foi possível identificar o produto nesta foto. Tente aproximar a câmera.');
+  }
+
+  const name = readNonEmptyString(data.name);
+  if (!name) {
+    throw new Error('Não foi possível identificar o nome do produto na foto. Tente novamente.');
+  }
+
+  const offlineClassification = classifyProduct(name, learnedMap);
+  let categoryId: CategoryId;
+  if (offlineClassification.source === 'learned') {
+    categoryId = offlineClassification.categoryId;
+  } else if (isCategoryId(data.categoryId) && data.categoryId !== 'outros') {
+    categoryId = data.categoryId;
+  } else {
+    categoryId = offlineClassification.categoryId;
+  }
+
+  const rawGrams = sanitizeWeightGrams(data.weightGrams);
+  const pricingType: 'unit' | 'weight' = data.pricingType === 'weight' ? 'weight' : 'unit';
+  const quantity = pricingType === 'weight' ? 1 : sanitizeQuantity(data.quantity);
+  const weightGrams = pricingType === 'weight' ? rawGrams : null;
+
+  let unitPriceCentavos =
+    sanitizePriceToCentavos(data.unitPriceReais) ??
+    sanitizePriceToCentavos(data.unitPrice);
+
+  if (
+    unitPriceCentavos === null &&
+    typeof data.unitPriceCentavos === 'number' &&
+    Number.isFinite(data.unitPriceCentavos) &&
+    data.unitPriceCentavos > 0
+  ) {
+    const centavos = Math.round(data.unitPriceCentavos);
+    if (Number.isSafeInteger(centavos) && centavos > 0) {
+      unitPriceCentavos = Math.min(centavos, MAX_UNIT_PRICE_CENTAVOS);
+    }
+  }
+
+  const detectedPriceFromTag =
+    unitPriceCentavos !== null && data.detectedPriceFromTag !== false;
+
+  return {
+    name,
+    categoryId,
+    pricingType,
+    quantity,
+    weightGrams,
+    unitPriceCentavos,
+    detectedPriceFromTag,
   };
 }

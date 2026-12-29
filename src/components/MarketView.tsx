@@ -1,32 +1,120 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
+  Calculator,
+  Camera,
   Check,
   ChevronDown,
   ClipboardList,
+  Loader2,
+  Mic,
   Plus,
   Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
+  Square,
   Sun,
   X,
 } from 'lucide-react';
 import { CATEGORIES, CATEGORY_MAP } from '../domain/categories';
 import { formatBRL } from '../domain/money';
-import type { BudgetStatus, CategoryId, ShoppingItem } from '../domain/types';
+import type {
+  BudgetStatus,
+  CategoryId,
+  PriceHistoryEntry,
+  ShoppingItem,
+} from '../domain/types';
+import { parseVoiceInput } from '../domain/voiceParser';
 import type { ActiveSessionData } from '../hooks/useSessionData';
+import { useVoiceInput } from '../hooks/useVoiceInput';
 import { useWakeLock } from '../hooks/useWakeLock';
+import {
+  getStoredGeminiKey,
+  identifySingleProductFromImage,
+} from '../services/geminiAi';
 import { toggleItemInCart, updateItem } from '../storage/sessionRepo';
 import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon } from './CategoryIcon';
 import { PasteListModal } from './PasteListModal';
-import { QuickEntrySheet } from './QuickEntrySheet';
+import {
+  QuickEntrySheet,
+  type QuickEntryDraft,
+  type QuickEntryMode,
+} from './QuickEntrySheet';
 import { RebalanceSheet } from './RebalanceSheet';
+
+const EXPRESS_PHOTO_MAX_SIDE = 960;
+const EXPRESS_PHOTO_JPEG_QUALITY = 0.78;
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Não foi possível ler a imagem selecionada.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('Erro ao ler a imagem.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () =>
+      reject(new Error('Formato de imagem não suportado pelo navegador.'));
+    img.src = src;
+  });
+}
+
+async function compressExpressPhoto(
+  file: File,
+): Promise<{ base64Data: string; mimeType: string }> {
+  const dataUrl = await readFileAsDataUrl(file);
+  const img = await loadImage(dataUrl);
+
+  const width = img.naturalWidth || img.width;
+  const height = img.naturalHeight || img.height;
+  const longestSide = Math.max(width, height);
+  const scale =
+    longestSide > EXPRESS_PHOTO_MAX_SIDE
+      ? EXPRESS_PHOTO_MAX_SIDE / longestSide
+      : 1;
+  const targetWidth = Math.max(1, Math.round(width * scale));
+  const targetHeight = Math.max(1, Math.round(height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return {
+      base64Data: dataUrl.replace(/^data:[^;]+;base64,/i, ''),
+      mimeType: file.type || 'image/jpeg',
+    };
+  }
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, targetWidth, targetHeight);
+  ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+  const compressedUrl = canvas.toDataURL('image/jpeg', EXPRESS_PHOTO_JPEG_QUALITY);
+  return {
+    base64Data: compressedUrl.replace(/^data:image\/jpeg;base64,/i, ''),
+    mimeType: 'image/jpeg',
+  };
+}
 
 interface MarketViewProps {
   readonly data: ActiveSessionData;
+  readonly priceHistory?: readonly PriceHistoryEntry[];
   readonly onGoToPlan: () => void;
   readonly onItemDeleted: (itemId: string, itemName: string) => void;
   readonly onOpenAi: (tab: AiTab) => void;
@@ -80,6 +168,7 @@ function formatItemMeasure(item: ShoppingItem): string {
 
 export function MarketView({
   data,
+  priceHistory = [],
   onGoToPlan,
   onItemDeleted,
   onOpenAi,
@@ -98,12 +187,153 @@ export function MarketView({
   const [sheetState, setSheetState] = useState<{
     open: boolean;
     item: ShoppingItem | null;
-  }>({ open: false, item: null });
+    mode: QuickEntryMode;
+    draft: QuickEntryDraft | null;
+  }>({ open: false, item: null, mode: 'product', draft: null });
   const [pasteModalOpen, setPasteModalOpen] = useState(false);
   const [rebalanceTarget, setRebalanceTarget] = useState<{
     categoryId: CategoryId;
     neededCentavos: number;
   } | null>(null);
+
+  // Toast amigável para captura por voz / foto express
+  const [captureToast, setCaptureToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showCaptureToast = useCallback((message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setCaptureToast(message);
+    toastTimerRef.current = window.setTimeout(() => {
+      setCaptureToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Captura por Voz (pt-BR)
+  const handleVoiceResult = useCallback(
+    (finalTranscript: string) => {
+      const parsed = parseVoiceInput(finalTranscript, data.learnedCategoriesMap);
+      if (!parsed) {
+        showCaptureToast(
+          'Não consegui entender o produto. Tente falar ex.: "2 creme de leite 3 e 40".',
+        );
+        return;
+      }
+      setSheetState({
+        open: true,
+        item: null,
+        mode: 'product',
+        draft: {
+          ...parsed,
+          sourceHint: 'voice',
+        },
+      });
+    },
+    [data.learnedCategoriesMap, showCaptureToast],
+  );
+
+  const voice = useVoiceInput({ onResult: handleVoiceResult });
+
+  useEffect(() => {
+    if (voice.error) {
+      showCaptureToast(voice.error);
+    }
+  }, [voice.error, showCaptureToast]);
+
+  const triggerVoiceCapture = useCallback(() => {
+    if (!voice.isSupported) {
+      showCaptureToast(
+        'Seu navegador não suporta ditado por voz. Tente usar o Chrome ou Safari.',
+      );
+      return;
+    }
+    if (voice.isListening) {
+      voice.stopListening();
+      return;
+    }
+    setSheetState((prev) => (prev.open ? { ...prev, open: false } : prev));
+    voice.startListening();
+  }, [voice, showCaptureToast]);
+
+  // Captura por Foto Express (1 produto)
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const [isIdentifyingPhoto, setIsIdentifyingPhoto] = useState(false);
+
+  const triggerPhotoCapture = useCallback(() => {
+    const apiKey = getStoredGeminiKey();
+    if (!apiKey) {
+      setSheetState((prev) => (prev.open ? { ...prev, open: false } : prev));
+      showCaptureToast(
+        'Configure sua chave gratuita do Gemini para usar a Foto Express.',
+      );
+      onOpenAi('settings');
+      return;
+    }
+    setSheetState((prev) => (prev.open ? { ...prev, open: false } : prev));
+    photoInputRef.current?.click();
+  }, [onOpenAi, showCaptureToast]);
+
+  const handleExpressPhotoSelected = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const apiKey = getStoredGeminiKey();
+    if (!apiKey) {
+      showCaptureToast(
+        'Configure sua chave gratuita do Gemini para usar a Foto Express.',
+      );
+      onOpenAi('settings');
+      return;
+    }
+
+    setIsIdentifyingPhoto(true);
+    try {
+      const { base64Data, mimeType } = await compressExpressPhoto(file);
+      const draft = await identifySingleProductFromImage(
+        apiKey,
+        base64Data,
+        mimeType,
+        data.learnedCategoriesMap,
+      );
+      setSheetState({
+        open: true,
+        item: null,
+        mode: 'product',
+        draft: {
+          name: draft.name,
+          categoryId: draft.categoryId,
+          pricingType: draft.pricingType,
+          quantity: draft.quantity,
+          weightGrams: draft.weightGrams,
+          unitPriceCentavos: draft.unitPriceCentavos,
+          scaleLabelTotalCentavos: null,
+          sourceHint: 'photo',
+          detectedPriceFromTag: draft.detectedPriceFromTag,
+        },
+      });
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível identificar o produto pela foto.';
+      showCaptureToast(msg);
+    } finally {
+      setIsIdentifyingPhoto(false);
+    }
+  };
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -553,7 +783,14 @@ export function MarketView({
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setSheetState({ open: true, item: null })}
+                onClick={() =>
+                  setSheetState({
+                    open: true,
+                    item: null,
+                    mode: 'product',
+                    draft: null,
+                  })
+                }
                 className="min-h-12 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-5 text-sm font-semibold text-[var(--espresso)]"
               >
                 + Novo item
@@ -611,7 +848,12 @@ export function MarketView({
                         if (item.totalCentavos > 0) {
                           void toggleItemInCart(item.id);
                         } else {
-                          setSheetState({ open: true, item });
+                          setSheetState({
+                            open: true,
+                            item,
+                            mode: 'product',
+                            draft: null,
+                          });
                         }
                       }}
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-transparent transition-colors hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60"
@@ -621,7 +863,14 @@ export function MarketView({
 
                     <button
                       type="button"
-                      onClick={() => setSheetState({ open: true, item })}
+                      onClick={() =>
+                        setSheetState({
+                          open: true,
+                          item,
+                          mode: 'product',
+                          draft: null,
+                        })
+                      }
                       className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-left"
                     >
                       <div className="min-w-0 space-y-1">
@@ -714,7 +963,14 @@ export function MarketView({
 
                         <button
                           type="button"
-                          onClick={() => setSheetState({ open: true, item })}
+                          onClick={() =>
+                            setSheetState({
+                              open: true,
+                              item,
+                              mode: 'product',
+                              draft: null,
+                            })
+                          }
                           className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-left"
                         >
                           <div className="min-w-0 space-y-1">
@@ -776,7 +1032,14 @@ export function MarketView({
                     >
                       <button
                         type="button"
-                        onClick={() => setSheetState({ open: true, item })}
+                        onClick={() =>
+                          setSheetState({
+                            open: true,
+                            item,
+                            mode: 'product',
+                            draft: null,
+                          })
+                        }
                         className="min-w-0 flex-1 space-y-0.5 text-left"
                       >
                         <div className="truncate text-sm text-[var(--ink-apoio)]">
@@ -803,17 +1066,176 @@ export function MarketView({
         )}
       </div>
 
-      {/* Botão flutuante "+ Novo item" em Espresso & Dourado */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.8rem+var(--safe-bottom))] z-30 mx-auto flex max-w-[430px] justify-end px-5">
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.93 }}
-          onClick={() => setSheetState({ open: true, item: null })}
-          className="pointer-events-auto flex min-h-13 items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[var(--espresso)] px-5 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero active:bg-[var(--espresso-soft)]"
-        >
-          <Plus size={20} className="text-[var(--gold-bright)]" />
-          <span>Novo item</span>
-        </motion.button>
+      {/* Input oculto de câmera para Foto Express */}
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={(e) => void handleExpressPhotoSelected(e)}
+        className="hidden"
+      />
+
+      {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(9.75rem+var(--safe-bottom))] z-30 mx-auto max-w-[430px] px-4 space-y-2">
+        <AnimatePresence>
+          {voice.isListening && (
+            <motion.div
+              key="voice-banner"
+              role="status"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="relative flex h-3 w-3 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gold-bright)] opacity-75" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-[var(--gold-bright)]" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[var(--gold-bright)]">
+                    Ouvindo… fale ex.: &apos;2 creme de leite 3 e 40&apos;
+                  </p>
+                  {voice.transcript && (
+                    <p className="mt-0.5 truncate text-xs text-[var(--ink-sobre-escuro)]/90">
+                      &ldquo;{voice.transcript}&rdquo;
+                    </p>
+                  )}
+                </div>
+              </div>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={voice.stopListening}
+                className="flex min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--gold)]/20 px-3 text-xs font-semibold text-[var(--gold-bright)]"
+              >
+                <Square size={11} className="fill-current" />
+                <span>Parar</span>
+              </motion.button>
+            </motion.div>
+          )}
+
+          {isIdentifyingPhoto && (
+            <motion.div
+              key="photo-loading"
+              role="status"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+            >
+              <Loader2
+                size={18}
+                className="shrink-0 animate-spin text-[var(--gold-bright)]"
+              />
+              <span>Identificando produto...</span>
+            </motion.div>
+          )}
+
+          {captureToast && !voice.isListening && !isIdentifyingPhoto && (
+            <motion.div
+              key="capture-toast"
+              role="status"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              className="pointer-events-auto flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-4 py-3 text-xs font-medium text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+            >
+              <span className="leading-relaxed">{captureToast}</span>
+              <button
+                type="button"
+                onClick={() => setCaptureToast(null)}
+                aria-label="Fechar aviso"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--gold-bright)]/80 hover:bg-white/10"
+              >
+                <X size={15} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Barra Flutuante de Captura Rápida (Zona do Polegar — Empório Aconchegante) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.6rem+var(--safe-bottom))] z-30 mx-auto max-w-[430px] px-4">
+        <div className="pointer-events-auto flex items-center gap-1.5 rounded-3xl border border-[#DFCEBA]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.95 }}
+            onClick={() =>
+              setSheetState({
+                open: true,
+                item: null,
+                mode: 'product',
+                draft: null,
+              })
+            }
+            className="flex min-h-[50px] flex-[1.3] items-center justify-center gap-1.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-3.5 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
+          >
+            <Plus size={18} className="shrink-0 text-[var(--gold-bright)]" />
+            <span>Item</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={triggerVoiceCapture}
+            aria-label="Adicionar item por voz"
+            aria-pressed={voice.isListening}
+            className={`flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border px-1.5 text-[11px] font-semibold transition-colors ${
+              voice.isListening
+                ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
+                : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] active:bg-[var(--surface-secundaria)]'
+            }`}
+          >
+            <Mic
+              size={17}
+              className={
+                voice.isListening
+                  ? 'text-[var(--gold-bright)]'
+                  : 'text-[var(--gold)]'
+              }
+            />
+            <span>Voz</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            disabled={isIdentifyingPhoto}
+            onClick={triggerPhotoCapture}
+            aria-label="Identificar produto por foto"
+            className="flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1.5 text-[11px] font-semibold text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+          >
+            {isIdentifyingPhoto ? (
+              <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
+            ) : (
+              <Camera size={17} className="text-[var(--gold)]" />
+            )}
+            <span>Foto</span>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() =>
+              setSheetState({
+                open: true,
+                item: null,
+                mode: 'quick_value',
+                draft: null,
+              })
+            }
+            aria-label="Lançamento rápido só valor"
+            className="flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 text-[11px] font-semibold text-[var(--espresso)] transition-colors active:bg-[var(--gold)]/25"
+          >
+            <Calculator size={17} className="text-[var(--gold)]" />
+            <span>R$ Rápido</span>
+          </motion.button>
+        </div>
       </div>
 
       {/* Drawer animado de Filtro de Categorias */}
@@ -982,8 +1404,20 @@ export function MarketView({
               selectedCategory === 'all' ? 'mercearia' : selectedCategory
             }
             learnedCategoriesMap={data.learnedCategoriesMap}
+            priceHistory={priceHistory}
+            initialMode={sheetState.mode}
+            initialDraft={sheetState.draft}
+            onTriggerVoice={triggerVoiceCapture}
+            onTriggerPhoto={triggerPhotoCapture}
             categoryStats={categoryStats}
-            onClose={() => setSheetState({ open: false, item: null })}
+            onClose={() =>
+              setSheetState({
+                open: false,
+                item: null,
+                mode: 'product',
+                draft: null,
+              })
+            }
             onDeleted={onItemDeleted}
           />
         )}
