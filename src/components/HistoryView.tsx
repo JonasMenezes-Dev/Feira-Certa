@@ -22,7 +22,7 @@ import {
   type ProductPriceComparison,
 } from '../domain/priceHistory';
 import { usePriceHistory } from '../hooks/usePriceHistory';
-import { CategoryIcon } from './CategoryIcon';
+import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
 
 export interface HistoryViewProps {
   onGoToRaioX: () => void;
@@ -93,13 +93,13 @@ export function HistoryView({
         <img
           src={`${import.meta.env.BASE_URL}logo.png`}
           alt="Feira Certa"
-          className="h-11 w-11 shrink-0 rounded-2xl border border-[#DFCEBA] bg-[#FCF7F0] object-cover shadow-warm-sm"
+          className="h-11 w-11 shrink-0 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] object-cover shadow-warm-sm"
         />
         <div className="min-w-0 space-y-0.5">
-          <h1 className="font-display text-2xl font-bold tracking-normal text-[#24160E]">
+          <h1 className="font-display text-2xl font-bold tracking-normal text-[var(--ink-cupom)]">
             Histórico &amp; Preços
           </h1>
-          <p className="text-sm leading-relaxed text-[#6E523F]">
+          <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">
             Evolução das compras e inflação pessoal
           </p>
         </div>
@@ -107,22 +107,22 @@ export function HistoryView({
 
       {isLoading ? (
         <div className="space-y-4">
-          <div className="h-44 animate-pulse rounded-3xl bg-[#ECE0D1]/75" />
-          <div className="h-28 animate-pulse rounded-3xl bg-[#ECE0D1]/60" />
+          <div className="h-44 animate-pulse rounded-3xl bg-[var(--surface-secundaria)]/75" />
+          <div className="h-28 animate-pulse rounded-3xl bg-[var(--surface-secundaria)]/60" />
         </div>
       ) : isCompletelyEmpty ? (
         /* Estado vazio acolhedor */
-        <section className="rounded-3xl border border-[#DFCEBA] bg-[#FCF7F0] p-6 text-center shadow-warm-sm space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5E6C8] text-[#C89236] shadow-warm-sm">
+        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-6 text-center shadow-warm-sm space-y-5">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
             <CalendarRange size={26} />
           </div>
 
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold text-[#24160E]">
+            <h2 className="font-display text-xl font-bold text-[var(--ink-cupom)]">
               Seu histórico começa na primeira compra
             </h2>
-            <p className="mx-auto max-w-sm text-sm leading-relaxed text-[#6E523F]">
-              Ao clicar em <strong className="text-[#24160E]">Encerrar compra</strong> no
+            <p className="mx-auto max-w-sm text-sm leading-relaxed text-[var(--ink-apoio)]">
+              Ao clicar em <strong className="text-[var(--ink-cupom)]">Encerrar compra</strong> no
               Raio-X, o Feira Certa grava automaticamente os preços pagos para comparar no
               mês seguinte.
             </p>
@@ -133,9 +133,9 @@ export function HistoryView({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={onGoToRaioX}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#2B1B12] px-6 font-semibold text-[#FAF3E8] shadow-warm-md"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] border border-[var(--gold)]/25 px-6 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md"
             >
-              <Receipt size={18} />
+              <Receipt size={18} className="text-[var(--gold-bright)]" />
               <span>Ver Raio-X atual</span>
             </motion.button>
 
@@ -143,7 +143,7 @@ export function HistoryView({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={onGoToPlan}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#DFCEBA] bg-[#F4EBE0] px-5 font-semibold text-[#2B1B12]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-5 font-semibold text-[var(--ink-cupom)]"
             >
               <span>Planejar compra</span>
             </motion.button>
@@ -154,35 +154,35 @@ export function HistoryView({
           {/* BLOCO 1 — EVOLUÇÃO DAS COMPRAS (MÊS A MÊS) */}
           <section className="space-y-4 md:col-span-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-[#24160E]">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
                 Evolução das Compras
               </h2>
               {monthly.length > 0 && (
-                <span className="rounded-full bg-[#ECE0D1] px-3 py-1 text-xs font-semibold text-[#6E523F] tabular-nums">
+                <span className="rounded-full bg-[var(--surface-secundaria)] px-3 py-1 text-xs font-semibold text-[var(--ink-apoio)] tabular-nums">
                   {monthly.length} {monthly.length === 1 ? 'compra' : 'compras'}
                 </span>
               )}
             </div>
 
             {/* Cartão-resumo Hero Espresso + Dourado */}
-            <div className="hero-espresso rounded-3xl border border-[#E2B35B]/25 p-5 shadow-warm-hero space-y-4">
+            <div className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 shadow-warm-hero space-y-4">
               {latestMonth && previousMonth ? (
                 <>
                   <div className="flex items-start justify-between gap-3.5">
                     <div className="space-y-1">
-                      <div className="text-xs font-medium text-[#FAF3E8]/70">
+                      <div className="text-xs font-medium text-[var(--ink-sobre-escuro)]/70">
                         Última compra · {formatMonthKeyPtBr(latestMonth.monthKey)}
                       </div>
-                      <div className="font-display text-3xl font-bold tabular-nums text-[#FAF3E8]">
+                      <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
                         {formatBRL(latestMonth.spentCentavos)}
                       </div>
                     </div>
 
                     <div className="text-right space-y-1 tabular-nums">
-                      <div className="text-xs font-medium text-[#FAF3E8]/70">
+                      <div className="text-xs font-medium text-[var(--ink-sobre-escuro)]/70">
                         Compra anterior
                       </div>
-                      <div className="font-display text-lg font-semibold text-[#E2B35B]">
+                      <div className="font-display text-lg font-semibold text-[var(--gold-bright)]">
                         {formatBRL(previousMonth.spentCentavos)}
                       </div>
                     </div>
@@ -194,10 +194,10 @@ export function HistoryView({
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
                           latestMonth.deltaFromPrevBps > 0
-                            ? 'bg-[#F9E4E2] text-[#A82E26]'
+                            ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
                             : latestMonth.deltaFromPrevBps < 0
-                              ? 'bg-[#E4F0E8] text-[#2E6B47]'
-                              : 'bg-[#FAF3E8]/15 text-[#FAF3E8]'
+                              ? 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
+                              : 'bg-[var(--ink-sobre-escuro)]/15 text-[var(--ink-sobre-escuro)]'
                         }`}
                       >
                         {latestMonth.deltaFromPrevBps > 0 ? (
@@ -211,7 +211,7 @@ export function HistoryView({
                       </span>
                     )}
 
-                    <p className="text-sm leading-relaxed text-[#FAF3E8]/90">
+                    <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/90">
                       {latestMonth.deltaFromPrevCentavos === null ||
                       latestMonth.deltaFromPrevCentavos === 0
                         ? `Mesmo valor gasto que em ${formatMonthKeyPtBr(previousMonth.monthKey)}.`
@@ -225,34 +225,34 @@ export function HistoryView({
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3.5">
                     <div className="space-y-1">
-                      <div className="text-xs font-medium text-[#FAF3E8]/70">
+                      <div className="text-xs font-medium text-[var(--ink-sobre-escuro)]/70">
                         Primeira compra · {formatMonthKeyPtBr(latestMonth.monthKey)}
                       </div>
-                      <div className="font-display text-3xl font-bold tabular-nums text-[#FAF3E8]">
+                      <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
                         {formatBRL(latestMonth.spentCentavos)}
                       </div>
                     </div>
-                    <span className="rounded-full border border-[#E2B35B]/35 bg-[#E2B35B]/15 px-3 py-1 text-xs font-semibold text-[#E2B35B]">
+                    <span className="rounded-full border border-[var(--gold-bright)]/35 bg-[var(--gold-bright)]/15 px-3 py-1 text-xs font-semibold text-[var(--gold-bright)]">
                       Base criada
                     </span>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#FAF3E8]/85">
+                  <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/85">
                     Excelente começo! Quando você encerrar a próxima compra no Raio-X, a
                     comparação mês a mês aparece aqui automaticamente.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="text-sm font-semibold text-[#E2B35B]">
+                  <div className="text-sm font-semibold text-[var(--gold-bright)]">
                     Nenhuma compra encerrada ainda
                   </div>
-                  <p className="text-sm leading-relaxed text-[#FAF3E8]/85">
+                  <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/85">
                     Encerre sua compra no Raio-X para acompanhar a evolução mês a mês.
                   </p>
                   <button
                     type="button"
                     onClick={onGoToRaioX}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#E2B35B] px-4 text-xs font-bold text-[#2B1B12]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[var(--gold)] px-4 text-xs font-bold text-[var(--espresso)]"
                   >
                     <span>Ver Raio-X atual</span>
                     <ArrowRight size={14} />
@@ -279,21 +279,21 @@ export function HistoryView({
                   return (
                     <div
                       key={entry.sessionId}
-                      className="rounded-3xl border border-[#DFCEBA] bg-[#FCF7F0] p-5 shadow-warm-sm space-y-3.5"
+                      className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3.5"
                     >
                       <div className="flex items-start justify-between gap-3.5">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-[#ECE0D1] px-2.5 py-0.5 text-xs font-semibold text-[#6E523F]">
+                            <span className="rounded-full bg-[var(--surface-secundaria)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-apoio)]">
                               {formatMonthKeyPtBr(entry.monthKey)}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-xs text-[#6E523F]">
+                            <span className="inline-flex items-center gap-1 text-xs text-[var(--ink-apoio)]">
                               <Users size={13} />
                               {entry.householdSize}{' '}
                               {entry.householdSize === 1 ? 'pessoa' : 'pessoas'}
                             </span>
                           </div>
-                          <h3 className="truncate font-display text-base font-bold text-[#24160E]">
+                          <h3 className="truncate font-display text-base font-bold text-[var(--ink-cupom)]">
                             {entry.title}
                           </h3>
                         </div>
@@ -302,10 +302,10 @@ export function HistoryView({
                           <span
                             className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
                               entry.deltaFromPrevBps > 0
-                                ? 'bg-[#F9E4E2] text-[#A82E26]'
+                                ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
                                 : entry.deltaFromPrevBps < 0
-                                  ? 'bg-[#E4F0E8] text-[#2E6B47]'
-                                  : 'bg-[#ECE0D1] text-[#6E523F]'
+                                  ? 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
+                                  : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                             }`}
                           >
                             {entry.deltaFromPrevBps > 0 ? (
@@ -316,7 +316,7 @@ export function HistoryView({
                             {formatDeltaBps(entry.deltaFromPrevBps)}
                           </span>
                         ) : (
-                          <span className="shrink-0 rounded-full bg-[#ECE0D1] px-2.5 py-1 text-xs font-semibold text-[#6E523F]">
+                          <span className="shrink-0 rounded-full bg-[var(--surface-secundaria)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-apoio)]">
                             1ª compra
                           </span>
                         )}
@@ -324,12 +324,12 @@ export function HistoryView({
 
                       {/* Barra animada */}
                       <div className="space-y-2">
-                        <div className="h-3 w-full overflow-hidden rounded-full bg-[#ECE0D1]">
+                        <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--surface-secundaria)]">
                           <motion.div
                             className={`h-full rounded-full ${
                               isOverBudget
-                                ? 'bg-[#A82E26]'
-                                : 'bg-gradient-to-r from-[#2B1B12] to-[#C89236]'
+                                ? 'bg-[var(--status-estouro)]'
+                                : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
                             }`}
                             initial={{ width: 0 }}
                             animate={{ width: `${spentWidthPct}%` }}
@@ -342,14 +342,14 @@ export function HistoryView({
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-                          <span className="font-bold text-[#24160E]">
+                          <span className="font-bold text-[var(--ink-cupom)]">
                             Gasto: {formatBRL(entry.spentCentavos)}
                           </span>
                           <span
                             className={
                               isOverBudget
-                                ? 'font-semibold text-[#A82E26]'
-                                : 'text-[#6E523F]'
+                                ? 'font-semibold text-[var(--status-estouro)]'
+                                : 'text-[var(--ink-apoio)]'
                             }
                           >
                             Meta: {formatBRL(entry.budgetCentavos)}
@@ -366,11 +366,11 @@ export function HistoryView({
           {/* BLOCO 2 — INFLAÇÃO PESSOAL DOS PRODUTOS */}
           <section className="space-y-4 pt-1 md:pt-0 md:col-span-7">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-[#24160E]">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
                 Inflação Pessoal dos Produtos
               </h2>
               {summary.trackedProducts > 0 && (
-                <span className="rounded-full bg-[#ECE0D1] px-3 py-1 text-xs font-semibold text-[#6E523F] tabular-nums">
+                <span className="rounded-full bg-[var(--surface-secundaria)] px-3 py-1 text-xs font-semibold text-[var(--ink-apoio)] tabular-nums">
                   {summary.trackedProducts}{' '}
                   {summary.trackedProducts === 1 ? 'produto' : 'produtos'}
                 </span>
@@ -378,10 +378,10 @@ export function HistoryView({
             </div>
 
             {/* Mini-resumo em linguagem humana */}
-            <div className="rounded-3xl border border-[#DFCEBA] bg-[#FCF7F0] p-5 shadow-warm-sm space-y-3">
+            <div className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3">
               {summary.repeatedProducts > 0 ? (
                 <div className="flex items-start justify-between gap-3.5">
-                  <p className="text-sm leading-relaxed text-[#24160E]">
+                  <p className="text-sm leading-relaxed text-[var(--ink-cupom)]">
                     Dos{' '}
                     <strong className="font-bold tabular-nums">
                       {summary.repeatedProducts}
@@ -390,12 +390,12 @@ export function HistoryView({
                       ? 'produto repetido'
                       : 'produtos repetidos'}
                     ,{' '}
-                    <strong className="font-bold text-[#A82E26] tabular-nums">
+                    <strong className="font-bold text-[var(--status-estouro)] tabular-nums">
                       {summary.wentUpCount}{' '}
                       {summary.wentUpCount === 1 ? 'subiu' : 'subiram'}
                     </strong>{' '}
                     e{' '}
-                    <strong className="font-bold text-[#2E6B47] tabular-nums">
+                    <strong className="font-bold text-[var(--status-saudavel)] tabular-nums">
                       {summary.wentDownCount}{' '}
                       {summary.wentDownCount === 1 ? 'baixou' : 'baixaram'}
                     </strong>
@@ -410,10 +410,10 @@ export function HistoryView({
                     <span
                       className={`shrink-0 rounded-2xl px-3 py-1.5 text-xs font-bold tabular-nums ${
                         summary.averageDeltaBps > 0
-                          ? 'bg-[#F9E4E2] text-[#A82E26]'
+                          ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
                           : summary.averageDeltaBps < 0
-                            ? 'bg-[#E4F0E8] text-[#2E6B47]'
-                            : 'bg-[#ECE0D1] text-[#6E523F]'
+                            ? 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
+                            : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                       }`}
                     >
                       Média {formatDeltaBps(summary.averageDeltaBps)}
@@ -422,10 +422,10 @@ export function HistoryView({
                 </div>
               ) : (
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5E6C8] text-[#C89236]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                     <Sparkles size={18} />
                   </div>
-                  <p className="text-sm leading-relaxed text-[#6E523F]">
+                  <p className="text-sm leading-relaxed text-[var(--ink-apoio)]">
                     {summary.trackedProducts > 0
                       ? `Você já tem ${summary.trackedProducts} ${
                           summary.trackedProducts === 1
@@ -464,16 +464,16 @@ export function HistoryView({
                           onClick={() => setFilter(chip.id)}
                           className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
                             active
-                              ? 'bg-[#2B1B12] text-[#FAF3E8] shadow-warm-sm'
-                              : 'border border-[#DFCEBA] bg-[#FCF7F0] text-[#6E523F]'
+                              ? 'bg-[var(--espresso)] border border-[var(--gold)]/30 text-[var(--ink-sobre-escuro)] shadow-warm-sm'
+                              : 'border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-apoio)]'
                           }`}
                         >
                           <span>{chip.label}</span>
                           <span
                             className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                               active
-                                ? 'bg-[#E2B35B]/20 text-[#E2B35B]'
-                                : 'bg-[#ECE0D1] text-[#6E523F]'
+                                ? 'bg-[var(--gold-bright)]/20 text-[var(--gold-bright)]'
+                                : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                             }`}
                           >
                             {chip.count}
@@ -486,7 +486,7 @@ export function HistoryView({
                   <div className="relative">
                     <Search
                       size={18}
-                      className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#6E523F]"
+                      className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[var(--ink-apoio)]"
                       aria-hidden="true"
                     />
                     <input
@@ -495,14 +495,14 @@ export function HistoryView({
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Buscar produto ou corredor..."
                       aria-label="Buscar produto no histórico"
-                      className="min-h-12 w-full rounded-2xl border border-[#DFCEBA] bg-[#FCF7F0] py-3 pr-11 pl-11 text-sm text-[#24160E] placeholder:text-[#6E523F]/70 shadow-warm-sm focus:border-[#C89236] focus:outline-none"
+                      className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] py-3 pr-11 pl-11 text-sm text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)]/70 shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
                     />
                     {searchQuery.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Limpar busca"
-                        className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#6E523F] hover:bg-[#ECE0D1]"
+                        className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
                       >
                         <X size={16} />
                       </button>
@@ -512,7 +512,7 @@ export function HistoryView({
 
                 {/* Cards bem espaçados por produto */}
                 {filteredProducts.length === 0 ? (
-                  <div className="rounded-3xl border border-[#DFCEBA] bg-[#FCF7F0] p-6 text-center text-sm text-[#6E523F] shadow-warm-sm">
+                  <div className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-6 text-center text-sm text-[var(--ink-apoio)] shadow-warm-sm">
                     Nenhum produto encontrado com esse filtro.
                   </div>
                 ) : (
@@ -542,42 +542,42 @@ function ProductPriceCard({
     if (item.previousPriceCentavos === null || item.deltaBps === null) {
       return {
         label: '1º registro',
-        className: 'bg-[#ECE0D1] text-[#6E523F]',
+        className: 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]',
       };
     }
     if (item.deltaCentavos !== null && item.deltaCentavos > 0) {
       return {
         label: formatDeltaBps(item.deltaBps),
-        className: 'bg-[#F9E4E2] text-[#A82E26]',
+        className: 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]',
       };
     }
     if (item.deltaCentavos !== null && item.deltaCentavos < 0) {
       return {
         label: formatDeltaBps(item.deltaBps),
-        className: 'bg-[#E4F0E8] text-[#2E6B47]',
+        className: 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]',
       };
     }
     return {
       label: 'Estável',
-      className: 'bg-[#ECE0D1] text-[#6E523F]',
+      className: 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]',
     };
   })();
 
   return (
-    <article className="rounded-3xl border border-[#DFCEBA] bg-[#FCF7F0] p-5 shadow-warm-sm space-y-3.5">
+    <article className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3.5">
       <div className="flex items-start justify-between gap-3.5">
         <div className="flex min-w-0 items-center gap-3">
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
-            style={{ backgroundColor: category.bgColor }}
+            style={{ backgroundColor: getCategoryBgVar(item.categoryId) }}
           >
             <CategoryIcon categoryId={item.categoryId} size={18} />
           </div>
           <div className="min-w-0">
-            <h3 className="truncate font-display text-base font-bold text-[#24160E]">
+            <h3 className="truncate font-display text-base font-bold text-[var(--ink-cupom)]">
               {item.displayName}
             </h3>
-            <p className="text-xs text-[#6E523F]">{category.shortName}</p>
+            <p className="text-xs text-[var(--ink-apoio)]">{category.shortName}</p>
           </div>
         </div>
 
@@ -589,25 +589,25 @@ function ProductPriceCard({
       </div>
 
       {/* Preço anterior -> Preço atual */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F4EBE0]/80 px-4 py-3 tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--bg-gondola)]/80 px-4 py-3 tabular-nums">
         {item.previousPriceCentavos !== null ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-[#6E523F] line-through decoration-[#6E523F]/45">
+            <span className="text-[var(--ink-apoio)] line-through decoration-[var(--ink-apoio)]/45">
               {formatUnitPrice(item.previousPriceCentavos, item.pricingType)}
             </span>
-            <ArrowRight size={14} className="text-[#6E523F]" aria-hidden="true" />
-            <span className="font-bold text-[#24160E]">
+            <ArrowRight size={14} className="text-[var(--ink-apoio)]" aria-hidden="true" />
+            <span className="font-bold text-[var(--ink-cupom)]">
               {formatUnitPrice(item.latestPriceCentavos, item.pricingType)}
             </span>
           </div>
         ) : (
-          <div className="text-sm font-bold text-[#24160E]">
+          <div className="text-sm font-bold text-[var(--ink-cupom)]">
             {formatUnitPrice(item.latestPriceCentavos, item.pricingType)}
           </div>
         )}
 
         {item.occurrences >= 2 && (
-          <span className="text-xs text-[#6E523F]">
+          <span className="text-xs text-[var(--ink-apoio)]">
             {item.occurrences} registros
           </span>
         )}

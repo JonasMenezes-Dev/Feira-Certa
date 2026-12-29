@@ -138,7 +138,7 @@ export function PasteListModal({
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 px-5 sm:px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)]/80 px-5 sm:px-6 py-4">
           <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
             Colar lista do WhatsApp
           </h2>
@@ -158,7 +158,7 @@ export function PasteListModal({
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={() => void handlePasteFromClipboard()}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
           >
             <ClipboardPaste size={18} className="text-[var(--gold)]" />
             <span>Colar da área de transferência</span>
@@ -178,7 +178,7 @@ export function PasteListModal({
             placeholder={
               'Ex.:\n2x creme de leite\n1,5kg patinho\n- arroz 5kg (2)\n3 detergente\nleite integral 5,50'
             }
-            className="w-full rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] p-4 text-base text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
+            className="w-full rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] p-4 text-base text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
           />
 
           {duplicateCount > 0 && (
@@ -194,7 +194,7 @@ export function PasteListModal({
                   className={`min-h-8 rounded-xl px-2.5 font-semibold ${
                     duplicateStrategy === 'sum'
                       ? 'bg-[var(--status-atencao)] text-white'
-                      : 'bg-white/75 text-[var(--status-atencao)]'
+                      : 'bg-[var(--surface-folha)] text-[var(--status-atencao)]'
                   }`}
                 >
                   Somar
@@ -205,7 +205,7 @@ export function PasteListModal({
                   className={`min-h-8 rounded-xl px-2.5 font-semibold ${
                     duplicateStrategy === 'skip'
                       ? 'bg-[var(--status-atencao)] text-white'
-                      : 'bg-white/75 text-[var(--status-atencao)]'
+                      : 'bg-[var(--surface-folha)] text-[var(--status-atencao)]'
                   }`}
                 >
                   Ignorar
@@ -224,7 +224,7 @@ export function PasteListModal({
                 </span>
                 <span>Toque na categoria para trocar</span>
               </div>
-              <ul className="divide-y divide-[#DFCEBA]/65 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden">
+              <ul className="divide-y divide-[var(--border-etiqueta)]/65 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden">
                 {resolvedItems.map((item, idx) => {
                   const meta = CATEGORY_MAP[item.categoryId];
                   const measure =
@@ -280,7 +280,7 @@ export function PasteListModal({
         </div>
 
         {/* Rodapé */}
-        <div className="border-t border-[#DFCEBA]/80 px-5 sm:px-6 pt-4 pb-2">
+        <div className="border-t border-[var(--border-etiqueta)]/80 px-5 sm:px-6 pt-4 pb-2">
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}

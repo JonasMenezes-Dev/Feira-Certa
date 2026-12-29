@@ -642,7 +642,7 @@ export function QuickEntrySheet({
         className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-2 shadow-warm-hero"
       >
         {/* Cabeçalho */}
-        <div className="sticky top-0 z-10 border-b border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-4 pb-3.5 space-y-3">
+        <div className="sticky top-0 z-10 border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-4 pb-3.5 space-y-3">
           <div className="mx-auto mb-0.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
           {/* Barra superior: Toggle Produto | Só valor + atalhos discretos + Fechar */}
@@ -704,7 +704,7 @@ export function QuickEntrySheet({
                     onClick={onTriggerBarcode}
                     aria-label="Ler código de barras"
                     title="Ler código de barras"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] hover:border-[var(--gold)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] hover:border-[var(--gold)]"
                   >
                     <ScanBarcode size={16} className="text-[var(--gold)]" />
                   </motion.button>
@@ -716,7 +716,7 @@ export function QuickEntrySheet({
                     onClick={onTriggerVoice}
                     aria-label="Falar item por voz"
                     title="Ditar item por voz"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] hover:border-[var(--gold)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] hover:border-[var(--gold)]"
                   >
                     <Mic size={16} className="text-[var(--gold)]" />
                   </motion.button>
@@ -728,7 +728,7 @@ export function QuickEntrySheet({
                     onClick={onTriggerPhoto}
                     aria-label="Identificar produto por foto"
                     title="Foto Express"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] hover:border-[var(--gold)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] hover:border-[var(--gold)]"
                   >
                     <Camera size={16} className="text-[var(--gold)]" />
                   </motion.button>
@@ -765,7 +765,7 @@ export function QuickEntrySheet({
                       (initialDraft.sourceHint === 'barcode' &&
                         initialDraft.barcodeFound === false))
                   }
-                  className="min-h-12 flex-1 rounded-xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-4 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
+                  className="min-h-12 flex-1 rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-4 font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
                 />
                 {isEditing && (
                   <button
@@ -792,7 +792,7 @@ export function QuickEntrySheet({
                     <div
                       role="listbox"
                       aria-label="Sugestões de produtos"
-                      className="divide-y divide-[#DFCEBA]/60 overflow-hidden rounded-2xl border border-[var(--gold)]/35 bg-[var(--bg-gondola)] shadow-warm-sm"
+                      className="divide-y divide-[var(--border-etiqueta)]/60 overflow-hidden rounded-2xl border border-[var(--gold)]/35 bg-[var(--bg-gondola)] shadow-warm-sm"
                     >
                       {suggestions.map((suggestion) => (
                         <motion.button
@@ -816,7 +816,7 @@ export function QuickEntrySheet({
                             </span>
                           </span>
                           {suggestion.lastPriceCentavos !== null && (
-                            <span className="shrink-0 rounded-lg bg-[var(--gold-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--espresso)]">
+                            <span className="shrink-0 rounded-lg bg-[var(--gold-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--gold-soft-ink)]">
                               último {formatBRL(suggestion.lastPriceCentavos)}
                             </span>
                           )}
@@ -837,7 +837,7 @@ export function QuickEntrySheet({
                     className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
                       contextBanner.tone === 'detected'
                         ? 'border-[var(--status-saudavel)]/25 bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
-                        : 'border-[var(--gold)]/45 bg-[var(--gold-soft)] text-[var(--espresso)]'
+                        : 'border-[var(--gold)]/45 bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                     }`}
                   >
                     <contextBanner.icon
@@ -855,7 +855,7 @@ export function QuickEntrySheet({
 
               {/* Pílula discreta de auto-categorização + Trocar sob demanda */}
               <div className="flex items-center justify-between gap-2.5">
-                <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]">
+                <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]">
                   <CategoryIcon categoryId={productCategoryId} size={14} />
                   <span className="truncate font-semibold">
                     {CATEGORY_MAP[productCategoryId].name}
@@ -901,7 +901,7 @@ export function QuickEntrySheet({
                             className={`flex min-h-10 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                               selected
                                 ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                                : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
+                                : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
                             }`}
                           >
                             {!selected && (
@@ -962,7 +962,7 @@ export function QuickEntrySheet({
                       className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                         selected
                           ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm'
-                          : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
+                          : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
                       }`}
                     >
                       <CategoryIcon categoryId={cat.id} size={14} />
@@ -1063,7 +1063,7 @@ export function QuickEntrySheet({
 
               {/* Controles específicos da aba ativa */}
               {activeTab === 'unit' && (
-                <div className="flex items-center justify-between rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/50 px-4 py-3">
+                <div className="flex items-center justify-between rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/50 px-4 py-3">
                   <span className="text-sm font-semibold text-[var(--ink-cupom)]">
                     Quantidade
                   </span>
@@ -1073,7 +1073,7 @@ export function QuickEntrySheet({
                       whileTap={{ scale: 0.9 }}
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label="Diminuir quantidade"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
                     >
                       <Minus size={18} />
                     </motion.button>
@@ -1087,7 +1087,7 @@ export function QuickEntrySheet({
                         setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))
                       }
                       aria-label="Aumentar quantidade"
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
                     >
                       <Plus size={18} />
                     </motion.button>
@@ -1096,7 +1096,7 @@ export function QuickEntrySheet({
               )}
 
               {activeTab === 'weight' && (
-                <div className="space-y-3 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/40 p-4">
+                <div className="space-y-3 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/40 p-4">
                   <label className="flex min-h-10 cursor-pointer items-center justify-between gap-2">
                     <span className="text-sm font-medium text-[var(--ink-cupom)]">
                       Digitar valor da etiqueta da balança
@@ -1149,7 +1149,7 @@ export function QuickEntrySheet({
                         onClick={() => setWeightGrams(preset.grams)}
                         className={`min-h-10 rounded-xl border text-sm font-semibold transition-colors ${
                           weightGrams === preset.grams
-                            ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--espresso)]'
+                            ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                             : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                         }`}
                       >
@@ -1192,7 +1192,7 @@ export function QuickEntrySheet({
                         }}
                         className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                           promoKind === opt.id
-                            ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--espresso)]'
+                            ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                             : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                         }`}
                       >
@@ -1348,7 +1348,7 @@ export function QuickEntrySheet({
                 type="button"
                 whileTap={{ scale: 0.93 }}
                 onClick={() => handleKeypadPress(key)}
-                className="flex h-[54px] items-center justify-center rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
+                className="flex h-[54px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
               >
                 {key === 'back' ? (
                   <Delete size={20} aria-label="Apagar dígito" />

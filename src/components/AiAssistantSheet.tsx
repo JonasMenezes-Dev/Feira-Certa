@@ -151,7 +151,7 @@ function ItemPreviewList({
         <span>Toque na categoria para ajustar</span>
       </div>
 
-      <ul className="divide-y divide-[#DFCEBA]/65 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)]">
+      <ul className="divide-y divide-[var(--border-etiqueta)]/65 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)]">
         {items.map((item, idx) => {
           const meta = CATEGORY_MAP[item.categoryId];
           const measure =
@@ -529,7 +529,7 @@ export function AiAssistantSheet({
             <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
             {/* Cabeçalho */}
-            <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 px-5 sm:px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)]/80 px-5 sm:px-6 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm">
                   <Sparkles size={18} />
@@ -555,7 +555,7 @@ export function AiAssistantSheet({
             </div>
 
             {/* Navegação das 4 abas */}
-            <div className="grid grid-cols-4 gap-2 border-b border-[#DFCEBA]/70 bg-[var(--bg-gondola)]/70 px-5 sm:px-6 py-2.5">
+            <div className="grid grid-cols-4 gap-2 border-b border-[var(--border-etiqueta)]/70 bg-[var(--bg-gondola)]/70 px-5 sm:px-6 py-2.5">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -656,7 +656,7 @@ export function AiAssistantSheet({
                           whileTap={{ scale: 0.97 }}
                           disabled={photoLoading}
                           onClick={() => galleryInputRef.current?.click()}
-                          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-3 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm disabled:opacity-50"
+                          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-3 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm disabled:opacity-50"
                         >
                           <ImageIcon size={17} className="text-[var(--gold)]" />
                           <span>Galeria</span>
@@ -759,7 +759,7 @@ export function AiAssistantSheet({
                       )}
 
                       {promptSummary && (
-                        <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold-soft)]/50 px-3.5 py-2.5 text-xs font-medium text-[var(--espresso)]">
+                        <div className="rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold-soft)]/50 px-3.5 py-2.5 text-xs font-medium text-[var(--gold-soft-ink)]">
                           {promptSummary}
                         </div>
                       )}
@@ -863,7 +863,7 @@ export function AiAssistantSheet({
                                     key={idx}
                                     className="flex items-start gap-2.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/75 p-3"
                                   >
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--gold-soft)] text-xs font-bold text-[var(--espresso)]">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--gold-soft)] text-xs font-bold text-[var(--gold-soft-ink)]">
                                       {idx + 1}
                                     </span>
                                     <p className="text-xs leading-relaxed text-[var(--ink-cupom)]">
@@ -874,7 +874,7 @@ export function AiAssistantSheet({
                               </div>
 
                               <div className="rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/60 p-3.5">
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--espresso)]">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--gold-soft-ink)]">
                                   Para o próximo mês
                                 </p>
                                 <p className="mt-1 text-xs leading-relaxed text-[var(--ink-cupom)]">
@@ -901,7 +901,7 @@ export function AiAssistantSheet({
                           href="https://aistudio.google.com/apikey"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--espresso)] underline decoration-[var(--gold)] underline-offset-2"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--gold-soft-ink)] underline decoration-[var(--gold)] underline-offset-2"
                         >
                           <span>Gerar chave gratuita no Google AI Studio</span>
                           <ExternalLink size={13} className="text-[var(--gold)]" />
@@ -1006,7 +1006,7 @@ export function AiAssistantSheet({
 
             {/* Rodapé fixo de importação para Foto / Pedido */}
             {activeImportItems.length > 0 && (
-              <div className="border-t border-[#DFCEBA]/80 px-5 sm:px-6 pt-4 pb-2">
+              <div className="border-t border-[var(--border-etiqueta)]/80 px-5 sm:px-6 pt-4 pb-2">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}

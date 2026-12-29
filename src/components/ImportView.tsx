@@ -108,7 +108,7 @@ export function ImportView({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-6">
       <header className="flex items-center gap-4">
-        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="Feira Certa"
@@ -141,11 +141,11 @@ export function ImportView({
         </div>
       </section>
 
-      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
-        <div className="border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/45 px-5 py-3.5 text-xs font-semibold text-[var(--ink-apoio)]">
+      <section className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+        <div className="border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/45 px-5 py-3.5 text-xs font-semibold text-[var(--ink-apoio)]">
           {p.i.length} {p.i.length === 1 ? 'item incluído' : 'itens incluídos'}
         </div>
-        <ul className="max-h-72 overflow-y-auto divide-y divide-[#DFCEBA]/60">
+        <ul className="max-h-72 overflow-y-auto divide-y divide-[var(--border-etiqueta)]/60">
           {p.i.map((row, idx) => (
             <li
               key={`${row.n}-${idx}`}

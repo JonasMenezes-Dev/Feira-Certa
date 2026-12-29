@@ -64,11 +64,11 @@ export function RebalanceSheet({
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
+        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
-        <div className="flex items-center justify-between pb-3.5 border-b border-[#DFCEBA]/80">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[var(--border-etiqueta)]/80">
           <div className="flex items-center gap-2.5">
             <Scale size={20} className="text-[var(--gold)]" />
             <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
@@ -96,12 +96,12 @@ export function RebalanceSheet({
           </p>
 
           {suggestion.transfers.length === 0 ? (
-            <div className="rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] p-4 text-sm leading-relaxed text-[var(--ink-apoio)]">
+            <div className="rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] p-4 text-sm leading-relaxed text-[var(--ink-apoio)]">
               Não há sobras livres nas outras categorias sem comprometer itens pendentes
               da lista. Você pode ajustar o orçamento total na aba Plano.
             </div>
           ) : (
-            <ul className="divide-y divide-[#DFCEBA]/65 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] overflow-hidden">
+            <ul className="divide-y divide-[var(--border-etiqueta)]/65 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] overflow-hidden">
               {suggestion.transfers.map((t) => {
                 const fromMeta = CATEGORY_MAP[t.fromCategoryId];
                 return (

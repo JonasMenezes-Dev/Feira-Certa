@@ -45,7 +45,7 @@ import {
   updateSessionPlan,
 } from '../storage/sessionRepo';
 import type { AiTab } from './AiAssistantSheet';
-import { CategoryIcon } from './CategoryIcon';
+import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
 
 const MONTH_NAMES_PT: readonly string[] = [
   'Janeiro',
@@ -272,7 +272,7 @@ export function PlanView({
         {/* Cabeçalho Feira Certa com Logo Oficial */}
         <header className="flex items-center justify-between gap-3.5">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 shadow-warm-sm">
               <img
                 src={`${import.meta.env.BASE_URL}logo.png`}
                 alt="Feira Certa"
@@ -292,7 +292,7 @@ export function PlanView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={openCreateForm}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 py-2 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 py-2 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
           >
             <Plus size={16} className="text-[var(--gold)]" />
             <span>Nova compra</span>
@@ -388,7 +388,7 @@ export function PlanView({
                     <span
                       className={`shrink-0 rounded-full px-3 py-0.5 text-[11px] font-semibold ${
                         aiConfigured
-                          ? 'bg-[var(--gold-soft)] text-[var(--espresso)] border border-[var(--gold)]/40'
+                          ? 'bg-[var(--gold-soft)] text-[var(--gold-soft-ink)] border border-[var(--gold)]/40'
                           : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                       }`}
                     >
@@ -409,7 +409,7 @@ export function PlanView({
                 <h3 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
                   Compras anteriores
                 </h3>
-                <ul className="divide-y divide-[#DFCEBA]/65 rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+                <ul className="divide-y divide-[var(--border-etiqueta)]/65 rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
                   {otherSessions.map((s) => (
                     <li
                       key={s.id}
@@ -437,7 +437,7 @@ export function PlanView({
                         whileTap={{ scale: 0.95 }}
                         disabled={isSaving}
                         onClick={() => void handleCloneSession(s)}
-                        className="flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--espresso)]"
+                        className="flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--gold-soft-ink)]"
                       >
                         <Copy size={13} className="text-[var(--gold)]" />
                         <span>Repetir</span>
@@ -451,8 +451,8 @@ export function PlanView({
 
           {/* Coluna Direita: Metas das 9 categorias + Tradução física */}
           <div className="space-y-6 md:col-span-6 lg:col-span-7">
-            <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
-              <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
+            <section className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-md">
+              <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
                 <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
                   Metas por corredor
                 </h3>
@@ -460,7 +460,7 @@ export function PlanView({
                   9 categorias
                 </span>
               </div>
-              <ul className="divide-y divide-[#DFCEBA]/65">
+              <ul className="divide-y divide-[var(--border-etiqueta)]/65">
                 {CATEGORIES.map((cat) => {
                   const b = budgetByCat.get(cat.id);
                   const allocated = b?.allocatedCentavos ?? 0;
@@ -473,7 +473,7 @@ export function PlanView({
                       <div className="flex items-center gap-3.5 min-w-0">
                         <span
                           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                          style={{ backgroundColor: cat.bgColor }}
+                          style={{ backgroundColor: getCategoryBgVar(cat.id) }}
                         >
                           <CategoryIcon categoryId={cat.id} size={16} />
                         </span>
@@ -502,7 +502,7 @@ export function PlanView({
             </section>
 
             {/* Tradução física realista */}
-            <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 space-y-3.5 shadow-warm-sm">
+            <section className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 space-y-3.5 shadow-warm-sm">
               <h3 className="font-display text-base font-bold text-[var(--ink-cupom)]">
                 O que esse plano cobre na prática
               </h3>
@@ -537,7 +537,7 @@ export function PlanView({
     <div className="px-4 sm:px-6 lg:px-8 pt-5 pb-36 space-y-7">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 shadow-warm-sm">
             <img
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt="Feira Certa"
@@ -558,7 +558,7 @@ export function PlanView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => setFormMode('view')}
-            className="min-h-11 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 py-2 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
+            className="min-h-11 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-4 py-2 text-sm font-medium text-[var(--ink-apoio)] shadow-warm-sm"
           >
             Voltar
           </motion.button>
@@ -583,7 +583,7 @@ export function PlanView({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Ex.: Mercado de Dezembro"
-          className="min-h-12 w-full rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-4 text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
+          className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-4 text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
         />
       </div>
 
@@ -597,7 +597,7 @@ export function PlanView({
             Ajusta pisos e quantidades
           </span>
         </div>
-        <div className="grid grid-cols-5 gap-2 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/65 p-1.5">
+        <div className="grid grid-cols-5 gap-2 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/65 p-1.5">
           {[1, 2, 3, 4, 5].map((n) => {
             const isSelected = n === 5 ? householdSize >= 5 : householdSize === n;
             return (
@@ -685,7 +685,7 @@ export function PlanView({
             value={budgetInput}
             onChange={(e) => setBudgetInput(e.target.value)}
             placeholder="1.200,00"
-            className="min-h-14 w-full rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] pl-12 pr-4 font-display text-2xl font-bold tabular-nums text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
+            className="min-h-14 w-full rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] pl-12 pr-4 font-display text-2xl font-bold tabular-nums text-[var(--ink-cupom)] shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
           />
         </div>
         <div className="grid grid-cols-4 gap-2">
@@ -701,8 +701,8 @@ export function PlanView({
                 }
                 className={`min-h-11 rounded-xl border text-xs font-semibold tabular-nums transition-colors ${
                   selected
-                    ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--espresso)]'
-                    : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                    ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
+                    : 'border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                 }`}
               >
                 {formatBRL(val).replace(',00', '')}
@@ -739,7 +739,7 @@ export function PlanView({
                 className={`relative overflow-hidden rounded-2xl border p-4 text-left transition-colors ${
                   selected
                     ? 'border-[var(--gold)] text-[var(--ink-sobre-escuro)]'
-                    : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
+                    : 'border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
                 }`}
               >
                 {selected && (
@@ -782,7 +782,7 @@ export function PlanView({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 space-y-4 shadow-warm-sm">
+            <div className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 space-y-4 shadow-warm-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-[var(--ink-cupom)]">
                   Ajustar pesos por categoria
@@ -833,9 +833,9 @@ export function PlanView({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
+        className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
       >
-        <div className="flex items-center justify-between border-b border-[#DFCEBA]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/45 px-5 py-4">
           <h2 className="font-display text-base font-bold text-[var(--ink-cupom)]">
             Distribuição sugerida
           </h2>
@@ -847,7 +847,7 @@ export function PlanView({
         {(previewResult.floorsApplied ||
           previewResult.softCapsApplied ||
           previewResult.warnings.length > 0) && (
-          <div className="border-b border-[#DFCEBA]/80 bg-[var(--status-atencao-bg)] px-5 py-3.5 space-y-2 text-xs leading-relaxed text-[var(--status-atencao)]">
+          <div className="border-b border-[var(--border-etiqueta)]/80 bg-[var(--status-atencao-bg)] px-5 py-3.5 space-y-2 text-xs leading-relaxed text-[var(--status-atencao)]">
             {previewResult.floorsApplied && (
               <div className="flex items-start gap-2">
                 <Info size={14} className="mt-0.5 shrink-0" />
@@ -875,7 +875,7 @@ export function PlanView({
           </div>
         )}
 
-        <ul className="divide-y divide-[#DFCEBA]/65">
+        <ul className="divide-y divide-[var(--border-etiqueta)]/65">
           {CATEGORIES.map((cat) => {
             const alloc = previewResult.allocations[cat.id];
             const pct = (alloc.weightBps / 100).toFixed(0);
@@ -903,7 +903,7 @@ export function PlanView({
       </motion.section>
 
       {/* Tradução física realista */}
-      <section className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 space-y-3 shadow-warm-sm">
+      <section className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 space-y-3 shadow-warm-sm">
         <h3 className="font-display text-sm font-bold text-[var(--ink-cupom)]">
           Referência prática ({householdSize}{' '}
           {householdSize === 1 ? 'pessoa' : 'pessoas'})

@@ -9,7 +9,6 @@ import {
   Sparkles,
   SprayCan,
 } from 'lucide-react';
-import { CATEGORY_MAP } from '../domain/categories';
 import type { CategoryId } from '../domain/types';
 
 interface CategoryIconProps {
@@ -18,13 +17,16 @@ interface CategoryIconProps {
   readonly className?: string;
 }
 
+export function getCategoryBgVar(categoryId: CategoryId): string {
+  return `var(--cat-${categoryId}-bg)`;
+}
+
 export function CategoryIcon({
   categoryId,
   size = 18,
   className,
 }: CategoryIconProps) {
-  const meta = CATEGORY_MAP[categoryId];
-  const color = meta.color;
+  const color = `var(--cat-${categoryId}-ink)`;
 
   switch (categoryId) {
     case 'acougue':

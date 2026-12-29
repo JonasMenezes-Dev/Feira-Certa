@@ -476,7 +476,7 @@ export function MarketView({
   if (!activeSession) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
-        <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl border border-[#DFCEBA]/80 shadow-warm-sm">
+        <div className="mx-auto h-16 w-16 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="Feira Certa"
@@ -523,7 +523,7 @@ export function MarketView({
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-[var(--ink-sobre-escuro)]/75">
-                <span className="h-5 w-5 shrink-0 overflow-hidden rounded-md border border-[var(--gold)]/35 bg-[#EBE1D6]">
+                <span className="h-5 w-5 shrink-0 overflow-hidden rounded-md border border-[var(--gold)]/35 bg-[var(--surface-secundaria)]">
                   <img
                     src={`${import.meta.env.BASE_URL}logo.png`}
                     alt=""
@@ -709,7 +709,7 @@ export function MarketView({
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => setPasteModalOpen(true)}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
           >
             <ClipboardList size={15} className="text-[var(--gold)]" />
             <span>Colar lista</span>
@@ -720,7 +720,7 @@ export function MarketView({
             whileTap={{ scale: 0.95 }}
             onClick={() => onOpenAi('photo')}
             aria-label="Assistente IA (foto de lista ou pedido)"
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-3.5 py-2 text-sm font-semibold text-[var(--espresso)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-cupom)] shadow-warm-sm"
           >
             <Sparkles size={14} className="text-[var(--gold)]" />
             <span>IA</span>
@@ -732,7 +732,7 @@ export function MarketView({
             onClick={() => setFilterDrawerOpen(true)}
             className={`flex min-h-11 min-w-0 flex-1 md:max-w-xs items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-sm font-medium shadow-warm-sm transition-colors ${
               selectedCategory === 'all'
-                ? 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                ? 'border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                 : 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
             }`}
           >
@@ -778,7 +778,7 @@ export function MarketView({
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-warm-sm transition-colors ${
               searchOpen || searchQuery
                 ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                : 'border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
             }`}
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
@@ -862,7 +862,7 @@ export function MarketView({
 
         {/* Estado vazio */}
         {items.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-[#DFCEBA] bg-[var(--surface-folha)] px-6 py-10 text-center space-y-4 shadow-warm-sm">
+          <div className="rounded-3xl border border-dashed border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-6 py-10 text-center space-y-4 shadow-warm-sm">
             <p className="font-display text-lg font-bold text-[var(--ink-cupom)]">
               Sua cesta está pronta para começar
             </p>
@@ -890,7 +890,7 @@ export function MarketView({
                     draft: null,
                   })
                 }
-                className="min-h-12 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-5 text-sm font-semibold text-[var(--espresso)]"
+                className="min-h-12 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-5 text-sm font-semibold text-[var(--gold-soft-ink)]"
               >
                 + Novo item
               </motion.button>
@@ -900,7 +900,7 @@ export function MarketView({
 
         {/* Busca sem resultados */}
         {items.length > 0 && filteredItems.length === 0 && (
-          <div className="rounded-3xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-5 py-8 text-center space-y-2.5 shadow-warm-sm">
+          <div className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-5 py-8 text-center space-y-2.5 shadow-warm-sm">
             <p className="text-sm font-medium text-[var(--ink-cupom)]">
               Nenhum item encontrado com esse filtro.
             </p>
@@ -937,7 +937,7 @@ export function MarketView({
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     whileTap={{ scale: 0.985 }}
-                    className="flex items-center gap-2.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--surface-folha)] px-3.5 py-3.5 shadow-warm-sm"
+                    className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-3.5 py-3.5 shadow-warm-sm"
                   >
                     <motion.button
                       type="button"
@@ -990,7 +990,7 @@ export function MarketView({
                             {formatBRL(item.totalCentavos)}
                           </div>
                         ) : (
-                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--espresso)]">
+                          <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--gold-soft-ink)]">
                             + Preço
                           </span>
                         )}
@@ -1062,7 +1062,7 @@ export function MarketView({
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         whileTap={{ scale: 0.985 }}
-                        className="flex items-center gap-2.5 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--check-badge-bg)]/45 px-3.5 py-3.5"
+                        className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--check-badge-bg)]/45 px-3.5 py-3.5"
                       >
                         <motion.button
                           type="button"
@@ -1155,7 +1155,7 @@ export function MarketView({
                   {skippedItems.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-2xl border border-[#DFCEBA]/70 bg-[var(--surface-folha)]/70 px-3.5 py-3.5"
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-etiqueta)]/70 bg-[var(--surface-folha)]/70 px-3.5 py-3.5"
                     >
                       <button
                         type="button"
@@ -1180,7 +1180,7 @@ export function MarketView({
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => void updateItem(item.id, { status: 'pending' })}
-                        className="min-h-10 shrink-0 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3 text-xs font-semibold text-[var(--espresso)]"
+                        className="min-h-10 shrink-0 rounded-xl border border-[var(--gold)]/40 bg-[var(--gold-soft)] px-3 text-xs font-semibold text-[var(--gold-soft-ink)]"
                       >
                         Voltar à lista
                       </motion.button>
@@ -1322,7 +1322,7 @@ export function MarketView({
 
       {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 100% fluida no celular, centralizada em telas maiores) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-30 mx-auto w-full md:max-w-2xl px-3 md:px-4">
-        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[#DFCEBA]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
+        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[var(--border-etiqueta)]/90 bg-[var(--surface-folha)]/95 p-1.5 shadow-warm-hero backdrop-blur-md">
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
@@ -1347,7 +1347,7 @@ export function MarketView({
             disabled={isLookingUpBarcode}
             onClick={triggerBarcodeCapture}
             aria-label="Ler código de barras"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-cupom)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
           >
             {isLookingUpBarcode ? (
               <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
@@ -1366,7 +1366,7 @@ export function MarketView({
             className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap transition-colors ${
               voice.isListening
                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)] text-[var(--espresso)] active:bg-[var(--surface-secundaria)]'
+                : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:bg-[var(--surface-secundaria)]'
             }`}
           >
             <Mic
@@ -1386,7 +1386,7 @@ export function MarketView({
             disabled={isIdentifyingPhoto}
             onClick={triggerPhotoCapture}
             aria-label="Identificar produto por foto"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#DFCEBA]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-cupom)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
           >
             {isIdentifyingPhoto ? (
               <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
@@ -1408,7 +1408,7 @@ export function MarketView({
               })
             }
             aria-label="Lançamento rápido só valor"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--espresso)] transition-colors active:bg-[var(--gold)]/25"
+            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--gold-soft-ink)] transition-colors active:bg-[var(--gold)]/25"
           >
             <Calculator size={17} className="text-[var(--gold)]" />
             <span>R$</span>
@@ -1437,7 +1437,7 @@ export function MarketView({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[#DFCEBA]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
+              className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
             >
               <div className="mx-auto mb-3.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
@@ -1467,7 +1467,7 @@ export function MarketView({
                   className={`flex min-h-12 w-full items-center justify-between rounded-2xl border px-4 text-sm font-semibold transition-colors ${
                     selectedCategory === 'all'
                       ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-                      : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/60 text-[var(--ink-cupom)]'
+                      : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/60 text-[var(--ink-cupom)]'
                   }`}
                 >
                   <span>Todas as categorias</span>
@@ -1510,7 +1510,7 @@ export function MarketView({
                             className={`flex min-h-12 items-center justify-between rounded-2xl border px-4 py-3 text-sm transition-colors ${
                               selected
                                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-                                : 'border-[#DFCEBA]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
+                                : 'border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                             }`}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
@@ -1555,7 +1555,7 @@ export function MarketView({
                             className={`flex min-h-11 items-center gap-2 rounded-2xl border px-3.5 text-xs font-medium transition-colors ${
                               selected
                                 ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-                                : 'border-[#DFCEBA]/80 bg-[var(--bg-gondola)]/55 text-[var(--ink-apoio)]'
+                                : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/55 text-[var(--ink-apoio)]'
                             }`}
                           >
                             <CategoryIcon categoryId={cat.id} size={14} />
