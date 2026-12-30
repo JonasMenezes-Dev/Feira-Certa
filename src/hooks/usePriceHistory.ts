@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { normalizeCategoryId } from '../domain/categories';
 import {
   computeInflationSummary,
   computeMonthlyComparison,
@@ -30,8 +31,14 @@ export function usePriceHistory(): PriceHistoryData {
   return useMemo<PriceHistoryData>(() => {
     const isLoading = raw === undefined;
     const sessions = raw?.sessions ?? [];
-    const items = raw?.items ?? [];
-    const priceHistory = raw?.priceHistory ?? [];
+    const items = (raw?.items ?? []).map((item) => {
+      const cat = normalizeCategoryId(item.categoryId);
+      return cat === item.categoryId ? item : { ...item, categoryId: cat };
+    });
+    const priceHistory = (raw?.priceHistory ?? []).map((entry) => {
+      const cat = normalizeCategoryId(entry.categoryId);
+      return cat === entry.categoryId ? entry : { ...entry, categoryId: cat };
+    });
 
     const monthly = computeMonthlyComparison(sessions, items);
     const productComparisons = computeProductPriceComparisons(priceHistory);

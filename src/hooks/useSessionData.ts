@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getBudgetStatus, type CategorySpendSnapshot } from '../domain/budgetEngine';
-import { CATEGORY_IDS } from '../domain/categories';
+import { CATEGORY_IDS, normalizeCategoryId } from '../domain/categories';
 import { calculateItemTotalCentavos } from '../domain/money';
 import { lookupReferencePriceCentavos } from '../domain/presets';
 import type {
@@ -95,7 +95,7 @@ export function useLearnedCategories(): ReadonlyMap<string, CategoryId> {
     const map = new Map<string, CategoryId>();
     if (!learnedRaw) return map;
     for (const entry of learnedRaw) {
-      map.set(entry.normalizedName, entry.categoryId);
+      map.set(entry.normalizedName, normalizeCategoryId(entry.categoryId));
     }
     return map;
   }, [learnedRaw]);
@@ -143,9 +143,15 @@ export function useSessionData(selectedSessionId: string | null): ActiveSessionD
   return useMemo<ActiveSessionData>(() => {
     const isLoading = sessionsRaw === undefined;
     const sessions = sessionsRaw ?? [];
-    const budgets = budgetsRaw ?? [];
-    const items = itemsRaw ?? [];
-    const history = historyRaw ?? [];
+    const rawBudgets = budgetsRaw ?? [];
+    const items: ShoppingItem[] = (itemsRaw ?? []).map((item) => {
+      const normalizedCat = normalizeCategoryId(item.categoryId);
+      return normalizedCat === item.categoryId ? item : { ...item, categoryId: normalizedCat };
+    });
+    const history = (historyRaw ?? []).map((entry) => {
+      const normalizedCat = normalizeCategoryId(entry.categoryId);
+      return normalizedCat === entry.categoryId ? entry : { ...entry, categoryId: normalizedCat };
+    });
 
     const priceHistoryMap: Record<string, Centavos> = {};
     const categoryHistoryMap: Record<string, CategoryId> = {};
@@ -154,10 +160,32 @@ export function useSessionData(selectedSessionId: string | null): ActiveSessionD
       categoryHistoryMap[entry.normalizedName] = entry.categoryId;
     }
 
+    // Consolida budgets legados (ex.: mercearia/padaria/bebidas -> outros) sem perder 1 centavo
     const budgetByCat = new Map<CategoryId, CategoryBudget>();
-    for (const b of budgets) {
-      budgetByCat.set(b.categoryId, b);
+    for (const b of rawBudgets) {
+      const normalizedCat = normalizeCategoryId(b.categoryId);
+      const existing = budgetByCat.get(normalizedCat);
+      if (!existing) {
+        budgetByCat.set(
+          normalizedCat,
+          normalizedCat === b.categoryId
+            ? b
+            : { ...b, id: `${b.sessionId}:${normalizedCat}`, categoryId: normalizedCat },
+        );
+      } else {
+        budgetByCat.set(normalizedCat, {
+          ...existing,
+          weightBps: existing.weightBps + b.weightBps,
+          allocatedCentavos: existing.allocatedCentavos + b.allocatedCentavos,
+          rebalancedDeltaCentavos: existing.rebalancedDeltaCentavos + b.rebalancedDeltaCentavos,
+          isLocked: existing.isLocked || b.isLocked,
+          updatedAt: Math.max(existing.updatedAt, b.updatedAt),
+        });
+      }
     }
+    const budgets: CategoryBudget[] = CATEGORY_IDS.map((catId) => budgetByCat.get(catId)).filter(
+      (b): b is CategoryBudget => b !== undefined,
+    );
 
     let inCartCentavos = 0;
     let pendingEstimatedCentavos = 0;
