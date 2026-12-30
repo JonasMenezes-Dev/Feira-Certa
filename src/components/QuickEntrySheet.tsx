@@ -55,6 +55,15 @@ import {
 } from '../storage/sessionRepo';
 import { saveBarcodeProduct } from '../services/barcodeLookup';
 import { CategoryIcon } from './CategoryIcon';
+import {
+  AnimatedMoney,
+  EASE_SMOOTH,
+  SPRING_BOUNCY,
+  SPRING_SHEET,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 type EntryTab = 'unit' | 'weight' | 'promo';
 type PromoKind = 'none' | 'wholesale_threshold' | 'buy_x_pay_y' | 'percent_off';
@@ -630,7 +639,7 @@ export function QuickEntrySheet({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-[60] flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -643,7 +652,7 @@ export function QuickEntrySheet({
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={SPRING_SHEET}
         style={{ willChange: 'transform' }}
         className="flex w-full md:max-w-xl min-h-[84dvh] max-h-[95dvh] md:min-h-0 md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] shadow-warm-hero overflow-hidden"
       >
@@ -659,46 +668,54 @@ export function QuickEntrySheet({
 
               <div className="flex shrink-0 items-center gap-1">
                 {onTriggerBarcode && (
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.9 }}
+                    transition={SPRING_SNAPPY}
                     onClick={onTriggerBarcode}
                     aria-label="Ler código de barras"
                     title="Ler código de barras"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:scale-95 transition-transform"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]"
                   >
                     <ScanBarcode size={16} className="text-[var(--gold)]" />
-                  </button>
+                  </motion.button>
                 )}
                 {onTriggerVoice && (
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.9 }}
+                    transition={SPRING_SNAPPY}
                     onClick={onTriggerVoice}
                     aria-label="Falar item por voz"
                     title="Ditar item por voz"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:scale-95 transition-transform"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]"
                   >
                     <Mic size={16} className="text-[var(--gold)]" />
-                  </button>
+                  </motion.button>
                 )}
                 {onTriggerPhoto && (
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.9 }}
+                    transition={SPRING_SNAPPY}
                     onClick={onTriggerPhoto}
                     aria-label="Identificar produto por foto"
                     title="Foto Express"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:scale-95 transition-transform"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]"
                   >
                     <Camera size={16} className="text-[var(--gold)]" />
-                  </button>
+                  </motion.button>
                 )}
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_SNAPPY}
                   onClick={onClose}
                   aria-label="Fechar"
                   className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
                 >
                   <X size={20} />
-                </button>
+                </motion.button>
               </div>
             </div>
           ) : (
@@ -706,14 +723,16 @@ export function QuickEntrySheet({
               <h2 className="font-display text-base font-bold text-[var(--ink-cupom)] truncate">
                 Editar item
               </h2>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.9 }}
+                transition={SPRING_SNAPPY}
                 onClick={onClose}
                 aria-label="Fechar"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
               >
                 <X size={20} />
-              </button>
+              </motion.button>
             </div>
           )}
         </div>
@@ -743,42 +762,52 @@ export function QuickEntrySheet({
                   className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-4 text-base font-medium text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)] focus:border-[var(--gold)] focus:outline-none"
                 />
 
-                {/* Autocomplete Offline Instantâneo (>= 2 letras) */}
-                {suggestions.length > 0 && (
-                  <div
-                    role="listbox"
-                    aria-label="Sugestões de produtos"
-                    className="divide-y divide-[var(--border-etiqueta)]/60 overflow-hidden rounded-2xl border border-[var(--gold)]/40 bg-[var(--bg-gondola)] shadow-warm-sm"
-                  >
-                    {suggestions.map((suggestion) => (
-                      <button
-                        key={suggestion.normalizedName}
-                        type="button"
-                        role="option"
-                        onClick={() => handleSelectSuggestion(suggestion)}
-                        className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-colors hover:bg-[var(--gold-soft)]/50 active:bg-[var(--gold-soft)]"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <CategoryIcon
-                            categoryId={suggestion.categoryId}
-                            size={14}
-                          />
-                          <span className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
-                            {suggestion.name}
+                {/* Autocomplete Offline Instantâneo (>= 2 letras) em cascata leve */}
+                <AnimatePresence>
+                  {suggestions.length > 0 && (
+                    <motion.div
+                      key="autocomplete-suggestions"
+                      role="listbox"
+                      aria-label="Sugestões de produtos"
+                      variants={STAGGER_CONTAINER}
+                      initial="hidden"
+                      animate="show"
+                      exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
+                      className="divide-y divide-[var(--border-etiqueta)]/60 overflow-hidden rounded-2xl border border-[var(--gold)]/40 bg-[var(--bg-gondola)] shadow-warm-sm"
+                    >
+                      {suggestions.map((suggestion) => (
+                        <motion.button
+                          key={suggestion.normalizedName}
+                          type="button"
+                          role="option"
+                          variants={STAGGER_ITEM}
+                          whileTap={{ scale: 0.97 }}
+                          transition={SPRING_SNAPPY}
+                          onClick={() => handleSelectSuggestion(suggestion)}
+                          className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-colors hover:bg-[var(--gold-soft)]/50 active:bg-[var(--gold-soft)]"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <CategoryIcon
+                              categoryId={suggestion.categoryId}
+                              size={14}
+                            />
+                            <span className="truncate text-sm font-semibold text-[var(--ink-cupom)]">
+                              {suggestion.name}
+                            </span>
+                            <span className="shrink-0 text-[11px] text-[var(--ink-apoio)]">
+                              · {CATEGORY_MAP[suggestion.categoryId].shortName}
+                            </span>
                           </span>
-                          <span className="shrink-0 text-[11px] text-[var(--ink-apoio)]">
-                            · {CATEGORY_MAP[suggestion.categoryId].shortName}
-                          </span>
-                        </span>
-                        {suggestion.lastPriceCentavos !== null && (
-                          <span className="shrink-0 rounded-lg bg-[var(--gold-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--gold-soft-ink)]">
-                            último {formatBRL(suggestion.lastPriceCentavos)}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                          {suggestion.lastPriceCentavos !== null && (
+                            <span className="shrink-0 rounded-lg bg-[var(--gold-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--gold-soft-ink)]">
+                              último {formatBRL(suggestion.lastPriceCentavos)}
+                            </span>
+                          )}
+                        </motion.button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Banner suave de contexto (Foto Express / Voz / Código) */}
                 {contextBanner && (
@@ -805,23 +834,34 @@ export function QuickEntrySheet({
               {/* 2. Pílula automática de categoria + Trocar (grade 3x2 das 6 categorias) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2.5">
-                  <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]">
-                    <CategoryIcon categoryId={productCategoryId} size={14} />
-                    <span className="truncate font-semibold">
-                      {CATEGORY_MAP[productCategoryId].name}
-                    </span>
-                    <span className="shrink-0 text-[var(--ink-apoio)]">
-                      · {categoryBadgeLabel}
-                    </span>
-                  </div>
-                  <button
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={`${productCategoryId}-${categoryBadgeLabel}`}
+                      initial={{ opacity: 0, scale: 0.88 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.88 }}
+                      transition={SPRING_BOUNCY}
+                      className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]"
+                    >
+                      <CategoryIcon categoryId={productCategoryId} size={14} />
+                      <span className="truncate font-semibold">
+                        {CATEGORY_MAP[productCategoryId].name}
+                      </span>
+                      <span className="shrink-0 text-[var(--ink-apoio)]">
+                        · {categoryBadgeLabel}
+                      </span>
+                    </motion.div>
+                  </AnimatePresence>
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.94 }}
+                    transition={SPRING_SNAPPY}
                     onClick={() => setIsCategoryPickerOpen((o) => !o)}
                     aria-expanded={isCategoryPickerOpen}
                     className="min-h-9 shrink-0 rounded-xl px-3 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold-soft)]"
                   >
                     {isCategoryPickerOpen ? 'Fechar' : 'Trocar'}
-                  </button>
+                  </motion.button>
                 </div>
 
                 <AnimatePresence initial={false}>
@@ -830,16 +870,18 @@ export function QuickEntrySheet({
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.18, ease: EASE_SMOOTH }}
                       className="overflow-hidden"
                     >
                       <div className="grid grid-cols-3 gap-2 pt-1">
                         {CATEGORIES.map((cat) => {
                           const selected = cat.id === productCategoryId;
                           return (
-                            <button
+                            <motion.button
                               key={cat.id}
                               type="button"
+                              whileTap={{ scale: 0.94 }}
+                              transition={SPRING_SNAPPY}
                               onClick={() => {
                                 setManualCategoryId(cat.id);
                                 setIsCategoryPickerOpen(false);
@@ -848,7 +890,7 @@ export function QuickEntrySheet({
                                   void saveLearnedCategory(trimmed, cat.id);
                                 }
                               }}
-                              className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors active:scale-95 ${
+                              className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                                 selected
                                   ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
                                   : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
@@ -858,7 +900,7 @@ export function QuickEntrySheet({
                                 <CategoryIcon categoryId={cat.id} size={13} />
                               )}
                               <span className="truncate">{cat.shortName}</span>
-                            </button>
+                            </motion.button>
                           );
                         })}
                       </div>
@@ -867,15 +909,17 @@ export function QuickEntrySheet({
                 </AnimatePresence>
               </div>
 
-              {/* 3. Abas Unidade | Peso/kg | Promo compactas */}
+              {/* 3. Abas Unidade | Peso/kg | Promo com pílula deslizante SPRING_BOUNCY */}
               <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--surface-secundaria)] p-1">
                 {tabs.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
                   return (
-                    <button
+                    <motion.button
                       key={tab.id}
                       type="button"
+                      whileTap={{ scale: 0.96 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => {
                         setActiveTab(tab.id);
                         if (tab.id === 'unit') {
@@ -886,15 +930,22 @@ export function QuickEntrySheet({
                           setKeypadTarget('main');
                         }
                       }}
-                      className={`flex min-h-9 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                      className={`relative flex min-h-9 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm'
+                          ? 'text-[var(--ink-cupom)]'
                           : 'text-[var(--ink-apoio)]'
                       }`}
                     >
-                      {Icon && <Icon size={13} />}
-                      <span>{tab.label}</span>
-                    </button>
+                      {active && (
+                        <motion.span
+                          layoutId="quickEntryTabPill"
+                          transition={SPRING_BOUNCY}
+                          className="absolute inset-0 rounded-xl bg-[var(--surface-folha)] shadow-warm-sm"
+                        />
+                      )}
+                      {Icon && <Icon size={13} className="relative z-10" />}
+                      <span className="relative z-10">{tab.label}</span>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -915,16 +966,22 @@ export function QuickEntrySheet({
                         : 'Preço por 1 kg'
                       : 'Preço unitário'}
                   </div>
-                  <div className="font-display text-2xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
+                  <motion.div
+                    key={priceCentavos}
+                    initial={{ scale: 1.04 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.12, ease: EASE_SMOOTH }}
+                    className="origin-left font-display text-2xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]"
+                  >
                     {formatBRL(priceCentavos)}
-                  </div>
+                  </motion.div>
                 </button>
                 <div className="space-y-0.5 text-right">
                   <div className="text-[11px] text-[var(--ink-sobre-escuro)]/70">
                     Total do item
                   </div>
                   <div className="font-display text-xl font-bold tabular-nums text-[var(--gold-bright)]">
-                    {formatBRL(computedTotalCentavos)}
+                    <AnimatedMoney centavos={computedTotalCentavos} />
                   </div>
                 </div>
               </div>
@@ -936,27 +993,37 @@ export function QuickEntrySheet({
                     Quantidade
                   </span>
                   <div className="flex items-center gap-2.5">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.9 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label="Diminuir quantidade"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm active:scale-95 transition-transform"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
                     >
                       <Minus size={17} />
-                    </button>
-                    <span className="w-9 text-center font-display text-lg font-bold tabular-nums text-[var(--ink-cupom)]">
+                    </motion.button>
+                    <motion.span
+                      key={quantity}
+                      initial={{ scale: 1.12 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.12, ease: EASE_SMOOTH }}
+                      className="w-9 text-center font-display text-lg font-bold tabular-nums text-[var(--ink-cupom)]"
+                    >
                       {quantity}
-                    </span>
-                    <button
+                    </motion.span>
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.9 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() =>
                         setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))
                       }
                       aria-label="Aumentar quantidade"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm active:scale-95 transition-transform"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] text-[var(--ink-cupom)] shadow-warm-sm"
                     >
                       <Plus size={17} />
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
               )}
@@ -1008,18 +1075,20 @@ export function QuickEntrySheet({
 
                   <div className="grid grid-cols-4 gap-1.5">
                     {QUICK_WEIGHTS_GRAMS.map((preset) => (
-                      <button
+                      <motion.button
                         key={preset.grams}
                         type="button"
+                        whileTap={{ scale: 0.94 }}
+                        transition={SPRING_SNAPPY}
                         onClick={() => setWeightGrams(preset.grams)}
-                        className={`min-h-10 rounded-xl border text-xs font-semibold transition-colors active:scale-95 ${
+                        className={`min-h-10 rounded-xl border text-xs font-semibold transition-colors ${
                           weightGrams === preset.grams
                             ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                             : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                         }`}
                       >
                         {preset.label}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
@@ -1039,9 +1108,11 @@ export function QuickEntrySheet({
                         { id: 'percent_off', label: '% de desconto' },
                       ] as const
                     ).map((opt) => (
-                      <button
+                      <motion.button
                         key={opt.id}
                         type="button"
+                        whileTap={{ scale: 0.95 }}
+                        transition={SPRING_SNAPPY}
                         onClick={() => {
                           setPromoKind(opt.id);
                           if (opt.id === 'wholesale_threshold') {
@@ -1054,14 +1125,14 @@ export function QuickEntrySheet({
                             setKeypadTarget('main');
                           }
                         }}
-                        className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors active:scale-95 ${
+                        className={`min-h-10 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                           promoKind === opt.id
                             ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-soft-ink)]'
                             : 'border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-cupom)]'
                         }`}
                       >
                         {opt.label}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
 
@@ -1194,9 +1265,15 @@ export function QuickEntrySheet({
                   <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
                     Valor rápido
                   </div>
-                  <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
+                  <motion.div
+                    key={priceCentavos}
+                    initial={{ scale: 1.04 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.12, ease: EASE_SMOOTH }}
+                    className="origin-left font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]"
+                  >
                     {formatBRL(priceCentavos)}
-                  </div>
+                  </motion.div>
                 </div>
                 <div className="space-y-1 text-right">
                   <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
@@ -1214,11 +1291,13 @@ export function QuickEntrySheet({
                 {CATEGORIES.map((cat) => {
                   const selected = cat.id === quickCategoryId;
                   return (
-                    <button
+                    <motion.button
                       key={cat.id}
                       type="button"
+                      whileTap={{ scale: 0.94 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setQuickCategoryId(cat.id)}
-                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors active:scale-95 ${
+                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                         selected
                           ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm'
                           : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
@@ -1226,7 +1305,7 @@ export function QuickEntrySheet({
                     >
                       <CategoryIcon categoryId={cat.id} size={14} />
                       <span className="truncate">{cat.shortName}</span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -1243,7 +1322,7 @@ export function QuickEntrySheet({
             {formatBRL(categoryImpact.limit)}
           </div>
 
-          {/* Teclado numérico próprio (52px, responsivo e fluido) */}
+          {/* Teclado numérico próprio (52px, tátil com mola SPRING_SNAPPY) */}
           <div
             className={`grid grid-cols-3 gap-2 rounded-2xl transition-all ${
               highlightKeypad
@@ -1252,11 +1331,13 @@ export function QuickEntrySheet({
             }`}
           >
             {KEYPAD_ROWS.flat().map((key) => (
-              <button
+              <motion.button
                 key={key}
                 type="button"
+                whileTap={{ scale: 0.9 }}
+                transition={SPRING_SNAPPY}
                 onClick={() => handleKeypadPress(key)}
-                className="flex h-[52px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:scale-95 active:bg-[var(--surface-secundaria)] transition-transform"
+                className="flex h-[52px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
               >
                 {key === 'back' ? (
                   <Delete size={20} aria-label="Apagar dígito" />
@@ -1267,7 +1348,7 @@ export function QuickEntrySheet({
                 ) : (
                   key
                 )}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -1283,56 +1364,66 @@ export function QuickEntrySheet({
             </p>
           )}
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
+            transition={SPRING_SNAPPY}
             disabled={isSaving}
             onClick={() => void handleSave('in_cart')}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:scale-[0.98] active:bg-[var(--espresso-soft)] transition-transform disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:bg-[var(--espresso-soft)] disabled:opacity-50"
           >
             <Check size={18} className="text-[var(--gold-bright)]" />
             <span>Colocar no carrinho</span>
-          </button>
+          </motion.button>
 
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
               disabled={isSaving}
               onClick={() => void handleSave('pending')}
-              className="min-h-10 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 text-xs font-semibold text-[var(--ink-cupom)] active:scale-[0.98] transition-transform"
+              className="min-h-10 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-3 text-xs font-semibold text-[var(--ink-cupom)]"
             >
               Só salvar na lista
-            </button>
+            </motion.button>
 
             {isEditing ? (
               <>
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING_SNAPPY}
                   disabled={isSaving}
                   onClick={() => void handleSkip()}
-                  className="flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)] active:scale-[0.98] transition-transform"
+                  className="flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
                 >
                   <Clock size={14} />
                   <span>Depois</span>
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_SNAPPY}
                   disabled={isSaving}
                   onClick={() => void handleDelete()}
                   aria-label="Remover item"
                   title="Remover item"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--status-estouro)]/30 bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] active:scale-95 transition-transform disabled:opacity-50"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--status-estouro)]/30 bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] disabled:opacity-50"
                 >
                   <Trash2 size={16} />
-                </button>
+                </motion.button>
               </>
             ) : (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.96 }}
+                transition={SPRING_SNAPPY}
                 onClick={onClose}
-                className="min-h-10 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)] active:scale-[0.98] transition-transform"
+                className="min-h-10 flex-1 rounded-xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
               >
                 Cancelar
-              </button>
+              </motion.button>
             )}
           </div>
         </div>

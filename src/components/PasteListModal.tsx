@@ -8,6 +8,13 @@ import type { CategoryId, ParsedListItem, ShoppingItem } from '../domain/types';
 import { useLearnedCategories } from '../hooks/useSessionData';
 import { addParsedItems, saveLearnedCategory } from '../storage/sessionRepo';
 import { CategoryIcon } from './CategoryIcon';
+import {
+  EASE_SMOOTH,
+  SPRING_SHEET,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 interface PasteListModalProps {
   readonly sessionId: string;
@@ -119,7 +126,7 @@ export function PasteListModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -132,7 +139,7 @@ export function PasteListModal({
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={SPRING_SHEET}
         style={{ willChange: 'transform' }}
         className="flex w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-4 shadow-warm-hero"
       >
@@ -143,21 +150,24 @@ export function PasteListModal({
           <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
             Colar lista do WhatsApp
           </h2>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.92 }}
+            transition={SPRING_SNAPPY}
             onClick={onClose}
             aria-label="Fechar"
             className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
           >
             <X size={20} />
-          </button>
+          </motion.button>
         </div>
 
         {/* Corpo rolável */}
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 space-y-4">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={() => void handlePasteFromClipboard()}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
           >
@@ -189,8 +199,10 @@ export function PasteListModal({
                 {duplicateCount === 1 ? 'item repetido' : 'itens repetidos'} detectados
               </span>
               <div className="flex gap-1">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => setDuplicateStrategy('sum')}
                   className={`min-h-8 rounded-xl px-2.5 font-semibold ${
                     duplicateStrategy === 'sum'
@@ -199,9 +211,11 @@ export function PasteListModal({
                   }`}
                 >
                   Somar
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => setDuplicateStrategy('skip')}
                   className={`min-h-8 rounded-xl px-2.5 font-semibold ${
                     duplicateStrategy === 'skip'
@@ -210,7 +224,7 @@ export function PasteListModal({
                   }`}
                 >
                   Ignorar
-                </button>
+                </motion.button>
               </div>
             </div>
           )}
@@ -225,7 +239,12 @@ export function PasteListModal({
                 </span>
                 <span>Toque na categoria para trocar</span>
               </div>
-              <ul className="divide-y divide-[var(--border-etiqueta)]/65 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden">
+              <motion.ul
+                variants={STAGGER_CONTAINER}
+                initial="hidden"
+                animate="show"
+                className="divide-y divide-[var(--border-etiqueta)]/65 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden"
+              >
                 {resolvedItems.map((item, idx) => {
                   const meta = CATEGORY_MAP[item.categoryId];
                   const measure =
@@ -236,8 +255,9 @@ export function PasteListModal({
                       : `${item.quantity}x${item.packageLabel ? ` (${item.packageLabel})` : ''}`;
 
                   return (
-                    <li
+                    <motion.li
                       key={`${item.dedupeKey}-${idx}`}
+                      variants={STAGGER_ITEM}
                       className="flex items-center justify-between gap-3 px-4 py-3"
                     >
                       <div className="min-w-0 flex-1">
@@ -266,16 +286,17 @@ export function PasteListModal({
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.94 }}
+                        transition={SPRING_SNAPPY}
                         onClick={() => cycleCategory(idx, item.name, item.categoryId)}
                         className="flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 text-xs font-semibold text-[var(--ink-cupom)]"
                       >
                         <CategoryIcon categoryId={item.categoryId} size={13} />
                         <span>{meta.shortName}</span>
                       </motion.button>
-                    </li>
+                    </motion.li>
                   );
                 })}
-              </ul>
+              </motion.ul>
             </div>
           )}
         </div>
@@ -284,7 +305,8 @@ export function PasteListModal({
         <div className="border-t border-[var(--border-etiqueta)]/80 px-5 sm:px-6 pt-4 pb-2">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             disabled={effectiveAddCount === 0 || isSubmitting}
             onClick={() => void handleConfirm()}
             className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:bg-[var(--espresso-soft)] disabled:opacity-40"

@@ -54,6 +54,17 @@ import {
 } from '../storage/sessionRepo';
 import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon } from './CategoryIcon';
+import {
+  AnimatedCheck,
+  AnimatedMoney,
+  AnimatedProgressBar,
+  EASE_SMOOTH,
+  SPRING_BOUNCY,
+  SPRING_SHEET,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 import { PasteListModal } from './PasteListModal';
 import {
   QuickEntrySheet,
@@ -197,6 +208,21 @@ interface MarketItemCardProps {
   readonly onDelete: (item: ShoppingItem) => void;
 }
 
+const DOCK_BUTTON_VARIANTS = {
+  rest: { scale: 1 },
+  tap: { scale: 0.91 },
+};
+
+const DOCK_ICON_LEFT_VARIANTS = {
+  rest: { scale: 1, rotate: 0, y: 0 },
+  tap: { scale: 1.15, rotate: -10, y: -1 },
+};
+
+const DOCK_ICON_RIGHT_VARIANTS = {
+  rest: { scale: 1, rotate: 0, y: 0 },
+  tap: { scale: 1.15, rotate: 10, y: -1 },
+};
+
 const MarketItemCard = memo(function MarketItemCard({
   item,
   variant,
@@ -206,29 +232,40 @@ const MarketItemCard = memo(function MarketItemCard({
 }: MarketItemCardProps) {
   const isInCart = variant === 'in_cart';
   return (
-    <li
-      className={`flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 px-3.5 py-3.5 transition-transform duration-150 active:scale-[0.985] ${
+    <motion.li
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+      whileTap={{ scale: 0.985 }}
+      className={`flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 px-3.5 py-3.5 ${
         isInCart
           ? 'bg-[var(--check-badge-bg)]/50'
           : 'bg-[var(--surface-folha)] shadow-warm-sm'
       }`}
     >
-      <button
+      <motion.button
         type="button"
         aria-label={
           isInCart
             ? `Remover ${item.name} do carrinho`
             : `Marcar ${item.name} no carrinho`
         }
-        onClick={() => onToggleOrEdit(item)}
+        initial={isInCart ? { scale: 0.82 } : false}
+        animate={{ scale: 1 }}
+        whileTap={{ scale: 0.86 }}
+        transition={SPRING_BOUNCY}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleOrEdit(item);
+        }}
         className={
           isInCart
-            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--check-done-bg)] text-[var(--check-done-ink)] ring-1 ring-[var(--gold)]/35 shadow-warm-sm active:scale-90 transition-transform'
-            : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-transparent transition-all hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60 active:scale-90'
+            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--check-done-bg)] text-[var(--check-done-ink)] ring-1 ring-[var(--gold)]/35 shadow-warm-sm'
+            : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-[var(--check-done-ink)] transition-colors hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60'
         }
       >
-        <Check size={18} strokeWidth={2.6} />
-      </button>
+        <AnimatedCheck checked={isInCart} size={18} />
+      </motion.button>
 
       <button
         type="button"
@@ -272,19 +309,21 @@ const MarketItemCard = memo(function MarketItemCard({
         </div>
       </button>
 
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.88 }}
+        transition={SPRING_SNAPPY}
         aria-label="Remover item"
         title={`Remover ${item.name}`}
         onClick={(e) => {
           e.stopPropagation();
           onDelete(item);
         }}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:scale-90 active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-apoio)]/70 transition-colors hover:bg-[var(--status-estouro-bg)] hover:text-[var(--status-estouro)] active:bg-[var(--status-estouro-bg)] active:text-[var(--status-estouro)]"
       >
         <Trash2 size={16} />
-      </button>
-    </li>
+      </motion.button>
+    </motion.li>
   );
 });
 
@@ -639,12 +678,15 @@ export function MarketView({
   }
 
   const totalBudget = activeSession.totalBudgetCentavos;
-  const pctUsed =
-    totalBudget > 0
-      ? Math.min(100, Math.round((data.inCartCentavos * 100) / totalBudget))
-      : 0;
+  const budgetRatio = totalBudget > 0 ? data.inCartCentavos / totalBudget : 0;
   const projectedOver =
     data.projectedTotalCentavos > totalBudget && data.inCartCentavos <= totalBudget;
+  const showFloatingDock =
+    !sheetState.open &&
+    !pasteModalOpen &&
+    !rebalanceTarget &&
+    !filterDrawerOpen &&
+    !barcodeScannerOpen;
 
   return (
     <div className="pb-40">
@@ -672,14 +714,14 @@ export function MarketView({
                 </span>
                 <motion.span
                   animate={{ rotate: projectionExpanded ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={SPRING_SNAPPY}
                   className="text-[var(--gold-bright)]/80"
                 >
                   <ChevronDown size={14} />
                 </motion.span>
               </div>
               <div className="mt-1.5 font-display text-[28px] sm:text-3xl font-bold leading-snug tabular-nums text-[var(--ink-sobre-escuro)]">
-                {formatBRL(data.inCartCentavos)}
+                <AnimatedMoney centavos={data.inCartCentavos} />
               </div>
             </div>
 
@@ -690,18 +732,18 @@ export function MarketView({
               <div
                 className={`mt-1.5 font-display text-xl sm:text-2xl font-bold leading-snug tabular-nums ${getHeroRemainingColor(data.budgetStatus)}`}
               >
-                {formatBRL(Math.abs(data.remainingCentavos))}
+                <AnimatedMoney centavos={Math.abs(data.remainingCentavos)} />
               </div>
             </div>
           </button>
 
-          {/* Barra de progresso animada em dourado/semântica */}
-          <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-white/12">
-            <motion.div
-              className={`h-full rounded-full ${getHeroProgressColor(data.budgetStatus)}`}
-              initial={false}
-              animate={{ width: `${pctUsed}%` }}
-              transition={{ type: 'spring', stiffness: 220, damping: 28 }}
+          {/* Barra de progresso animada GPU-only (scaleX) em dourado/semântica */}
+          <div className="mt-3.5">
+            <AnimatedProgressBar
+              ratio={budgetRatio}
+              colorClass={getHeroProgressColor(data.budgetStatus)}
+              trackClass="bg-white/12"
+              heightClass="h-2"
             />
           </div>
 
@@ -713,6 +755,7 @@ export function MarketView({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: EASE_SMOOTH }}
                 onClick={() => setProjectionExpanded(true)}
                 className="mt-3 flex w-full items-center justify-between rounded-xl bg-[#E5A037]/18 px-3.5 py-2 text-xs font-medium text-[#F7CA79]"
               >
@@ -731,7 +774,7 @@ export function MarketView({
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                 className="overflow-hidden"
               >
                 <div className="mt-3.5 rounded-2xl border border-white/10 bg-black/20 p-4 text-xs space-y-2 tabular-nums text-[var(--ink-sobre-escuro)]/85">
@@ -841,7 +884,8 @@ export function MarketView({
         <div className="flex items-center gap-2.5 md:justify-between">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.96 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_SNAPPY}
             onClick={() => setPasteModalOpen(true)}
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
           >
@@ -851,7 +895,8 @@ export function MarketView({
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_SNAPPY}
             onClick={() => onOpenAi('photo')}
             aria-label="Assistente IA (foto de lista ou pedido)"
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--surface-folha)] px-3.5 py-2 text-sm font-semibold text-[var(--ink-cupom)] shadow-warm-sm"
@@ -862,7 +907,8 @@ export function MarketView({
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.96 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_SNAPPY}
             onClick={() => setFilterDrawerOpen(true)}
             className={`flex min-h-11 min-w-0 flex-1 md:max-w-xs items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-sm font-medium shadow-warm-sm transition-colors ${
               selectedCategory === 'all'
@@ -885,7 +931,11 @@ export function MarketView({
                   : CATEGORY_MAP[selectedCategory].shortName}
               </span>
             </span>
-            <span
+            <motion.span
+              key={selectedCategory}
+              initial={{ scale: 0.8, opacity: 0.7 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={SPRING_BOUNCY}
               className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                 selectedCategory === 'all'
                   ? 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
@@ -895,12 +945,13 @@ export function MarketView({
               {selectedCategory === 'all'
                 ? data.pendingCount
                 : categoryStats[selectedCategory].pendingCount}
-            </span>
+            </motion.span>
           </motion.button>
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.93 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_SNAPPY}
             onClick={() => {
               setSearchOpen((open) => {
                 if (open) setSearchQuery('');
@@ -926,7 +977,7 @@ export function MarketView({
               initial={{ opacity: 0, height: 0, y: -4 }}
               animate={{ opacity: 1, height: 'auto', y: 0 }}
               exit={{ opacity: 0, height: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.22, ease: EASE_SMOOTH }}
               className="overflow-hidden"
             >
               <div className="relative">
@@ -961,9 +1012,11 @@ export function MarketView({
         <AnimatePresence initial={false}>
           {selectedCategory !== 'all' && (
             <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              key={selectedCategory}
+              initial={{ opacity: 0, scale: 0.88, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: -4 }}
+              transition={SPRING_BOUNCY}
               className="flex items-center justify-between rounded-2xl border border-[var(--gold)]/30 bg-[var(--surface-folha)] px-4 py-3 text-xs tabular-nums shadow-warm-sm"
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1207,210 +1260,258 @@ export function MarketView({
         className="hidden"
       />
 
-      {/* Banners flutuantes + Barra Flutuante de Captura Rápida via Portal (some quando qualquer modal/sheet está aberto) */}
+      {/* Banners flutuantes + Barra Flutuante de Captura Rápida via Portal (some suavemente quando qualquer modal/sheet está aberto) */}
       {typeof document !== 'undefined' &&
-        !sheetState.open &&
-        !pasteModalOpen &&
-        !rebalanceTarget &&
-        !filterDrawerOpen &&
-        !barcodeScannerOpen &&
         createPortal(
-          <>
-            {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
-            <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10.25rem+var(--safe-bottom))] md:bottom-[11.25rem] z-40 mx-auto w-full md:max-w-2xl px-4 space-y-2">
-        <AnimatePresence>
-          {voice.isListening && (
-            <motion.div
-              key="voice-banner"
-              role="status"
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-[var(--ink-sobre-escuro)] shadow-warm-hero"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="relative flex h-3 w-3 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gold-bright)] opacity-75" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full bg-[var(--gold-bright)]" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[var(--gold-bright)]">
-                    Ouvindo… fale ex.: &apos;2 creme de leite 3 e 40&apos;
-                  </p>
-                  {voice.transcript && (
-                    <p className="mt-0.5 truncate text-xs text-[var(--ink-sobre-escuro)]/90">
-                      &ldquo;{voice.transcript}&rdquo;
-                    </p>
-                  )}
+          <AnimatePresence>
+            {showFloatingDock && (
+              <motion.div
+                key="floating-capture-portal"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+              >
+                {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
+                <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10.25rem+var(--safe-bottom))] md:bottom-[11.25rem] z-40 mx-auto w-full md:max-w-2xl px-4 space-y-2">
+                  <AnimatePresence>
+                    {voice.isListening && (
+                      <motion.div
+                        key="voice-banner"
+                        role="status"
+                        initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                        transition={SPRING_SNAPPY}
+                        className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="relative flex h-3 w-3 shrink-0">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gold-bright)] opacity-75" />
+                            <span className="relative inline-flex h-3 w-3 rounded-full bg-[var(--gold-bright)]" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[var(--gold-bright)]">
+                              Ouvindo… fale ex.: &apos;2 creme de leite 3 e 40&apos;
+                            </p>
+                            {voice.transcript && (
+                              <p className="mt-0.5 truncate text-xs text-[var(--ink-sobre-escuro)]/90">
+                                &ldquo;{voice.transcript}&rdquo;
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.92 }}
+                          transition={SPRING_SNAPPY}
+                          onClick={voice.stopListening}
+                          className="flex min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--gold)]/20 px-3 text-xs font-semibold text-[var(--gold-bright)]"
+                        >
+                          <Square size={11} className="fill-current" />
+                          <span>Parar</span>
+                        </motion.button>
+                      </motion.div>
+                    )}
+
+                    {isLookingUpBarcode && (
+                      <motion.div
+                        key="barcode-loading"
+                        role="status"
+                        initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                        transition={SPRING_SNAPPY}
+                        className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+                      >
+                        <Loader2
+                          size={18}
+                          className="shrink-0 animate-spin text-[var(--gold-bright)]"
+                        />
+                        <span>Buscando código...</span>
+                      </motion.div>
+                    )}
+
+                    {isIdentifyingPhoto && (
+                      <motion.div
+                        key="photo-loading"
+                        role="status"
+                        initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                        transition={SPRING_SNAPPY}
+                        className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero"
+                      >
+                        <Loader2
+                          size={18}
+                          className="shrink-0 animate-spin text-[var(--gold-bright)]"
+                        />
+                        <span>Identificando produto...</span>
+                      </motion.div>
+                    )}
+
+                    {captureToast &&
+                      !voice.isListening &&
+                      !isIdentifyingPhoto &&
+                      !isLookingUpBarcode && (
+                        <motion.div
+                          key="capture-toast"
+                          role={captureToast.tone === 'error' ? 'alert' : 'status'}
+                          initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                          transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                          className={`pointer-events-auto flex items-center justify-between gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium shadow-warm-hero ${
+                            captureToast.tone === 'error'
+                              ? 'border-[var(--status-estouro)]/45 bg-[var(--status-estouro)] text-white'
+                              : 'border-[var(--gold)]/35 bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
+                          }`}
+                        >
+                          <span className="flex items-start gap-2 leading-relaxed">
+                            {captureToast.tone === 'error' && (
+                              <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                            )}
+                            <span>{captureToast.message}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setCaptureToast(null)}
+                            aria-label="Fechar aviso"
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-white/15 ${
+                              captureToast.tone === 'error'
+                                ? 'text-white'
+                                : 'text-[var(--gold-bright)]/80'
+                            }`}
+                          >
+                            <X size={15} />
+                          </button>
+                        </motion.div>
+                      )}
+                  </AnimatePresence>
                 </div>
-              </div>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={voice.stopListening}
-                className="flex min-h-9 shrink-0 items-center gap-1 rounded-xl bg-[var(--gold)]/20 px-3 text-xs font-semibold text-[var(--gold-bright)]"
-              >
-                <Square size={11} className="fill-current" />
-                <span>Parar</span>
-              </motion.button>
-            </motion.div>
-          )}
 
-          {isLookingUpBarcode && (
-            <motion.div
-              key="barcode-loading"
-              role="status"
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero"
-            >
-              <Loader2
-                size={18}
-                className="shrink-0 animate-spin text-[var(--gold-bright)]"
-              />
-              <span>Buscando código...</span>
-            </motion.div>
-          )}
+                {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 4 atalhos limpos) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 28 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 28 }}
+                  transition={SPRING_SHEET}
+                  className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-40 mx-auto w-full md:max-w-2xl px-3 md:px-4"
+                >
+                  <div className="pointer-events-auto grid grid-cols-4 items-center gap-2 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-1.5 shadow-warm-hero">
+                    <motion.button
+                      type="button"
+                      initial="rest"
+                      whileTap="tap"
+                      variants={DOCK_BUTTON_VARIANTS}
+                      transition={SPRING_SNAPPY}
+                      onClick={() =>
+                        setSheetState({
+                          open: true,
+                          item: null,
+                          mode: 'product',
+                          draft: null,
+                        })
+                      }
+                      aria-label="Adicionar novo item"
+                      className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
+                    >
+                      <motion.span
+                        variants={DOCK_ICON_RIGHT_VARIANTS}
+                        transition={SPRING_BOUNCY}
+                        className="inline-flex"
+                      >
+                        <Plus size={17} className="shrink-0 text-[var(--gold-bright)]" />
+                      </motion.span>
+                      <span>+ Item</span>
+                    </motion.button>
 
-          {isIdentifyingPhoto && (
-            <motion.div
-              key="photo-loading"
-              role="status"
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[var(--gold)]/45 bg-[var(--espresso)] px-4 py-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-hero"
-            >
-              <Loader2
-                size={18}
-                className="shrink-0 animate-spin text-[var(--gold-bright)]"
-              />
-              <span>Identificando produto...</span>
-            </motion.div>
-          )}
+                    <motion.button
+                      type="button"
+                      initial="rest"
+                      whileTap="tap"
+                      variants={DOCK_BUTTON_VARIANTS}
+                      transition={SPRING_SNAPPY}
+                      disabled={isLookingUpBarcode}
+                      onClick={triggerBarcodeCapture}
+                      aria-label="Ler código de barras"
+                      className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-cupom)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+                    >
+                      <motion.span
+                        variants={DOCK_ICON_LEFT_VARIANTS}
+                        transition={SPRING_BOUNCY}
+                        className="inline-flex"
+                      >
+                        {isLookingUpBarcode ? (
+                          <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
+                        ) : (
+                          <ScanBarcode size={17} className="text-[var(--gold)]" />
+                        )}
+                      </motion.span>
+                      <span>Código</span>
+                    </motion.button>
 
-          {captureToast &&
-            !voice.isListening &&
-            !isIdentifyingPhoto &&
-            !isLookingUpBarcode && (
-            <motion.div
-              key="capture-toast"
-              role={captureToast.tone === 'error' ? 'alert' : 'status'}
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className={`pointer-events-auto flex items-center justify-between gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium shadow-warm-hero ${
-                captureToast.tone === 'error'
-                  ? 'border-[var(--status-estouro)]/45 bg-[var(--status-estouro)] text-white'
-                  : 'border-[var(--gold)]/35 bg-[var(--espresso)] text-[var(--ink-sobre-escuro)]'
-              }`}
-            >
-              <span className="flex items-start gap-2 leading-relaxed">
-                {captureToast.tone === 'error' && (
-                  <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-                )}
-                <span>{captureToast.message}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setCaptureToast(null)}
-                aria-label="Fechar aviso"
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-white/15 ${
-                  captureToast.tone === 'error'
-                    ? 'text-white'
-                    : 'text-[var(--gold-bright)]/80'
-                }`}
-              >
-                <X size={15} />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+                    <motion.button
+                      type="button"
+                      initial="rest"
+                      whileTap="tap"
+                      variants={DOCK_BUTTON_VARIANTS}
+                      transition={SPRING_SNAPPY}
+                      onClick={triggerVoiceCapture}
+                      aria-label="Adicionar item por voz"
+                      aria-pressed={voice.isListening}
+                      className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap transition-colors ${
+                        voice.isListening
+                          ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
+                          : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:bg-[var(--surface-secundaria)]'
+                      }`}
+                    >
+                      <motion.span
+                        variants={DOCK_ICON_RIGHT_VARIANTS}
+                        transition={SPRING_BOUNCY}
+                        className="inline-flex"
+                      >
+                        <Mic
+                          size={17}
+                          className={
+                            voice.isListening
+                              ? 'text-[var(--gold-bright)]'
+                              : 'text-[var(--gold)]'
+                          }
+                        />
+                      </motion.span>
+                      <span>Voz</span>
+                    </motion.button>
 
-      {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 4 atalhos limpos) */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-40 mx-auto w-full md:max-w-2xl px-3 md:px-4">
-        <div className="pointer-events-auto grid grid-cols-4 items-center gap-2 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-1.5 shadow-warm-hero">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.95 }}
-            onClick={() =>
-              setSheetState({
-                open: true,
-                item: null,
-                mode: 'product',
-                draft: null,
-              })
-            }
-            aria-label="Adicionar novo item"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
-          >
-            <Plus size={17} className="shrink-0 text-[var(--gold-bright)]" />
-            <span>+ Item</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            disabled={isLookingUpBarcode}
-            onClick={triggerBarcodeCapture}
-            aria-label="Ler código de barras"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-cupom)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
-          >
-            {isLookingUpBarcode ? (
-              <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
-            ) : (
-              <ScanBarcode size={17} className="text-[var(--gold)]" />
+                    <motion.button
+                      type="button"
+                      initial="rest"
+                      whileTap="tap"
+                      variants={DOCK_BUTTON_VARIANTS}
+                      transition={SPRING_SNAPPY}
+                      disabled={isIdentifyingPhoto}
+                      onClick={triggerPhotoCapture}
+                      aria-label="Identificar produto por foto"
+                      className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-cupom)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
+                    >
+                      <motion.span
+                        variants={DOCK_ICON_LEFT_VARIANTS}
+                        transition={SPRING_BOUNCY}
+                        className="inline-flex"
+                      >
+                        {isIdentifyingPhoto ? (
+                          <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
+                        ) : (
+                          <Camera size={17} className="text-[var(--gold)]" />
+                        )}
+                      </motion.span>
+                      <span>Foto</span>
+                    </motion.button>
+                  </div>
+                </motion.div>
+              </motion.div>
             )}
-            <span>Código</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            onClick={triggerVoiceCapture}
-            aria-label="Adicionar item por voz"
-            aria-pressed={voice.isListening}
-            className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap transition-colors ${
-              voice.isListening
-                ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
-                : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:bg-[var(--surface-secundaria)]'
-            }`}
-          >
-            <Mic
-              size={17}
-              className={
-                voice.isListening
-                  ? 'text-[var(--gold-bright)]'
-                  : 'text-[var(--gold)]'
-              }
-            />
-            <span>Voz</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            disabled={isIdentifyingPhoto}
-            onClick={triggerPhotoCapture}
-            aria-label="Identificar produto por foto"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-cupom)] transition-colors active:bg-[var(--surface-secundaria)] disabled:opacity-60"
-          >
-            {isIdentifyingPhoto ? (
-              <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
-            ) : (
-              <Camera size={17} className="text-[var(--gold)]" />
-            )}
-            <span>Foto</span>
-          </motion.button>
-        </div>
-      </div>
-          </>,
+          </AnimatePresence>,
           document.body,
         )}
 
@@ -1421,7 +1522,7 @@ export function MarketView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.16, ease: EASE_SMOOTH }}
             className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
             onClick={(e) => {
               if (e.target === e.currentTarget) setFilterDrawerOpen(false);
@@ -1434,7 +1535,7 @@ export function MarketView({
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={SPRING_SHEET}
               style={{ willChange: 'transform' }}
               className="w-full md:max-w-xl max-h-[85dvh] md:max-h-[84dvh] overflow-y-auto overscroll-contain rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
             >
@@ -1444,21 +1545,30 @@ export function MarketView({
                 <h2 className="font-display text-lg font-bold text-[var(--ink-cupom)]">
                   Filtrar por corredor
                 </h2>
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.92 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => setFilterDrawerOpen(false)}
                   aria-label="Fechar filtro"
                   className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
                 >
                   <X size={20} />
-                </button>
+                </motion.button>
               </div>
 
-              <div className="space-y-3">
+              <motion.div
+                variants={STAGGER_CONTAINER}
+                initial="hidden"
+                animate="show"
+                className="space-y-3"
+              >
                 {/* Opção Todas */}
                 <motion.button
                   type="button"
-                  whileTap={{ scale: 0.98 }}
+                  variants={STAGGER_ITEM}
+                  whileTap={{ scale: 0.97 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => {
                     setSelectedCategory('all');
                     setFilterDrawerOpen(false);
@@ -1501,7 +1611,9 @@ export function MarketView({
                           <motion.button
                             key={cat.id}
                             type="button"
-                            whileTap={{ scale: 0.98 }}
+                            variants={STAGGER_ITEM}
+                            whileTap={{ scale: 0.97 }}
+                            transition={SPRING_SNAPPY}
                             onClick={() => {
                               setSelectedCategory(cat.id);
                               setFilterDrawerOpen(false);
@@ -1546,7 +1658,9 @@ export function MarketView({
                           <motion.button
                             key={cat.id}
                             type="button"
-                            whileTap={{ scale: 0.97 }}
+                            variants={STAGGER_ITEM}
+                            whileTap={{ scale: 0.96 }}
+                            transition={SPRING_SNAPPY}
                             onClick={() => {
                               setSelectedCategory(cat.id);
                               setFilterDrawerOpen(false);
@@ -1565,7 +1679,7 @@ export function MarketView({
                     </div>
                   </div>
                 )}
-              </div>
+              </motion.div>
             </motion.div>
           </motion.div>
         )}

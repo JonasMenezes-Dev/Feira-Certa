@@ -14,6 +14,11 @@ import { AiAssistantSheet, type AiTab } from './components/AiAssistantSheet';
 import { HistoryView } from './components/HistoryView';
 import { ImportView } from './components/ImportView';
 import { MarketView } from './components/MarketView';
+import {
+  EASE_SMOOTH,
+  SPRING_BOUNCY,
+  SPRING_SNAPPY,
+} from './components/MotionPrimitives';
 import { PlanView } from './components/PlanView';
 import { PwaUpdateBanner } from './components/PwaUpdateBanner';
 import { RaioXView } from './components/RaioXView';
@@ -44,7 +49,7 @@ const TAB_INDEX: Readonly<Record<MainTabRoute, number>> = {
 
 const PAGE_VARIANTS = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 36 : -36,
+    x: direction > 0 ? 28 : -28,
     opacity: 0,
   }),
   center: {
@@ -52,14 +57,14 @@ const PAGE_VARIANTS = {
     opacity: 1,
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -36 : 36,
+    x: direction > 0 ? -28 : 28,
     opacity: 0,
   }),
 };
 
 const PAGE_TRANSITION = {
-  duration: 0.18,
-  ease: [0.22, 1, 0.36, 1] as const,
+  duration: 0.2,
+  ease: EASE_SMOOTH,
 };
 
 function isMainTabRoute(route: AppRoute): route is MainTabRoute {
@@ -196,14 +201,17 @@ export default function App() {
   const [undoToast, setUndoToast] = useState<{
     itemId: string;
     itemName: string;
+    token: number;
   } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
+  const undoTokenRef = useRef(0);
 
   const handleItemDeleted = useCallback((itemId: string, itemName: string) => {
     if (undoTimerRef.current !== null) {
       window.clearTimeout(undoTimerRef.current);
     }
-    setUndoToast({ itemId, itemName });
+    undoTokenRef.current += 1;
+    setUndoToast({ itemId, itemName, token: undoTokenRef.current });
     undoTimerRef.current = window.setTimeout(() => {
       setUndoToast(null);
       undoTimerRef.current = null;
@@ -264,11 +272,12 @@ export default function App() {
             <PwaUpdateBanner />
           </div>
 
-          {/* Barra superior discreta com alternância de tema Claro / Empório Noturno */}
+          {/* Barra superior discreta com alternância de tema Claro / Mocha */}
           <div className="relative z-20 flex items-center justify-end px-4 sm:px-6 lg:px-8 pt-3 -mb-2">
             <motion.button
               type="button"
-              whileTap={{ scale: 0.92 }}
+              whileTap={{ scale: 0.91 }}
+              transition={SPRING_SNAPPY}
               onClick={toggleTheme}
               aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
               title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
@@ -277,10 +286,10 @@ export default function App() {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={isDark ? 'sun' : 'moon'}
-                  initial={{ rotate: -45, opacity: 0, scale: 0.7 }}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.55 }}
                   animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                  exit={{ rotate: 45, opacity: 0, scale: 0.7 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.55 }}
+                  transition={SPRING_BOUNCY}
                   className="flex items-center justify-center text-[var(--gold)]"
                 >
                   {isDark ? <Sun size={15} /> : <Moon size={15} />}
@@ -364,30 +373,41 @@ export default function App() {
             )}
           </main>
 
-          {/* Toast Desfazer (5s) com mola */}
+          {/* Toast Desfazer (5s) com mola e barra regressiva GPU-only */}
           <AnimatePresence>
             {undoToast && (
               <motion.div
                 role="status"
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                initial={{ opacity: 0, y: 24, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                exit={{ opacity: 0, y: 18, scale: 0.95 }}
+                transition={SPRING_SNAPPY}
                 className="fixed inset-x-0 bottom-[calc(6.1rem+var(--safe-bottom))] md:bottom-24 z-40 mx-auto w-full max-w-md px-4"
               >
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/30 bg-[var(--espresso)] px-4 py-3.5 text-sm leading-snug text-[var(--ink-sobre-escuro)] shadow-warm-hero">
-                  <span className="truncate tracking-[0.01em]">
-                    "{undoToast.itemName}" removido.
-                  </span>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => void handleUndoDelete()}
-                    className="flex min-h-9 shrink-0 items-center gap-2 rounded-xl bg-[var(--gold)]/20 px-3.5 py-2 font-semibold text-[var(--gold-bright)] active:bg-[var(--gold)]/30"
-                  >
-                    <Undo2 size={15} />
-                    <span>Desfazer</span>
-                  </motion.button>
+                <div className="relative overflow-hidden rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] text-sm leading-snug text-[var(--ink-sobre-escuro)] shadow-warm-hero">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <span className="truncate tracking-[0.01em]">
+                      "{undoToast.itemName}" removido.
+                    </span>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.93 }}
+                      transition={SPRING_SNAPPY}
+                      onClick={() => void handleUndoDelete()}
+                      className="flex min-h-9 shrink-0 items-center gap-2 rounded-xl bg-[var(--gold)]/20 px-3.5 py-2 font-semibold text-[var(--gold-bright)] active:bg-[var(--gold)]/30"
+                    >
+                      <Undo2 size={15} />
+                      <span>Desfazer</span>
+                    </motion.button>
+                  </div>
+                  <motion.div
+                    key={undoToast.token}
+                    aria-hidden="true"
+                    initial={{ scaleX: 1 }}
+                    animate={{ scaleX: 0 }}
+                    transition={{ duration: 5, ease: 'linear' }}
+                    className="h-[3px] w-full origin-left bg-[var(--gold-bright)]"
+                  />
                 </div>
               </motion.div>
             )}
@@ -407,7 +427,8 @@ export default function App() {
                     <motion.button
                       key={item.id}
                       type="button"
-                      whileTap={{ scale: 0.95 }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => navigateToTab(item.id)}
                       aria-current={active ? 'page' : undefined}
                       className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-semibold tracking-[0.015em] leading-snug transition-colors ${
@@ -419,17 +440,17 @@ export default function App() {
                       {active && (
                         <motion.span
                           layoutId="activeNavPill"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
-                          }}
-                          className="absolute inset-0 rounded-2xl bg-[var(--espresso)] border border-[var(--gold)]/25 shadow-warm-sm"
+                          transition={SPRING_BOUNCY}
+                          className="absolute inset-0 rounded-2xl bg-[var(--espresso)] border border-[var(--gold)]/30 shadow-warm-sm"
                         />
                       )}
                       <motion.span
-                        animate={active ? { y: -1, scale: 1.08 } : { y: 0, scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 450, damping: 24 }}
+                        animate={
+                          active
+                            ? { y: -2, scale: 1.1 }
+                            : { y: 0, scale: 1 }
+                        }
+                        transition={SPRING_BOUNCY}
                         className={`relative z-10 ${
                           active ? 'text-[var(--gold-bright)]' : ''
                         }`}

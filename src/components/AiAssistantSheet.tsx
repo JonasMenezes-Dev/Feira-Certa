@@ -37,6 +37,14 @@ import {
   testGeminiConnection,
 } from '../services/geminiAi';
 import { CategoryIcon } from './CategoryIcon';
+import {
+  EASE_SMOOTH,
+  SPRING_BOUNCY,
+  SPRING_SHEET,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 export type AiTab = 'photo' | 'prompt' | 'raiox' | 'settings';
 
@@ -152,7 +160,12 @@ function ItemPreviewList({
         <span>Toque na categoria para ajustar</span>
       </div>
 
-      <ul className="divide-y divide-[var(--border-etiqueta)]/65 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)]">
+      <motion.ul
+        variants={STAGGER_CONTAINER}
+        initial="hidden"
+        animate="show"
+        className="divide-y divide-[var(--border-etiqueta)]/65 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)]"
+      >
         {items.map((item, idx) => {
           const meta = CATEGORY_MAP[item.categoryId];
           const measure =
@@ -163,8 +176,9 @@ function ItemPreviewList({
               : `${item.quantity}x${item.packageLabel ? ` (${item.packageLabel})` : ''}`;
 
           return (
-            <li
+            <motion.li
               key={`${item.dedupeKey}-${idx}`}
+              variants={STAGGER_ITEM}
               className="flex items-center justify-between gap-3 px-4 py-3"
             >
               <div className="min-w-0 flex-1">
@@ -187,25 +201,28 @@ function ItemPreviewList({
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.94 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => onCycleCategory(idx)}
                   className="flex min-h-8 items-center gap-1 rounded-full border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 text-xs font-semibold text-[var(--ink-cupom)]"
                 >
                   <CategoryIcon categoryId={item.categoryId} size={13} />
                   <span>{meta.shortName}</span>
                 </motion.button>
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_SNAPPY}
                   onClick={() => onRemoveItem(idx)}
                   aria-label={`Remover ${item.name}`}
                   className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
                 >
                   <X size={15} />
-                </button>
+                </motion.button>
               </div>
-            </li>
+            </motion.li>
           );
         })}
-      </ul>
+      </motion.ul>
     </div>
   );
 }
@@ -515,7 +532,7 @@ export function AiAssistantSheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.16, ease: EASE_SMOOTH }}
           className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
@@ -529,7 +546,7 @@ export function AiAssistantSheet({
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={SPRING_SHEET}
             style={{ willChange: 'transform' }}
             className="flex w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pb-[calc(1rem+var(--safe-bottom))] md:pb-4 shadow-warm-hero"
           >
@@ -554,17 +571,19 @@ export function AiAssistantSheet({
                 </div>
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.92 }}
+                transition={SPRING_SNAPPY}
                 onClick={onClose}
                 aria-label="Fechar"
                 className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
               >
                 <X size={20} />
-              </button>
+              </motion.button>
             </div>
 
-            {/* Navegação das 4 abas */}
+            {/* Navegação das 4 abas com pílula deslizante SPRING_BOUNCY */}
             <div className="grid grid-cols-4 gap-2 border-b border-[var(--border-etiqueta)]/70 bg-[var(--bg-gondola)]/70 px-5 sm:px-6 py-2.5">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
@@ -574,22 +593,32 @@ export function AiAssistantSheet({
                     key={tab.id}
                     type="button"
                     whileTap={{ scale: 0.96 }}
+                    transition={SPRING_SNAPPY}
                     onClick={() => setActiveTab(tab.id)}
                     className={`relative flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[11px] font-semibold transition-colors ${
                       isActive
-                        ? 'bg-[var(--espresso)] text-[var(--ink-sobre-escuro)] shadow-warm-sm'
+                        ? 'text-[var(--ink-sobre-escuro)]'
                         : 'text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]'
                     }`}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="aiSheetTabPill"
+                        transition={SPRING_BOUNCY}
+                        className="absolute inset-0 rounded-xl bg-[var(--espresso)] shadow-warm-sm"
+                      />
+                    )}
                     <Icon
                       size={15}
-                      className={isActive ? 'text-[var(--gold-bright)]' : 'text-[var(--ink-apoio)]'}
+                      className={`relative z-10 ${
+                        isActive ? 'text-[var(--gold-bright)]' : 'text-[var(--ink-apoio)]'
+                      }`}
                     />
-                    <span>{tab.label}</span>
+                    <span className="relative z-10">{tab.label}</span>
                     {tab.id === 'settings' && savedKey && (
                       <span
                         aria-label="Chave ativa"
-                        className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-[var(--status-saudavel)]"
+                        className="absolute right-2 top-1.5 z-10 h-2 w-2 rounded-full bg-[var(--status-saudavel)]"
                       />
                     )}
                   </motion.button>
@@ -616,7 +645,8 @@ export function AiAssistantSheet({
                   </div>
                   <motion.button
                     type="button"
-                    whileTap={{ scale: 0.97 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={SPRING_SNAPPY}
                     onClick={() => setActiveTab('settings')}
                     className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm"
                   >
@@ -653,7 +683,8 @@ export function AiAssistantSheet({
                       <div className="grid grid-cols-2 gap-2.5">
                         <motion.button
                           type="button"
-                          whileTap={{ scale: 0.97 }}
+                          whileTap={{ scale: 0.96 }}
+                          transition={SPRING_SNAPPY}
                           disabled={photoLoading}
                           onClick={() => cameraInputRef.current?.click()}
                           className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-3 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm disabled:opacity-50"
@@ -663,7 +694,8 @@ export function AiAssistantSheet({
                         </motion.button>
                         <motion.button
                           type="button"
-                          whileTap={{ scale: 0.97 }}
+                          whileTap={{ scale: 0.96 }}
+                          transition={SPRING_SNAPPY}
                           disabled={photoLoading}
                           onClick={() => galleryInputRef.current?.click()}
                           className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-3 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm disabled:opacity-50"
@@ -731,20 +763,23 @@ export function AiAssistantSheet({
 
                       <div className="flex flex-wrap gap-1.5">
                         {PROMPT_EXAMPLES.map((example) => (
-                          <button
+                          <motion.button
                             key={example}
                             type="button"
+                            whileTap={{ scale: 0.96 }}
+                            transition={SPRING_SNAPPY}
                             onClick={() => setPromptText(example)}
                             className="rounded-full border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-2.5 py-1 text-left text-[11px] font-medium text-[var(--ink-apoio)] hover:border-[var(--gold)] hover:text-[var(--ink-cupom)]"
                           >
                             {example}
-                          </button>
+                          </motion.button>
                         ))}
                       </div>
 
                       <motion.button
                         type="button"
-                        whileTap={{ scale: 0.97 }}
+                        whileTap={{ scale: 0.96 }}
+                        transition={SPRING_SNAPPY}
                         disabled={promptLoading || !promptText.trim()}
                         onClick={() => void handleGenerateFromPrompt()}
                         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm disabled:opacity-45"
@@ -811,7 +846,8 @@ export function AiAssistantSheet({
 
                           <motion.button
                             type="button"
-                            whileTap={{ scale: 0.97 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={SPRING_SNAPPY}
                             disabled={raioxLoading || raioXSummaryStats.itemCount === 0}
                             onClick={() => void handleAnalyzeRaioX()}
                             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm disabled:opacity-45"
@@ -854,23 +890,28 @@ export function AiAssistantSheet({
 
                           {raioxResult && (
                             <motion.div
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
+                              variants={STAGGER_CONTAINER}
+                              initial="hidden"
+                              animate="show"
                               className="space-y-2.5"
                             >
-                              <div className="hero-espresso rounded-2xl p-4 shadow-warm-sm">
+                              <motion.div
+                                variants={STAGGER_ITEM}
+                                className="hero-espresso rounded-2xl p-4 shadow-warm-sm"
+                              >
                                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--gold-bright)]">
                                   Diagnóstico
                                 </p>
                                 <p className="mt-1 font-display text-base font-bold leading-snug text-[var(--ink-sobre-escuro)]">
                                   {raioxResult.headline}
                                 </p>
-                              </div>
+                              </motion.div>
 
                               <div className="space-y-2">
                                 {raioxResult.tips.map((tip, idx) => (
-                                  <div
+                                  <motion.div
                                     key={idx}
+                                    variants={STAGGER_ITEM}
                                     className="flex items-start gap-2.5 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)]/75 p-3"
                                   >
                                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--gold-soft)] text-xs font-bold text-[var(--gold-soft-ink)]">
@@ -879,18 +920,21 @@ export function AiAssistantSheet({
                                     <p className="text-xs leading-relaxed text-[var(--ink-cupom)]">
                                       {tip}
                                     </p>
-                                  </div>
+                                  </motion.div>
                                 ))}
                               </div>
 
-                              <div className="rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/60 p-3.5">
+                              <motion.div
+                                variants={STAGGER_ITEM}
+                                className="rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/60 p-3.5"
+                              >
                                 <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--gold-soft-ink)]">
                                   Para o próximo mês
                                 </p>
                                 <p className="mt-1 text-xs leading-relaxed text-[var(--ink-cupom)]">
                                   {raioxResult.nextMonthSuggestion}
                                 </p>
-                              </div>
+                              </motion.div>
                             </motion.div>
                           )}
                         </>
@@ -977,7 +1021,8 @@ export function AiAssistantSheet({
                       <div className="flex gap-2">
                         <motion.button
                           type="button"
-                          whileTap={{ scale: 0.97 }}
+                          whileTap={{ scale: 0.96 }}
+                          transition={SPRING_SNAPPY}
                           disabled={keyBusy || !keyInput.trim()}
                           onClick={() => void handleSaveKey()}
                           className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm disabled:opacity-45"
@@ -1002,6 +1047,7 @@ export function AiAssistantSheet({
                           <motion.button
                             type="button"
                             whileTap={{ scale: 0.96 }}
+                            transition={SPRING_SNAPPY}
                             disabled={keyBusy}
                             onClick={handleRemoveKey}
                             aria-label="Remover chave salva"
@@ -1023,7 +1069,8 @@ export function AiAssistantSheet({
               <div className="border-t border-[var(--border-etiqueta)]/80 px-5 sm:px-6 pt-4 pb-2">
                 <motion.button
                   type="button"
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING_SNAPPY}
                   disabled={isImporting}
                   onClick={() => void handleImport(activeImportItems)}
                   className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md disabled:opacity-50"

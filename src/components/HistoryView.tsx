@@ -23,6 +23,15 @@ import {
 } from '../domain/priceHistory';
 import { usePriceHistory } from '../hooks/usePriceHistory';
 import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
+import {
+  AnimatedMoney,
+  AnimatedProgressBar,
+  EASE_SMOOTH,
+  SPRING_BOUNCY,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 export interface HistoryViewProps {
   onGoToRaioX: () => void;
@@ -112,7 +121,12 @@ export function HistoryView({
         </div>
       ) : isCompletelyEmpty ? (
         /* Estado vazio acolhedor */
-        <section className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-6 text-center shadow-warm-sm space-y-5">
+        <motion.section
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.26, ease: EASE_SMOOTH }}
+          className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-6 text-center shadow-warm-sm space-y-5"
+        >
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
             <CalendarRange size={26} />
           </div>
@@ -131,7 +145,8 @@ export function HistoryView({
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-center">
             <motion.button
               type="button"
-              whileTap={{ scale: 0.97 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
               onClick={onGoToRaioX}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] border border-[var(--gold)]/25 px-6 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md"
             >
@@ -141,14 +156,15 @@ export function HistoryView({
 
             <motion.button
               type="button"
-              whileTap={{ scale: 0.97 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
               onClick={onGoToPlan}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--bg-gondola)] px-5 font-semibold text-[var(--ink-cupom)]"
             >
               <span>Planejar compra</span>
             </motion.button>
           </div>
-        </section>
+        </motion.section>
       ) : (
         <div className="space-y-7 md:grid md:grid-cols-12 md:gap-7 md:items-start md:space-y-0">
           {/* BLOCO 1 — EVOLUÇÃO DAS COMPRAS (MÊS A MÊS) */}
@@ -165,7 +181,12 @@ export function HistoryView({
             </div>
 
             {/* Cartão-resumo Hero Espresso + Dourado */}
-            <div className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 shadow-warm-hero space-y-4">
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+              className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 shadow-warm-hero space-y-4"
+            >
               {latestMonth && previousMonth ? (
                 <>
                   <div className="flex items-start justify-between gap-3.5">
@@ -174,7 +195,7 @@ export function HistoryView({
                         Última compra · {formatMonthKeyPtBr(latestMonth.monthKey)}
                       </div>
                       <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
-                        {formatBRL(latestMonth.spentCentavos)}
+                        <AnimatedMoney centavos={latestMonth.spentCentavos} />
                       </div>
                     </div>
 
@@ -183,7 +204,7 @@ export function HistoryView({
                         Compra anterior
                       </div>
                       <div className="font-display text-lg font-semibold text-[var(--gold-bright)]">
-                        {formatBRL(previousMonth.spentCentavos)}
+                        <AnimatedMoney centavos={previousMonth.spentCentavos} />
                       </div>
                     </div>
                   </div>
@@ -211,13 +232,31 @@ export function HistoryView({
                       </span>
                     )}
 
-                    <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/90">
+                    <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/90 tabular-nums">
                       {latestMonth.deltaFromPrevCentavos === null ||
-                      latestMonth.deltaFromPrevCentavos === 0
-                        ? `Mesmo valor gasto que em ${formatMonthKeyPtBr(previousMonth.monthKey)}.`
-                        : latestMonth.deltaFromPrevCentavos < 0
-                          ? `Economia de ${formatBRL(Math.abs(latestMonth.deltaFromPrevCentavos))} em relação a ${formatMonthKeyPtBr(previousMonth.monthKey)}.`
-                          : `${formatBRL(latestMonth.deltaFromPrevCentavos)} a mais que em ${formatMonthKeyPtBr(previousMonth.monthKey)}.`}
+                      latestMonth.deltaFromPrevCentavos === 0 ? (
+                        <>
+                          Mesmo valor gasto que em{' '}
+                          {formatMonthKeyPtBr(previousMonth.monthKey)}.
+                        </>
+                      ) : latestMonth.deltaFromPrevCentavos < 0 ? (
+                        <>
+                          Economia de{' '}
+                          <AnimatedMoney
+                            centavos={Math.abs(latestMonth.deltaFromPrevCentavos)}
+                            className="font-semibold text-[var(--gold-bright)]"
+                          />{' '}
+                          em relação a {formatMonthKeyPtBr(previousMonth.monthKey)}.
+                        </>
+                      ) : (
+                        <>
+                          <AnimatedMoney
+                            centavos={latestMonth.deltaFromPrevCentavos}
+                            className="font-semibold text-[#F7A39C]"
+                          />{' '}
+                          a mais que em {formatMonthKeyPtBr(previousMonth.monthKey)}.
+                        </>
+                      )}
                     </p>
                   </div>
                 </>
@@ -229,7 +268,7 @@ export function HistoryView({
                         Primeira compra · {formatMonthKeyPtBr(latestMonth.monthKey)}
                       </div>
                       <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
-                        {formatBRL(latestMonth.spentCentavos)}
+                        <AnimatedMoney centavos={latestMonth.spentCentavos} />
                       </div>
                     </div>
                     <span className="rounded-full border border-[var(--gold-bright)]/35 bg-[var(--gold-bright)]/15 px-3 py-1 text-xs font-semibold text-[var(--gold-bright)]">
@@ -249,36 +288,42 @@ export function HistoryView({
                   <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/85">
                     Encerre sua compra no Raio-X para acompanhar a evolução mês a mês.
                   </p>
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.95 }}
+                    transition={SPRING_SNAPPY}
                     onClick={onGoToRaioX}
                     className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[var(--gold)] px-4 text-xs font-bold text-[var(--espresso)]"
                   >
                     <span>Ver Raio-X atual</span>
                     <ArrowRight size={14} />
-                  </button>
+                  </motion.button>
                 </div>
               )}
-            </div>
+            </motion.div>
 
             {/* Lista espaçada de barras animadas mês a mês */}
             {monthlyNewestFirst.length > 0 && (
               <div className="space-y-3.5">
                 {monthlyNewestFirst.map((entry, idx) => {
-                  const spentWidthPct = Math.min(
-                    100,
-                    Math.max(
-                      entry.spentCentavos > 0 ? 6 : 0,
-                      Math.round((entry.spentCentavos * 100) / maxBarScaleCentavos),
-                    ),
-                  );
+                  const spentRatio =
+                    entry.spentCentavos > 0
+                      ? Math.min(1, Math.max(0.06, entry.spentCentavos / maxBarScaleCentavos))
+                      : 0;
                   const isOverBudget =
                     entry.budgetCentavos > 0 &&
                     entry.spentCentavos > entry.budgetCentavos;
 
                   return (
-                    <div
+                    <motion.div
                       key={entry.sessionId}
+                      initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{
+                        duration: 0.24,
+                        delay: Math.min(idx * 0.045, 0.24),
+                        ease: EASE_SMOOTH,
+                      }}
                       className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3.5"
                     >
                       <div className="flex items-start justify-between gap-3.5">
@@ -322,28 +367,23 @@ export function HistoryView({
                         )}
                       </div>
 
-                      {/* Barra animada */}
+                      {/* Barra animada GPU scaleX */}
                       <div className="space-y-2">
-                        <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--surface-secundaria)]">
-                          <motion.div
-                            className={`h-full rounded-full ${
-                              isOverBudget
-                                ? 'bg-[var(--status-estouro)]'
-                                : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
-                            }`}
-                            initial={{ width: 0 }}
-                            animate={{ width: `${spentWidthPct}%` }}
-                            transition={{
-                              duration: 0.55,
-                              delay: Math.min(idx * 0.06, 0.24),
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                          />
-                        </div>
+                        <AnimatedProgressBar
+                          ratio={spentRatio}
+                          colorClass={
+                            isOverBudget
+                              ? 'bg-[var(--status-estouro)]'
+                              : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
+                          }
+                          trackClass="bg-[var(--surface-secundaria)]"
+                          heightClass="h-3"
+                          delay={Math.min(idx * 0.05, 0.25)}
+                        />
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
                           <span className="font-bold text-[var(--ink-cupom)]">
-                            Gasto: {formatBRL(entry.spentCentavos)}
+                            Gasto: <AnimatedMoney centavos={entry.spentCentavos} />
                           </span>
                           <span
                             className={
@@ -352,11 +392,11 @@ export function HistoryView({
                                 : 'text-[var(--ink-apoio)]'
                             }
                           >
-                            Meta: {formatBRL(entry.budgetCentavos)}
+                            Meta: <AnimatedMoney centavos={entry.budgetCentavos} />
                           </span>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -440,7 +480,7 @@ export function HistoryView({
 
             {productComparisons.length > 0 && (
               <>
-                {/* Chips de filtro limpos + busca espaçada */}
+                {/* Chips de filtro com pílula deslizante animada + busca espaçada */}
                 <div className="space-y-3.5">
                   <div
                     className="flex flex-wrap items-center gap-2.5"
@@ -456,21 +496,30 @@ export function HistoryView({
                     ).map((chip) => {
                       const active = filter === chip.id;
                       return (
-                        <button
+                        <motion.button
                           key={chip.id}
                           type="button"
                           role="tab"
                           aria-selected={active}
+                          whileTap={{ scale: 0.94 }}
+                          transition={SPRING_SNAPPY}
                           onClick={() => setFilter(chip.id)}
-                          className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
+                          className={`relative inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
                             active
-                              ? 'bg-[var(--espresso)] border border-[var(--gold)]/30 text-[var(--ink-sobre-escuro)] shadow-warm-sm'
+                              ? 'text-[var(--ink-sobre-escuro)]'
                               : 'border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-[var(--ink-apoio)]'
                           }`}
                         >
-                          <span>{chip.label}</span>
+                          {active && (
+                            <motion.span
+                              layoutId="historyFilterPill"
+                              transition={SPRING_BOUNCY}
+                              className="absolute inset-0 rounded-full border border-[var(--gold)]/30 bg-[var(--espresso)] shadow-warm-sm"
+                            />
+                          )}
+                          <span className="relative z-10">{chip.label}</span>
                           <span
-                            className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
+                            className={`relative z-10 rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                               active
                                 ? 'bg-[var(--gold-bright)]/20 text-[var(--gold-bright)]'
                                 : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
@@ -478,7 +527,7 @@ export function HistoryView({
                           >
                             {chip.count}
                           </span>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -498,29 +547,42 @@ export function HistoryView({
                       className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] py-3 pr-11 pl-11 text-sm text-[var(--ink-cupom)] placeholder:text-[var(--ink-apoio)]/70 shadow-warm-sm focus:border-[var(--gold)] focus:outline-none"
                     />
                     {searchQuery.length > 0 && (
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.9 }}
+                        transition={SPRING_SNAPPY}
                         onClick={() => setSearchQuery('')}
                         aria-label="Limpar busca"
                         className="absolute top-1/2 right-3 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
                       >
                         <X size={16} />
-                      </button>
+                      </motion.button>
                     )}
                   </div>
                 </div>
 
                 {/* Cards bem espaçados por produto */}
                 {filteredProducts.length === 0 ? (
-                  <div className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-6 text-center text-sm text-[var(--ink-apoio)] shadow-warm-sm">
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                    className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-6 text-center text-sm text-[var(--ink-apoio)] shadow-warm-sm"
+                  >
                     Nenhum produto encontrado com esse filtro.
-                  </div>
+                  </motion.div>
                 ) : (
-                  <div className="space-y-3.5">
+                  <motion.div
+                    key={filter}
+                    variants={STAGGER_CONTAINER}
+                    initial="hidden"
+                    animate="show"
+                    className="space-y-3.5"
+                  >
                     {filteredProducts.map((item) => (
                       <ProductPriceCard key={item.normalizedName} item={item} />
                     ))}
-                  </div>
+                  </motion.div>
                 )}
               </>
             )}
@@ -564,7 +626,11 @@ function ProductPriceCard({
   })();
 
   return (
-    <article className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3.5">
+    <motion.article
+      variants={STAGGER_ITEM}
+      whileTap={{ scale: 0.985 }}
+      className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3.5"
+    >
       <div className="flex items-start justify-between gap-3.5">
         <div className="flex min-w-0 items-center gap-3">
           <div
@@ -612,6 +678,6 @@ function ProductPriceCard({
           </span>
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }

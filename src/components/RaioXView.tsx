@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Award,
   Calculator,
+  Check,
   CheckCircle2,
   Copy,
   Download,
@@ -20,7 +21,6 @@ import {
   Users,
 } from 'lucide-react';
 import { CATEGORY_IDS, CATEGORY_MAP } from '../domain/categories';
-import { formatBRL } from '../domain/money';
 import { FOCUS_PRESETS } from '../domain/presets';
 import type { ActiveSessionData } from '../hooks/useSessionData';
 import {
@@ -37,6 +37,15 @@ import {
 } from '../storage/share';
 import type { AiTab } from './AiAssistantSheet';
 import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
+import {
+  AnimatedMoney,
+  AnimatedProgressBar,
+  EASE_SMOOTH,
+  SPRING_BOUNCY,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 interface RaioXViewProps {
   readonly data: ActiveSessionData;
@@ -56,6 +65,9 @@ export function RaioXView({
   const { activeSession, budgets, items, categoryStats } = data;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [copiedAction, setCopiedAction] = useState<
+    'whatsapp' | 'link' | 'list' | 'backup' | null
+  >(null);
   const [isBusy, setIsBusy] = useState(false);
 
   const rankedCategories = useMemo(() => {
@@ -87,9 +99,23 @@ export function RaioXView({
     }, 4000);
   };
 
+  const triggerCopiedBadge = (
+    action: 'whatsapp' | 'link' | 'list' | 'backup',
+  ) => {
+    setCopiedAction(action);
+    window.setTimeout(() => {
+      setCopiedAction((curr) => (curr === action ? null : curr));
+    }, 2200);
+  };
+
   if (!activeSession) {
     return (
-      <div className="px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5">
+      <motion.div
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.25, ease: EASE_SMOOTH }}
+        className="px-4 sm:px-6 lg:px-8 py-16 text-center space-y-5"
+      >
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] shadow-warm-sm">
           <Receipt size={26} />
         </div>
@@ -103,12 +129,13 @@ export function RaioXView({
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={onGoToPlan}
           className="min-h-12 rounded-2xl bg-[var(--espresso)] px-6 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md"
         >
           Ir para Plano
         </motion.button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -117,7 +144,7 @@ export function RaioXView({
   const diff = budgetTotal - totalSpent;
   const pctBudgetUsed =
     budgetTotal > 0 ? Math.round((totalSpent * 100) / budgetTotal) : 0;
-  const clampedBarPct = Math.min(100, pctBudgetUsed);
+  const budgetRatio = budgetTotal > 0 ? totalSpent / budgetTotal : 0;
 
   const focusPreset = FOCUS_PRESETS[activeSession.focusMode];
   const primaryCat = focusPreset.primaryCategoryId;
@@ -139,18 +166,13 @@ export function RaioXView({
     data.inCartCount > 0 ? Math.round(totalSpent / data.inCartCount) : 0;
   const householdSize = Math.max(1, activeSession.householdSize);
   const costPerPersonCentavos = Math.round(totalSpent / householdSize);
+  const primaryFocusSpentCentavos = primaryCat
+    ? categoryStats[primaryCat].inCartCentavos
+    : totalSpent;
 
   const categoriesWithinBudgetCount = CATEGORY_IDS.filter(
     (id) => categoryStats[id].status !== 'over',
   ).length;
-
-  // Frase humana no cartão-resumo
-  const humanSummary =
-    totalSpent === 0
-      ? `Seu orçamento de ${formatBRL(budgetTotal)} está pronto — comece marcando itens no carrinho.`
-      : diff >= 0
-        ? `Você usou ${pctBudgetUsed}% do orçamento e ainda sobram ${formatBRL(diff)} para a compra.`
-        : `A compra chegou a ${pctBudgetUsed}% da meta — passou ${formatBRL(Math.abs(diff))} do combinado.`;
 
   const focusStatusLabel = (() => {
     if (primaryCat) {
@@ -165,17 +187,25 @@ export function RaioXView({
     return `Foco ${focusPreset.shortName}: ${categoriesWithinBudgetCount}/${CATEGORY_IDS.length} corredores na meta`;
   })();
 
-  const shareText = async (title: string, text: string, successCopyMsg: string) => {
+  const shareText = async (
+    title: string,
+    text: string,
+    successCopyMsg: string,
+    action: 'whatsapp' | 'link' | 'list',
+  ) => {
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
         await navigator.share({ title, text });
+        triggerCopiedBadge(action);
         return;
       }
       await navigator.clipboard.writeText(text);
+      triggerCopiedBadge(action);
       showTempFeedback(successCopyMsg);
     } catch {
       try {
         await navigator.clipboard.writeText(text);
+        triggerCopiedBadge(action);
         showTempFeedback(successCopyMsg);
       } catch {
         showTempFeedback('Não foi possível copiar automaticamente neste navegador.');
@@ -189,6 +219,7 @@ export function RaioXView({
       `Raio-X ${activeSession.title}`,
       text,
       'Resumo copiado! Agora é só colar no WhatsApp.',
+      'whatsapp',
     );
   };
 
@@ -198,6 +229,7 @@ export function RaioXView({
       `Lista ${activeSession.title}`,
       text,
       'Lista copiada! Agora é só colar no WhatsApp.',
+      'list',
     );
   };
 
@@ -214,6 +246,7 @@ export function RaioXView({
       `Feira Certa — ${activeSession.title}`,
       `Abra nossa lista no Feira Certa:\n${url}`,
       'Link copiado! Envie no WhatsApp para importar em 1 toque.',
+      'link',
     );
   };
 
@@ -227,6 +260,7 @@ export function RaioXView({
     a.download = `feira-certa-backup-${dateStr}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    triggerCopiedBadge('backup');
     showTempFeedback('Backup .json salvo no aparelho.');
   };
 
@@ -292,53 +326,85 @@ export function RaioXView({
         {feedback && (
           <motion.div
             role="status"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-4 py-3.5 text-sm font-medium text-[var(--gold-soft-ink)] shadow-warm-sm"
+            initial={{ opacity: 0, y: -10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={SPRING_SNAPPY}
+            className="flex items-center gap-2.5 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-4 py-3.5 text-sm font-medium text-[var(--gold-soft-ink)] shadow-warm-sm"
           >
-            {feedback}
+            <CheckCircle2 size={17} className="shrink-0 text-[var(--gold)]" />
+            <span>{feedback}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* CARTÃO-RESUMO EM LINGUAGEM HUMANA (ESPRESSO + DOURADO) */}
-      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-5 shadow-warm-hero">
+      <motion.section
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+        className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-5 shadow-warm-hero"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-0.5">
             <div className="text-xs text-[var(--ink-sobre-escuro)]/70">
               Total no carrinho
             </div>
             <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink-sobre-escuro)]">
-              {formatBRL(totalSpent)}
+              <AnimatedMoney centavos={totalSpent} />
             </div>
           </div>
           <div className="space-y-0.5 text-right tabular-nums">
             <div className="text-xs text-[var(--ink-sobre-escuro)]/70">Meta do mês</div>
             <div className="font-display text-lg font-semibold text-[var(--gold-bright)]">
-              {formatBRL(budgetTotal)}
+              <AnimatedMoney centavos={budgetTotal} />
             </div>
           </div>
         </div>
 
-        {/* Barra de progresso do orçamento */}
+        {/* Barra de progresso do orçamento (GPU scaleX) */}
         <div className="space-y-2.5">
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/12">
-            <motion.div
-              className={`h-full rounded-full ${
-                diff < 0
-                  ? 'bg-[#DF6359]'
-                  : pctBudgetUsed >= 85
-                    ? 'bg-[#E5A037]'
-                    : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
-              }`}
-              initial={{ width: 0 }}
-              animate={{ width: `${clampedBarPct}%` }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </div>
-          <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/90">
-            {humanSummary}
+          <AnimatedProgressBar
+            ratio={budgetRatio}
+            colorClass={
+              diff < 0
+                ? 'bg-[#DF6359]'
+                : pctBudgetUsed >= 85
+                  ? 'bg-[#E5A037]'
+                  : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
+            }
+            trackClass="bg-white/12"
+            heightClass="h-2.5"
+          />
+          <p className="text-sm leading-relaxed text-[var(--ink-sobre-escuro)]/90 tabular-nums">
+            {totalSpent === 0 ? (
+              <>
+                Seu orçamento de{' '}
+                <AnimatedMoney
+                  centavos={budgetTotal}
+                  className="font-semibold text-[var(--gold-bright)]"
+                />{' '}
+                está pronto — comece marcando itens no carrinho.
+              </>
+            ) : diff >= 0 ? (
+              <>
+                Você usou {pctBudgetUsed}% do orçamento e ainda sobram{' '}
+                <AnimatedMoney
+                  centavos={diff}
+                  className="font-semibold text-[var(--gold-bright)]"
+                />{' '}
+                para a compra.
+              </>
+            ) : (
+              <>
+                A compra chegou a {pctBudgetUsed}% da meta — passou{' '}
+                <AnimatedMoney
+                  centavos={Math.abs(diff)}
+                  className="font-semibold text-[#F7A39C]"
+                />{' '}
+                do combinado.
+              </>
+            )}
           </p>
         </div>
 
@@ -358,12 +424,15 @@ export function RaioXView({
             </span>
           </div>
         )}
-      </section>
+      </motion.section>
 
       {/* Gatilho elegante: Analisar compra com IA */}
       <motion.button
         type="button"
-        whileTap={{ scale: 0.97 }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, delay: 0.04, ease: EASE_SMOOTH }}
+        whileTap={{ scale: 0.96 }}
         onClick={() => onOpenAi('raiox')}
         className="flex min-h-12 w-full items-center justify-between gap-3.5 rounded-3xl border border-[var(--gold)]/45 bg-[var(--gold-soft)]/85 px-5 py-4 text-left shadow-warm-sm"
       >
@@ -390,9 +459,18 @@ export function RaioXView({
         <h2 className="px-1 font-display text-base font-bold text-[var(--ink-cupom)]">
           Entenda sua compra
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+        <motion.div
+          variants={STAGGER_CONTAINER}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4"
+        >
           {/* 1. Média por produto */}
-          <div className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+          <motion.div
+            variants={STAGGER_ITEM}
+            whileTap={{ scale: 0.97 }}
+            className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
+          >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <ShoppingBasket size={15} />
@@ -400,17 +478,21 @@ export function RaioXView({
               <span>Média por produto</span>
             </div>
             <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
-              {formatBRL(avgPerItemCentavos)}
+              <AnimatedMoney centavos={avgPerItemCentavos} />
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {data.inCartCount > 0
                 ? `Valor médio de cada um dos ${data.inCartCount} itens no carrinho`
                 : 'Valor médio de cada item assim que entrar no carrinho'}
             </p>
-          </div>
+          </motion.div>
 
           {/* 2. Custo por pessoa */}
-          <div className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+          <motion.div
+            variants={STAGGER_ITEM}
+            whileTap={{ scale: 0.97 }}
+            className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
+          >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <Users size={15} />
@@ -418,17 +500,21 @@ export function RaioXView({
               <span>Custo por pessoa</span>
             </div>
             <div className="font-display text-xl font-bold tabular-nums text-[var(--ink-cupom)]">
-              {formatBRL(costPerPersonCentavos)}
+              <AnimatedMoney centavos={costPerPersonCentavos} />
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {householdSize === 1
                 ? 'Calculado para 1 pessoa morando na casa'
                 : `Dividido pelas ${householdSize} pessoas da casa`}
             </p>
-          </div>
+          </motion.div>
 
           {/* 3. Peso do Foco */}
-          <div className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+          <motion.div
+            variants={STAGGER_ITEM}
+            whileTap={{ scale: 0.97 }}
+            className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
+          >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <Target size={15} />
@@ -440,15 +526,34 @@ export function RaioXView({
                 ? `${realizedFocusPct}% de ${plannedFocusPct}%`
                 : `${categoriesWithinBudgetCount}/${CATEGORY_IDS.length} na meta`}
             </div>
-            <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
-              {primaryCat
-                ? `Quanto da compra foi para ${CATEGORY_MAP[primaryCat].shortName}`
-                : `Corredores dentro do teto no modo ${focusPreset.shortName}`}
+            <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)] tabular-nums">
+              {primaryCat ? (
+                <>
+                  {CATEGORY_MAP[primaryCat].shortName}:{' '}
+                  <AnimatedMoney
+                    centavos={primaryFocusSpentCentavos}
+                    className="font-semibold text-[var(--ink-cupom)]"
+                  />{' '}
+                  no carrinho
+                </>
+              ) : (
+                <>
+                  Modo {focusPreset.shortName} ·{' '}
+                  <AnimatedMoney
+                    centavos={primaryFocusSpentCentavos}
+                    className="font-semibold text-[var(--ink-cupom)]"
+                  />
+                </>
+              )}
             </p>
-          </div>
+          </motion.div>
 
           {/* 4. Previsão no caixa */}
-          <div className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm">
+          <motion.div
+            variants={STAGGER_ITEM}
+            whileTap={{ scale: 0.97 }}
+            className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
+          >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
                 <Calculator size={15} />
@@ -462,7 +567,7 @@ export function RaioXView({
                   : 'text-[var(--ink-cupom)]'
               }`}
             >
-              {formatBRL(data.projectedTotalCentavos)}
+              <AnimatedMoney centavos={data.projectedTotalCentavos} />
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--ink-apoio)]">
               {data.pendingCount > 0
@@ -471,8 +576,8 @@ export function RaioXView({
                   }`
                 : 'Todos os itens da lista já estão no carrinho'}
             </p>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* CORPO PRINCIPAL: Ranking (7 cols) + Top 5 & Conferência (5 cols) em dobráveis/tablets/desktop */}
@@ -489,17 +594,17 @@ export function RaioXView({
         </div>
 
         <ul className="space-y-3">
-          {rankedCategories.map((row) => {
+          {rankedCategories.map((row, index) => {
             const meta = CATEGORY_MAP[row.catId];
             const shareTenths =
               totalSpent > 0
                 ? Math.floor((row.spent * 1000 + Math.floor(totalSpent / 2)) / totalSpent)
                 : 0;
-            const barPct =
+            const barRatio =
               row.limit > 0
-                ? Math.min(100, Math.round((row.spent * 100) / row.limit))
+                ? row.spent / row.limit
                 : row.spent > 0
-                  ? 100
+                  ? 1
                   : 0;
             const barColor =
               row.status === 'over'
@@ -509,8 +614,15 @@ export function RaioXView({
                   : 'bg-gradient-to-r from-[var(--gold)] to-[var(--status-saudavel)]';
 
             return (
-              <li
+              <motion.li
                 key={row.catId}
+                initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: 0.24,
+                  delay: index * 0.04,
+                  ease: EASE_SMOOTH,
+                }}
                 className="rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-4 py-3.5 space-y-2.5 shadow-warm-sm"
               >
                 <div className="flex items-center justify-between gap-3 text-sm">
@@ -532,22 +644,21 @@ export function RaioXView({
                   </div>
                   <div className="shrink-0 space-y-0.5 text-right tabular-nums">
                     <div className="font-bold text-[var(--ink-cupom)]">
-                      {formatBRL(row.spent)}
+                      <AnimatedMoney centavos={row.spent} />
                     </div>
                     <div className="text-[11px] text-[var(--ink-apoio)]">
-                      meta {formatBRL(row.limit)}
+                      meta <AnimatedMoney centavos={row.limit} />
                     </div>
                   </div>
                 </div>
 
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-secundaria)]">
-                  <motion.div
-                    className={`h-full rounded-full ${barColor}`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${barPct}%` }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
+                <AnimatedProgressBar
+                  ratio={barRatio}
+                  colorClass={barColor}
+                  trackClass="bg-[var(--surface-secundaria)]"
+                  heightClass="h-2"
+                  delay={index * 0.04}
+                />
 
                 <div
                   className={`text-xs font-medium tabular-nums ${
@@ -556,11 +667,17 @@ export function RaioXView({
                       : 'text-[var(--status-saudavel)]'
                   }`}
                 >
-                  {row.diff >= 0
-                    ? `Dentro da meta · sobram ${formatBRL(row.diff)}`
-                    : `Passou ${formatBRL(Math.abs(row.diff))} da meta`}
+                  {row.diff >= 0 ? (
+                    <>
+                      Dentro da meta · sobram <AnimatedMoney centavos={row.diff} />
+                    </>
+                  ) : (
+                    <>
+                      Passou <AnimatedMoney centavos={Math.abs(row.diff)} /> da meta
+                    </>
+                  )}
                 </div>
-              </li>
+              </motion.li>
             );
           })}
         </ul>
@@ -577,16 +694,25 @@ export function RaioXView({
               Top {topItems.length} itens que mais pesaram
             </h2>
           </div>
-          <ul className="divide-y divide-[var(--border-etiqueta)]/65">
+          <motion.ul
+            variants={STAGGER_CONTAINER}
+            initial="hidden"
+            animate="show"
+            className="divide-y divide-[var(--border-etiqueta)]/65"
+          >
             {topItems.map((item, idx) => {
               const isMedal = idx < 3;
               return (
-                <li
+                <motion.li
                   key={item.id}
+                  variants={STAGGER_ITEM}
                   className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span
+                    <motion.span
+                      initial={{ scale: 0.7, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ ...SPRING_BOUNCY, delay: 0.06 + idx * 0.045 }}
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold tabular-nums ${
                         idx === 0
                           ? 'bg-[var(--espresso)] text-[var(--gold-bright)]'
@@ -596,7 +722,7 @@ export function RaioXView({
                       }`}
                     >
                       {idx + 1}
-                    </span>
+                    </motion.span>
                     <div className="min-w-0 space-y-0.5">
                       <div className="truncate font-semibold text-[var(--ink-cupom)]">
                         {item.name}
@@ -607,12 +733,12 @@ export function RaioXView({
                     </div>
                   </div>
                   <span className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
-                    {formatBRL(item.totalCentavos)}
+                    <AnimatedMoney centavos={item.totalCentavos} />
                   </span>
-                </li>
+                </motion.li>
               );
             })}
-          </ul>
+          </motion.ul>
         </section>
       )}
 
@@ -627,7 +753,8 @@ export function RaioXView({
 
         <motion.button
           type="button"
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           disabled={isBusy}
           onClick={() => void handleToggleComplete()}
           className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors ${
@@ -651,50 +778,155 @@ export function RaioXView({
 
         <motion.button
           type="button"
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={handleShareSummaryWhatsApp}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--gold-soft-ink)]"
         >
-          <MessageCircle size={17} className="text-[var(--gold)]" />
-          <span>Enviar resumo no WhatsApp</span>
+          <AnimatePresence mode="wait" initial={false}>
+            {copiedAction === 'whatsapp' ? (
+              <motion.span
+                key="wa-copied"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={SPRING_BOUNCY}
+                className="inline-flex items-center gap-2 text-[var(--status-saudavel)]"
+              >
+                <Check size={17} />
+                <span>Copiado!</span>
+              </motion.span>
+            ) : (
+              <motion.span
+                key="wa-idle"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.14 }}
+                className="inline-flex items-center gap-2"
+              >
+                <MessageCircle size={17} className="text-[var(--gold)]" />
+                <span>Enviar resumo no WhatsApp</span>
+              </motion.span>
+            )}
+          </AnimatePresence>
         </motion.button>
 
         <div className="grid grid-cols-2 gap-2.5">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={() => void handleShareLink()}
             className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
           >
-            <Link2 size={16} className="text-[var(--gold)]" />
-            <span>Link da lista</span>
+            <AnimatePresence mode="wait" initial={false}>
+              {copiedAction === 'link' ? (
+                <motion.span
+                  key="link-copied"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={SPRING_BOUNCY}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--status-saudavel)]"
+                >
+                  <Check size={16} />
+                  <span>Copiado!</span>
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="link-idle"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Link2 size={16} className="text-[var(--gold)]" />
+                  <span>Link da lista</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
           </motion.button>
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={handleShareListWhatsApp}
             className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/70 px-3 text-sm font-medium text-[var(--ink-cupom)]"
           >
-            <Copy size={16} className="text-[var(--gold)]" />
-            <span>Copiar lista</span>
+            <AnimatePresence mode="wait" initial={false}>
+              {copiedAction === 'list' ? (
+                <motion.span
+                  key="list-copied"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={SPRING_BOUNCY}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--status-saudavel)]"
+                >
+                  <Check size={16} />
+                  <span>Copiado!</span>
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="list-idle"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Copy size={16} className="text-[var(--gold)]" />
+                  <span>Copiar lista</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
           </motion.button>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={() => void handleExportBackup()}
             className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
           >
-            <Download size={15} />
-            <span>Exportar backup</span>
+            <AnimatePresence mode="wait" initial={false}>
+              {copiedAction === 'backup' ? (
+                <motion.span
+                  key="backup-saved"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={SPRING_BOUNCY}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[var(--status-saudavel)]"
+                >
+                  <Check size={15} />
+                  <span>Backup salvo!</span>
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="backup-idle"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Download size={15} />
+                  <span>Exportar backup</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
           </motion.button>
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             disabled={isBusy}
             onClick={() => fileInputRef.current?.click()}
             className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-3 text-xs font-medium text-[var(--ink-apoio)]"
@@ -717,7 +949,8 @@ export function RaioXView({
 
         <motion.button
           type="button"
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           disabled={isBusy}
           onClick={() => void handleCloneNextMonth()}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-4 text-sm font-semibold text-[var(--ink-cupom)]"

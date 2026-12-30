@@ -4,7 +4,7 @@ export type ThemeMode = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'feira_certa_theme_v1';
 const THEME_COLOR_LIGHT = '#2B1B12';
-const THEME_COLOR_DARK = '#120C08';
+const THEME_COLOR_DARK = '#221914';
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';

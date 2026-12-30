@@ -20,13 +20,18 @@ export function getCategoryBgVar(categoryId: CategoryId): string {
   return `var(--cat-${safeId}-bg)`;
 }
 
+export function getCategoryInkVar(categoryId: CategoryId): string {
+  const safeId = normalizeCategoryId(categoryId);
+  return `var(--cat-${safeId}-ink)`;
+}
+
 export function CategoryIcon({
   categoryId,
   size = 18,
   className,
 }: CategoryIconProps) {
   const safeId = normalizeCategoryId(categoryId);
-  const color = `var(--cat-${safeId}-ink)`;
+  const color = getCategoryInkVar(safeId);
 
   switch (safeId) {
     case 'acougue':

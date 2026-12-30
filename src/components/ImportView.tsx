@@ -2,11 +2,17 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Check, Download, Users } from 'lucide-react';
 import { CATEGORY_MAP } from '../domain/categories';
-import { formatBRL } from '../domain/money';
 import { FOCUS_PRESETS } from '../domain/presets';
 import { addItem, createSession } from '../storage/sessionRepo';
 import { decodeSharePayload, type CompactSharePayload } from '../storage/share';
 import { CategoryIcon } from './CategoryIcon';
+import {
+  AnimatedMoney,
+  EASE_SMOOTH,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 interface ImportViewProps {
   readonly encodedData: string | null;
@@ -83,7 +89,12 @@ export function ImportView({
 
   if (decoded.error || !decoded.payload) {
     return (
-      <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-16 space-y-5 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.25, ease: EASE_SMOOTH }}
+        className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-16 space-y-5 text-center"
+      >
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--status-estouro-bg)] text-[var(--status-estouro)] shadow-warm-sm">
           <AlertTriangle size={24} />
         </div>
@@ -94,20 +105,26 @@ export function ImportView({
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={onCancel}
           className="min-h-12 rounded-2xl bg-[var(--espresso)] px-6 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm"
         >
           Voltar para o início
         </motion.button>
-      </div>
+      </motion.div>
     );
   }
 
   const p = decoded.payload;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-6">
-      <header className="flex items-center gap-4">
+    <motion.div
+      variants={STAGGER_CONTAINER}
+      initial="hidden"
+      animate="show"
+      className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-6"
+    >
+      <motion.header variants={STAGGER_ITEM} className="flex items-center gap-4">
         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 shadow-warm-sm">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
@@ -123,9 +140,12 @@ export function ImportView({
             Confira os dados recebidos antes de salvar no seu aparelho.
           </p>
         </div>
-      </header>
+      </motion.header>
 
-      <section className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-3 shadow-warm-hero">
+      <motion.section
+        variants={STAGGER_ITEM}
+        className="hero-espresso rounded-3xl border border-[var(--gold)]/25 p-5 space-y-3 shadow-warm-hero"
+      >
         <div className="font-display text-xl font-bold text-[var(--ink-sobre-escuro)]">
           {p.t}
         </div>
@@ -135,20 +155,30 @@ export function ImportView({
             {p.h} {p.h === 1 ? 'pessoa' : 'pessoas'}
           </span>
           <span className="font-semibold text-[var(--gold-bright)]">
-            Meta: {formatBRL(p.b)}
+            Meta: <AnimatedMoney centavos={p.b} />
           </span>
           <span>Foco: {FOCUS_PRESETS[p.f].shortName}</span>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm">
+      <motion.section
+        variants={STAGGER_ITEM}
+        className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] overflow-hidden shadow-warm-sm"
+      >
         <div className="border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)]/45 px-5 py-3.5 text-xs font-semibold text-[var(--ink-apoio)]">
           {p.i.length} {p.i.length === 1 ? 'item incluído' : 'itens incluídos'}
         </div>
         <ul className="max-h-72 overflow-y-auto divide-y divide-[var(--border-etiqueta)]/60">
           {p.i.map((row, idx) => (
-            <li
+            <motion.li
               key={`${row.n}-${idx}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.2,
+                delay: Math.min(idx * 0.025, 0.25),
+                ease: EASE_SMOOTH,
+              }}
               className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -163,10 +193,10 @@ export function ImportView({
                   : `${row.q ?? 1}x`}{' '}
                 · {CATEGORY_MAP[row.c].shortName}
               </span>
-            </li>
+            </motion.li>
           ))}
         </ul>
-      </section>
+      </motion.section>
 
       {importError && (
         <p role="alert" className="text-sm font-medium text-[var(--status-estouro)]">
@@ -174,10 +204,11 @@ export function ImportView({
         </p>
       )}
 
-      <div className="space-y-3 pt-1">
+      <motion.div variants={STAGGER_ITEM} className="space-y-3 pt-1">
         <motion.button
           type="button"
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           disabled={isImporting}
           onClick={() => void handleImport()}
           className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:bg-[var(--espresso-soft)] disabled:opacity-50"
@@ -192,13 +223,14 @@ export function ImportView({
 
         <motion.button
           type="button"
-          whileTap={{ scale: 0.98 }}
+          whileTap={{ scale: 0.96 }}
+          transition={SPRING_SNAPPY}
           onClick={onCancel}
           className="min-h-12 w-full rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-sm font-medium text-[var(--ink-apoio)]"
         >
           Cancelar
         </motion.button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

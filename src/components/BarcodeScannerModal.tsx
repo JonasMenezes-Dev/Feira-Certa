@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type JSX } from 're
 import { AnimatePresence, motion } from 'framer-motion';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { Camera, Flashlight, FlashlightOff, Keyboard, ScanBarcode, X } from 'lucide-react';
+import { EASE_SMOOTH, SPRING_SHEET, SPRING_SNAPPY } from './MotionPrimitives';
 
 export interface BarcodeScannerModalProps {
   open: boolean;
@@ -442,212 +443,238 @@ export function BarcodeScannerModal({
     onDetectedRef.current(cleaned);
   };
 
-  if (!open) {
-    return null;
-  }
-
   return (
     <AnimatePresence>
-      <motion.div
-        key="barcode-scanner-overlay"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.18 }}
-        className="fixed inset-0 z-50 flex items-stretch md:items-center justify-center bg-[#2B1B12] md:bg-[#1C110B]/70 md:backdrop-blur-sm md:p-6"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Leitor de código de barras"
-      >
-        <div className="flex w-full md:max-w-xl md:max-h-[88dvh] flex-col overflow-hidden bg-[#2B1B12] text-[#FAF3E8] safe-area-top safe-area-bottom md:rounded-3xl md:border md:border-[#E2B35B]/30 md:shadow-warm-hero">
-          {/* Cabeçalho Empório */}
-          <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#E2B35B]/20 bg-[#2B1B12]/95">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3D271A] text-[#E2B35B] border border-[#E2B35B]/30">
-                <ScanBarcode className="h-5 w-5" />
+      {open && (
+        <motion.div
+          key="barcode-scanner-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+          className="fixed inset-0 z-50 flex items-stretch md:items-center justify-center bg-[#1C110B]/75 md:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Leitor de código de barras"
+        >
+          <motion.div
+            key="barcode-scanner-sheet"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={SPRING_SHEET}
+            style={{ willChange: 'transform' }}
+            className="flex w-full md:max-w-xl md:max-h-[88dvh] flex-col overflow-hidden bg-[#2B1B12] text-[#FAF3E8] safe-area-top safe-area-bottom md:rounded-3xl md:border md:border-[#E2B35B]/30 md:shadow-warm-hero"
+          >
+            {/* Cabeçalho Empório */}
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#E2B35B]/20 bg-[#2B1B12]/95">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3D271A] text-[#E2B35B] border border-[#E2B35B]/30">
+                  <ScanBarcode className="h-5 w-5" />
+                </div>
+                <div className="space-y-0.5">
+                  <h2 className="font-display text-base font-semibold leading-snug text-[#FAF3E8]">
+                    Ler código de barras
+                  </h2>
+                  <p className="text-xs text-[#DFCEBA]/80">
+                    EAN-13 · EAN-8 · UPC{scanEngine === 'native' ? ' · Turbo' : ''}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <h2 className="font-display text-base font-semibold leading-snug text-[#FAF3E8]">
-                  Ler código de barras
-                </h2>
-                <p className="text-xs text-[#DFCEBA]/80">
-                  EAN-13 · EAN-8 · UPC{scanEngine === 'native' ? ' · Turbo' : ''}
-                </p>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2">
-              {torchSupported && cameraState === 'ready' && !showManualInput && (
-                <button
+              <div className="flex items-center gap-2">
+                {torchSupported && cameraState === 'ready' && !showManualInput && (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    transition={SPRING_SNAPPY}
+                    onClick={() => void handleToggleTorch()}
+                    aria-label={torchOn ? 'Desligar lanterna' : 'Ligar lanterna'}
+                    aria-pressed={torchOn}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+                      torchOn
+                        ? 'bg-[#E2B35B] text-[#2B1B12] border-[#E2B35B]'
+                        : 'bg-[#3D271A] text-[#E2B35B] border-[#E2B35B]/25'
+                    }`}
+                  >
+                    {torchOn ? (
+                      <FlashlightOff className="h-4.5 w-4.5" />
+                    ) : (
+                      <Flashlight className="h-4.5 w-4.5" />
+                    )}
+                  </motion.button>
+                )}
+
+                <motion.button
                   type="button"
-                  onClick={() => void handleToggleTorch()}
-                  aria-label={torchOn ? 'Desligar lanterna' : 'Ligar lanterna'}
-                  aria-pressed={torchOn}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border active:scale-95 transition ${
-                    torchOn
-                      ? 'bg-[#E2B35B] text-[#2B1B12] border-[#E2B35B]'
-                      : 'bg-[#3D271A] text-[#E2B35B] border-[#E2B35B]/25'
-                  }`}
+                  whileTap={{ scale: 0.92 }}
+                  transition={SPRING_SNAPPY}
+                  onClick={onClose}
+                  aria-label="Fechar leitor"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3D271A] text-[#FAF3E8] border border-[#E2B35B]/25"
                 >
-                  {torchOn ? (
-                    <FlashlightOff className="h-4.5 w-4.5" />
-                  ) : (
-                    <Flashlight className="h-4.5 w-4.5" />
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Fechar leitor"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3D271A] text-[#FAF3E8] border border-[#E2B35B]/25 active:scale-95 transition"
-              >
-                <X className="h-5 w-5" />
-              </button>
+                  <X className="h-5 w-5" />
+                </motion.button>
+              </div>
             </div>
-          </div>
 
-          {/* Corpo Principal */}
-          <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-6 py-6 overflow-y-auto">
-            {!showManualInput && cameraState !== 'error' ? (
-              <div className="w-full max-w-sm flex flex-col items-center gap-5">
-                {/* Visor da câmera com moldura dourada */}
-                <div className="relative w-full aspect-[4/3] rounded-3xl overflow-hidden bg-[#1D120C] border-2 border-[#E2B35B]/50 shadow-warm-hero">
-                  {/* Vídeo nativo (Caminho 1 — BarcodeDetector) */}
-                  <video
-                    ref={videoRef}
-                    playsInline
-                    muted
-                    autoPlay
-                    className={`absolute inset-0 h-full w-full object-cover ${
-                      scanEngine === 'native' ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                    }`}
-                  />
+            {/* Corpo Principal */}
+            <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-6 py-6 overflow-y-auto">
+              {!showManualInput && cameraState !== 'error' ? (
+                <div className="w-full max-w-sm flex flex-col items-center gap-5">
+                  {/* Visor da câmera com moldura dourada */}
+                  <div className="relative w-full aspect-[4/3] rounded-3xl overflow-hidden bg-[#1D120C] border-2 border-[#E2B35B]/50 shadow-warm-hero">
+                    {/* Vídeo nativo (Caminho 1 — BarcodeDetector) */}
+                    <video
+                      ref={videoRef}
+                      playsInline
+                      muted
+                      autoPlay
+                      className={`absolute inset-0 h-full w-full object-cover ${
+                        scanEngine === 'native' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                      }`}
+                    />
 
-                  {/* Container fallback (Caminho 2 — html5-qrcode) */}
-                  <div
-                    id={readerElementId}
-                    className={`h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover [&_#qr-shaded-region]:!border-[#2B1B12]/55 ${
-                      scanEngine === 'native' ? 'hidden' : ''
-                    }`}
-                  />
+                    {/* Container fallback (Caminho 2 — html5-qrcode) */}
+                    <div
+                      id={readerElementId}
+                      className={`h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover [&_#qr-shaded-region]:!border-[#2B1B12]/55 ${
+                        scanEngine === 'native' ? 'hidden' : ''
+                      }`}
+                    />
 
-                  {/* Overlay de mira dourada */}
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="relative w-[84%] max-w-[300px] h-[126px]">
-                      <span className="absolute top-0 left-0 h-6 w-6 border-t-[3px] border-l-[3px] border-[#E2B35B] rounded-tl-xl" />
-                      <span className="absolute top-0 right-0 h-6 w-6 border-t-[3px] border-r-[3px] border-[#E2B35B] rounded-tr-xl" />
-                      <span className="absolute bottom-0 left-0 h-6 w-6 border-b-[3px] border-l-[3px] border-[#E2B35B] rounded-bl-xl" />
-                      <span className="absolute bottom-0 right-0 h-6 w-6 border-b-[3px] border-r-[3px] border-[#E2B35B] rounded-br-xl" />
-
-                      {cameraState === 'ready' && (
+                    {/* Overlay de mira dourada */}
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <div className="relative w-[84%] max-w-[300px] h-[126px]">
+                        {/* Cantos dourados pulsando suavemente */}
                         <motion.div
                           aria-hidden="true"
-                          initial={{ y: 14, opacity: 0.7 }}
-                          animate={{ y: 108, opacity: [0.65, 1, 0.65] }}
-                          transition={{
-                            duration: 1.5,
-                            repeat: Infinity,
-                            repeatType: 'reverse',
-                            ease: 'easeInOut',
-                          }}
-                          className="mx-3 h-[2px] rounded-full bg-[#E2B35B] shadow-[0_0_12px_#E2B35B]"
-                        />
-                      )}
+                          animate={{ opacity: [0.65, 1, 0.65], scale: [0.985, 1.012, 0.985] }}
+                          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                          className="absolute inset-0"
+                        >
+                          <span className="absolute top-0 left-0 h-6 w-6 border-t-[3px] border-l-[3px] border-[#E2B35B] rounded-tl-xl" />
+                          <span className="absolute top-0 right-0 h-6 w-6 border-t-[3px] border-r-[3px] border-[#E2B35B] rounded-tr-xl" />
+                          <span className="absolute bottom-0 left-0 h-6 w-6 border-b-[3px] border-l-[3px] border-[#E2B35B] rounded-bl-xl" />
+                          <span className="absolute bottom-0 right-0 h-6 w-6 border-b-[3px] border-r-[3px] border-[#E2B35B] rounded-br-xl" />
+                        </motion.div>
+
+                        {/* Linha de laser dourada animada (100% GPU translateY) */}
+                        {cameraState === 'ready' && (
+                          <motion.div
+                            aria-hidden="true"
+                            animate={{ y: ['-42%', '42%', '-42%'], opacity: [0.7, 1, 0.7] }}
+                            transition={{
+                              duration: 1.9,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }}
+                            className="absolute inset-0 flex items-center px-3"
+                          >
+                            <div className="h-[2px] w-full rounded-full bg-[#E2B35B] shadow-[0_0_12px_#E2B35B]" />
+                          </motion.div>
+                        )}
+                      </div>
                     </div>
+
+                    {cameraState === 'starting' && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#2B1B12]/80 text-[#F5E6C8]">
+                        <Camera className="h-7 w-7 text-[#E2B35B] animate-pulse" />
+                        <span className="text-sm font-medium">Abrindo câmera…</span>
+                      </div>
+                    )}
                   </div>
 
-                  {cameraState === 'starting' && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#2B1B12]/80 text-[#F5E6C8]">
-                      <Camera className="h-7 w-7 text-[#E2B35B] animate-pulse" />
-                      <span className="text-sm font-medium">Abrindo câmera…</span>
-                    </div>
-                  )}
+                  {/* Instrução clara */}
+                  <div className="text-center space-y-1">
+                    <p className="text-sm font-medium text-[#FAF3E8]">
+                      Aponte para o código de barras da embalagem
+                    </p>
+                    <p className="text-xs text-[#DFCEBA]/75">
+                      Funciona offline para produtos já cadastrados no seu aparelho.
+                    </p>
+                  </div>
                 </div>
+              ) : (
+                <motion.form
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                  onSubmit={handleManualSubmit}
+                  className="w-full max-w-sm rounded-3xl bg-[#3D271A] border border-[#E2B35B]/35 p-5 space-y-4 shadow-warm-hero"
+                >
+                  <div className="space-y-1">
+                    <h3 className="font-display text-base font-semibold text-[#FAF3E8]">
+                      Digitar código manualmente
+                    </h3>
+                    <p className="text-xs text-[#DFCEBA]/85">
+                      {cameraError ??
+                        'Informe os números abaixo das barras da embalagem (ex.: 7891000100103).'}
+                    </p>
+                  </div>
 
-                {/* Instrução clara */}
-                <div className="text-center space-y-1">
-                  <p className="text-sm font-medium text-[#FAF3E8]">
-                    Aponte para o código de barras da embalagem
-                  </p>
-                  <p className="text-xs text-[#DFCEBA]/75">
-                    Funciona offline para produtos já cadastrados no seu aparelho.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <motion.form
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                onSubmit={handleManualSubmit}
-                className="w-full max-w-sm rounded-3xl bg-[#3D271A] border border-[#E2B35B]/35 p-5 space-y-4 shadow-warm-hero"
-              >
-                <div className="space-y-1">
-                  <h3 className="font-display text-base font-semibold text-[#FAF3E8]">
-                    Digitar código manualmente
-                  </h3>
-                  <p className="text-xs text-[#DFCEBA]/85">
-                    {cameraError ??
-                      'Informe os números abaixo das barras da embalagem (ex.: 7891000100103).'}
-                  </p>
-                </div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoFocus
+                    value={manualCode}
+                    onChange={(e) => setManualCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Ex.: 7891000100103"
+                    className="w-full rounded-2xl bg-[#2B1B12] border border-[#E2B35B]/45 px-4 py-3 text-base font-medium tracking-wider tabular-nums text-[#FAF3E8] placeholder:text-[#DFCEBA]/45 focus:outline-none focus:border-[#E2B35B]"
+                  />
 
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoFocus
-                  value={manualCode}
-                  onChange={(e) => setManualCode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Ex.: 7891000100103"
-                  className="w-full rounded-2xl bg-[#2B1B12] border border-[#E2B35B]/45 px-4 py-3 text-base font-medium tracking-wider tabular-nums text-[#FAF3E8] placeholder:text-[#DFCEBA]/45 focus:outline-none focus:border-[#E2B35B]"
-                />
+                  <div className="flex items-center gap-2.5">
+                    <motion.button
+                      type="submit"
+                      whileTap={{ scale: 0.96 }}
+                      transition={SPRING_SNAPPY}
+                      disabled={manualCode.replace(/\D/g, '').length < 4}
+                      className="flex-1 rounded-2xl bg-[#E2B35B] px-4 py-3 text-sm font-semibold text-[#2B1B12] disabled:opacity-45"
+                    >
+                      Confirmar código
+                    </motion.button>
+                  </div>
+                </motion.form>
+              )}
+            </div>
 
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="submit"
-                    disabled={manualCode.replace(/\D/g, '').length < 4}
-                    className="flex-1 rounded-2xl bg-[#E2B35B] px-4 py-3 text-sm font-semibold text-[#2B1B12] disabled:opacity-45 active:scale-[0.99] transition"
-                  >
-                    Confirmar código
-                  </button>
-                </div>
-              </motion.form>
-            )}
-          </div>
-
-          {/* Rodapé discreto para alternar modo manual / câmera */}
-          <div className="px-5 sm:px-6 pb-6 pt-2 flex justify-center">
-            {!showManualInput && cameraState !== 'error' ? (
-              <button
-                type="button"
-                onClick={() => setShowManualInput(true)}
-                className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A] active:scale-95 transition"
-              >
-                <Keyboard className="h-3.5 w-3.5" />
-                Digitar código manualmente
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowManualInput(false);
-                  setCameraError(null);
-                  setCameraState('starting');
-                }}
-                className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A] active:scale-95 transition"
-              >
-                <Camera className="h-3.5 w-3.5" />
-                Tentar abrir câmera novamente
-              </button>
-            )}
-          </div>
-        </div>
-      </motion.div>
+            {/* Rodapé discreto para alternar modo manual / câmera */}
+            <div className="px-5 sm:px-6 pb-6 pt-2 flex justify-center">
+              {!showManualInput && cameraState !== 'error' ? (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  transition={SPRING_SNAPPY}
+                  onClick={() => setShowManualInput(true)}
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A]"
+                >
+                  <Keyboard className="h-3.5 w-3.5" />
+                  Digitar código manualmente
+                </motion.button>
+              ) : (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  transition={SPRING_SNAPPY}
+                  onClick={() => {
+                    setShowManualInput(false);
+                    setCameraError(null);
+                    setCameraState('starting');
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#E2B35B] bg-[#3D271A]/80 border border-[#E2B35B]/25 hover:bg-[#3D271A]"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  Tentar abrir câmera novamente
+                </motion.button>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 }

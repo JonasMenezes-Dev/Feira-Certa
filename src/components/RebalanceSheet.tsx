@@ -3,10 +3,17 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Check, Scale, X } from 'lucide-react';
 import { suggestRebalance, type CategorySpendSnapshot } from '../domain/budgetEngine';
 import { CATEGORY_MAP } from '../domain/categories';
-import { formatBRL } from '../domain/money';
 import type { CategoryId, Centavos, FocusModeId } from '../domain/types';
 import { applyRebalance } from '../storage/sessionRepo';
 import { CategoryIcon } from './CategoryIcon';
+import {
+  AnimatedMoney,
+  EASE_SMOOTH,
+  SPRING_SHEET,
+  SPRING_SNAPPY,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+} from './MotionPrimitives';
 
 interface RebalanceSheetProps {
   readonly sessionId: string;
@@ -50,7 +57,7 @@ export function RebalanceSheet({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -63,7 +70,7 @@ export function RebalanceSheet({
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={SPRING_SHEET}
         style={{ willChange: 'transform' }}
         className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-5 sm:p-6 pb-[calc(1.5rem+var(--safe-bottom))] md:pb-6 shadow-warm-hero"
       >
@@ -76,22 +83,25 @@ export function RebalanceSheet({
               Rebalancear categorias
             </h2>
           </div>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.92 }}
+            transition={SPRING_SNAPPY}
             onClick={onClose}
             aria-label="Fechar"
             className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--ink-apoio)] hover:bg-[var(--surface-secundaria)]"
           >
             <X size={20} />
-          </button>
+          </motion.button>
         </div>
 
         <div className="py-5 space-y-4">
           <p className="text-sm leading-relaxed text-[var(--ink-cupom)]">
             <strong>{targetMeta.name}</strong> passou{' '}
-            <span className="font-semibold tabular-nums text-[var(--status-estouro)]">
-              {formatBRL(neededCentavos)}
-            </span>{' '}
+            <AnimatedMoney
+              centavos={neededCentavos}
+              className="font-semibold tabular-nums text-[var(--status-estouro)]"
+            />{' '}
             da meta. O orçamento total continua o mesmo — o valor vem apenas de sobras
             livres.
           </p>
@@ -102,12 +112,18 @@ export function RebalanceSheet({
               da lista. Você pode ajustar o orçamento total na aba Plano.
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--border-etiqueta)]/65 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] overflow-hidden">
+            <motion.ul
+              variants={STAGGER_CONTAINER}
+              initial="hidden"
+              animate="show"
+              className="divide-y divide-[var(--border-etiqueta)]/65 rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] overflow-hidden"
+            >
               {suggestion.transfers.map((t) => {
                 const fromMeta = CATEGORY_MAP[t.fromCategoryId];
                 return (
-                  <li
+                  <motion.li
                     key={`${t.fromCategoryId}-${t.toCategoryId}`}
+                    variants={STAGGER_ITEM}
                     className="flex items-center justify-between gap-2.5 px-4 py-3.5 text-sm"
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -123,19 +139,20 @@ export function RebalanceSheet({
                         {targetMeta.shortName}
                       </span>
                     </div>
-                    <span className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]">
-                      {formatBRL(t.amountCentavos)}
-                    </span>
-                  </li>
+                    <AnimatedMoney
+                      centavos={t.amountCentavos}
+                      className="shrink-0 font-bold tabular-nums text-[var(--ink-cupom)]"
+                    />
+                  </motion.li>
                 );
               })}
-            </ul>
+            </motion.ul>
           )}
 
           {suggestion.remainingDeficitCentavos > 0 && suggestion.transfers.length > 0 && (
             <p className="text-xs leading-relaxed text-[var(--status-atencao)] tabular-nums">
-              Cobre {formatBRL(suggestion.coveredCentavos)} agora; ainda restam{' '}
-              {formatBRL(suggestion.remainingDeficitCentavos)} acima da meta.
+              Cobre <AnimatedMoney centavos={suggestion.coveredCentavos} /> agora; ainda restam{' '}
+              <AnimatedMoney centavos={suggestion.remainingDeficitCentavos} /> acima da meta.
             </p>
           )}
         </div>
@@ -143,7 +160,8 @@ export function RebalanceSheet({
         <div className="grid grid-cols-2 gap-2.5">
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={onClose}
             className="min-h-12 rounded-2xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] text-sm font-medium text-[var(--ink-apoio)]"
           >
@@ -151,7 +169,8 @@ export function RebalanceSheet({
           </motion.button>
           <motion.button
             type="button"
-            whileTap={{ scale: 0.97 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             disabled={suggestion.transfers.length === 0 || isApplying}
             onClick={() => void handleApply()}
             className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-[var(--espresso)] px-4 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)] disabled:opacity-40"
