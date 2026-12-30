@@ -316,7 +316,6 @@ export default function App() {
                   animate="center"
                   exit="exit"
                   transition={PAGE_TRANSITION}
-                  style={{ willChange: 'transform, opacity' }}
                   className="w-full"
                 >
                   {route === 'importar' ? (

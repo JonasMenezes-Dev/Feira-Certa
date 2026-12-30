@@ -9,6 +9,7 @@ import {
   useState,
   type ChangeEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
@@ -1207,8 +1208,12 @@ export function MarketView({
         className="hidden"
       />
 
-      {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10.25rem+var(--safe-bottom))] md:bottom-[11.25rem] z-30 mx-auto w-full md:max-w-2xl px-4 space-y-2">
+      {/* Banners flutuantes + Barra Flutuante de Captura Rápida via Portal (sempre fixa no viewport acompanhando o scroll) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10.25rem+var(--safe-bottom))] md:bottom-[11.25rem] z-40 mx-auto w-full md:max-w-2xl px-4 space-y-2">
         <AnimatePresence>
           {voice.isListening && (
             <motion.div
@@ -1325,7 +1330,7 @@ export function MarketView({
       </div>
 
       {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 100% fluida no celular, centralizada em telas maiores) */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-30 mx-auto w-full md:max-w-2xl px-3 md:px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-40 mx-auto w-full md:max-w-2xl px-3 md:px-4">
         <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-1.5 shadow-warm-hero">
           <motion.button
             type="button"
@@ -1419,6 +1424,9 @@ export function MarketView({
           </motion.button>
         </div>
       </div>
+          </>,
+          document.body,
+        )}
 
       {/* Drawer animado de Filtro de Categorias */}
       <AnimatePresence>
