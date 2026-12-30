@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Calculator,
   Camera,
   Check,
   Clock,
@@ -625,13 +625,13 @@ export function QuickEntrySheet({
     draftHasPrice,
   ]);
 
-  return (
+  const sheetContent = (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
+      className="fixed inset-0 z-[60] flex items-end md:items-center justify-center bg-[#120C08]/55 md:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -639,60 +639,23 @@ export function QuickEntrySheet({
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label={
-          isEditing
-            ? `Editar ${item.name}`
-            : entryMode === 'quick_value'
-              ? 'Lançamento rápido só valor'
-              : 'Novo item'
-        }
+        aria-label={isEditing ? `Editar ${item.name}` : 'Adicionar produto'}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         style={{ willChange: 'transform' }}
-        className="flex w-full md:max-w-xl max-h-[92dvh] md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] shadow-warm-hero overflow-hidden"
+        className="flex w-full md:max-w-xl min-h-[84dvh] max-h-[95dvh] md:min-h-0 md:max-h-[88dvh] flex-col rounded-t-3xl md:rounded-3xl border-t md:border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] shadow-warm-hero overflow-hidden"
       >
-        {/* Cabeçalho fixo (Toggle Produto | Só valor + atalhos + Fechar) */}
+        {/* Cabeçalho fixo limpo (sempre direto em Produto + atalhos + Fechar) */}
         <div className="shrink-0 border-b border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-5 sm:px-6 pt-3 pb-3">
           <div className="mx-auto mb-2.5 h-1.5 w-10 rounded-full bg-[var(--border-etiqueta)] md:hidden" />
 
           {!isEditing ? (
             <div className="flex items-center justify-between gap-2">
-              <div className="grid flex-1 grid-cols-2 gap-1 rounded-2xl bg-[var(--surface-secundaria)] p-1">
-                {(
-                  [
-                    { id: 'product', label: 'Produto' },
-                    { id: 'quick_value', label: 'Só valor', icon: Calculator },
-                  ] as const
-                ).map((modeOpt) => {
-                  const active = entryMode === modeOpt.id;
-                  const ModeIcon = 'icon' in modeOpt ? modeOpt.icon : null;
-                  return (
-                    <button
-                      key={modeOpt.id}
-                      type="button"
-                      onClick={() => {
-                        setEntryMode(modeOpt.id);
-                        setErrorMsg(null);
-                      }}
-                      className={`relative flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-colors ${
-                        active
-                          ? 'bg-[var(--espresso)] text-[var(--ink-sobre-escuro)] shadow-warm-sm'
-                          : 'text-[var(--ink-apoio)]'
-                      }`}
-                    >
-                      {ModeIcon && (
-                        <ModeIcon
-                          size={13}
-                          className={active ? 'text-[var(--gold-bright)]' : ''}
-                        />
-                      )}
-                      <span>{modeOpt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <h2 className="font-display text-base font-bold text-[var(--ink-cupom)] truncate">
+                Adicionar produto
+              </h2>
 
               <div className="flex shrink-0 items-center gap-1">
                 {onTriggerBarcode && (
@@ -1376,4 +1339,8 @@ export function QuickEntrySheet({
       </motion.div>
     </motion.div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(sheetContent, document.body)
+    : sheetContent;
 }

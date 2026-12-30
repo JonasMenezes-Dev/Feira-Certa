@@ -13,7 +13,6 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
-  Calculator,
   Camera,
   Check,
   ChevronDown,
@@ -1208,8 +1207,13 @@ export function MarketView({
         className="hidden"
       />
 
-      {/* Banners flutuantes + Barra Flutuante de Captura Rápida via Portal (sempre fixa no viewport acompanhando o scroll) */}
+      {/* Banners flutuantes + Barra Flutuante de Captura Rápida via Portal (some quando qualquer modal/sheet está aberto) */}
       {typeof document !== 'undefined' &&
+        !sheetState.open &&
+        !pasteModalOpen &&
+        !rebalanceTarget &&
+        !filterDrawerOpen &&
+        !barcodeScannerOpen &&
         createPortal(
           <>
             {/* Banners flutuantes de Voz / Foto Express / Toast acima da Barra de Captura */}
@@ -1329,9 +1333,9 @@ export function MarketView({
         </AnimatePresence>
       </div>
 
-      {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 100% fluida no celular, centralizada em telas maiores) */}
+      {/* Barra Flutuante de Captura Rápida (Zona do Polegar — 4 atalhos limpos) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.85rem+var(--safe-bottom))] md:bottom-[6.25rem] z-40 mx-auto w-full md:max-w-2xl px-3 md:px-4">
-        <div className="pointer-events-auto grid grid-cols-5 items-center gap-1.5 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-1.5 shadow-warm-hero">
+        <div className="pointer-events-auto grid grid-cols-4 items-center gap-2 rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-1.5 shadow-warm-hero">
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
@@ -1403,24 +1407,6 @@ export function MarketView({
               <Camera size={17} className="text-[var(--gold)]" />
             )}
             <span>Foto</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            onClick={() =>
-              setSheetState({
-                open: true,
-                item: null,
-                mode: 'quick_value',
-                draft: null,
-              })
-            }
-            aria-label="Lançamento rápido só valor"
-            className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--gold-soft-ink)] transition-colors active:bg-[var(--gold)]/25"
-          >
-            <Calculator size={17} className="text-[var(--gold)]" />
-            <span>R$ Rápido</span>
           </motion.button>
         </div>
       </div>
