@@ -471,7 +471,7 @@ export function PlanView({
                     whileTap={{ scale: 0.94 }}
                     transition={SPRING_SNAPPY}
                     onClick={onGoToMarket}
-                    className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--market-green)] px-4 py-2.5 font-semibold text-[var(--market-green-on)] shadow-warm-sm active:opacity-90"
+                    className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--gold)] px-4 py-2.5 font-semibold text-[#1E130C] shadow-warm-sm active:opacity-90"
                   >
                     <ShoppingCart size={18} />
                     <span>Abrir modo mercado</span>

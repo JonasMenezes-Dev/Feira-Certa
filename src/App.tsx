@@ -251,11 +251,114 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh bg-[var(--bg-gondola)] transition-colors duration-200">
         <div className="relative mx-auto flex min-h-dvh w-full max-w-5xl flex-col bg-[var(--bg-gondola)] transition-colors duration-200">
-          {/* Marca d'água oficial ultra-suave no fundo de todas as telas */}
+          {/* Fundo decorativo: formas geométricas discretas nas cores de mercado + marca d'água oficial */}
           <div
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
           >
+            {/* Topo direito: anel suave verde mercado + losango dourado */}
+            <svg
+              viewBox="0 0 260 260"
+              fill="none"
+              className={`absolute -top-12 -right-14 h-56 w-56 md:h-72 md:w-72 transition-opacity duration-300 ${
+                isDark ? 'opacity-[0.12]' : 'opacity-[0.11]'
+              }`}
+            >
+              <circle
+                cx="160"
+                cy="95"
+                r="82"
+                stroke="var(--market-green)"
+                strokeWidth="2"
+              />
+              <circle
+                cx="160"
+                cy="95"
+                r="54"
+                fill="var(--market-green)"
+                fillOpacity="0.22"
+              />
+              <rect
+                x="56"
+                y="144"
+                width="26"
+                height="26"
+                rx="6"
+                transform="rotate(45 56 144)"
+                fill="var(--gold)"
+                fillOpacity="0.55"
+              />
+            </svg>
+
+            {/* Lateral esquerda média: arco e pílula laranja tangerina */}
+            <svg
+              viewBox="0 0 220 260"
+              fill="none"
+              className={`absolute top-[34%] -left-16 h-52 w-48 md:h-64 md:w-60 transition-opacity duration-300 ${
+                isDark ? 'opacity-[0.12]' : 'opacity-[0.10]'
+              }`}
+            >
+              <circle
+                cx="64"
+                cy="130"
+                r="74"
+                stroke="var(--market-orange)"
+                strokeWidth="2"
+                strokeDasharray="8 8"
+              />
+              <circle
+                cx="64"
+                cy="130"
+                r="40"
+                fill="var(--market-orange)"
+                fillOpacity="0.22"
+              />
+              <circle
+                cx="148"
+                cy="74"
+                r="7"
+                fill="var(--market-green)"
+                fillOpacity="0.65"
+              />
+            </svg>
+
+            {/* Base direita: forma orgânica geométrica dourada + ponto tangerina */}
+            <svg
+              viewBox="0 0 260 220"
+              fill="none"
+              className={`absolute -bottom-10 -right-10 h-52 w-60 md:h-64 md:w-72 transition-opacity duration-300 ${
+                isDark ? 'opacity-[0.11]' : 'opacity-[0.10]'
+              }`}
+            >
+              <rect
+                x="88"
+                y="54"
+                width="124"
+                height="124"
+                rx="34"
+                transform="rotate(-14 88 54)"
+                stroke="var(--gold)"
+                strokeWidth="2"
+              />
+              <rect
+                x="114"
+                y="80"
+                width="74"
+                height="74"
+                rx="22"
+                transform="rotate(-14 114 80)"
+                fill="var(--gold)"
+                fillOpacity="0.22"
+              />
+              <circle
+                cx="66"
+                cy="148"
+                r="9"
+                fill="var(--market-orange)"
+                fillOpacity="0.55"
+              />
+            </svg>
+
             <img
               src={`${import.meta.env.BASE_URL}logo-mark.png`}
               alt=""
