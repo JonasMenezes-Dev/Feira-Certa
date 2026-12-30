@@ -423,6 +423,10 @@ export default function App() {
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const active = route === item.id;
+                  const showLiveDot =
+                    item.id === 'mercado' &&
+                    data.activeSession !== null &&
+                    data.activeSession.status !== 'completed';
                   return (
                     <motion.button
                       key={item.id}
@@ -441,7 +445,7 @@ export default function App() {
                         <motion.span
                           layoutId="activeNavPill"
                           transition={SPRING_BOUNCY}
-                          className="absolute inset-0 rounded-2xl bg-[var(--espresso)] border border-[var(--gold)]/30 shadow-warm-sm"
+                          className="absolute inset-0 rounded-2xl bg-[var(--espresso)] border border-[var(--market-orange)]/40 shadow-warm-sm"
                         />
                       )}
                       <motion.span
@@ -452,10 +456,20 @@ export default function App() {
                         }
                         transition={SPRING_BOUNCY}
                         className={`relative z-10 ${
-                          active ? 'text-[var(--gold-bright)]' : ''
+                          active ? 'text-[var(--market-orange-bright)]' : ''
                         }`}
                       >
                         <Icon size={19} strokeWidth={active ? 2.3 : 1.85} />
+                        {showLiveDot && (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -top-0.5 -right-1.5 h-2 w-2 rounded-full bg-[var(--market-green-bright)] ring-2 ${
+                              active
+                                ? 'ring-[var(--espresso)]'
+                                : 'ring-[var(--surface-folha)]'
+                            }`}
+                          />
+                        )}
                       </motion.span>
                       <span className="relative z-10">{item.label}</span>
                     </motion.button>

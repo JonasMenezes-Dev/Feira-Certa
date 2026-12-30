@@ -22,7 +22,11 @@ import {
   type ProductPriceComparison,
 } from '../domain/priceHistory';
 import { usePriceHistory } from '../hooks/usePriceHistory';
-import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
+import {
+  CategoryIcon,
+  getCategoryAccentVar,
+  getCategoryBgVar,
+} from './CategoryIcon';
 import {
   AnimatedMoney,
   AnimatedProgressBar,
@@ -215,9 +219,9 @@ export function HistoryView({
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
                           latestMonth.deltaFromPrevBps > 0
-                            ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
+                            ? 'bg-[var(--market-orange)]/25 text-[var(--market-orange-bright)]'
                             : latestMonth.deltaFromPrevBps < 0
-                              ? 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
+                              ? 'bg-[var(--market-green)]/25 text-[var(--market-green-bright)]'
                               : 'bg-[var(--ink-sobre-escuro)]/15 text-[var(--ink-sobre-escuro)]'
                         }`}
                       >
@@ -244,7 +248,7 @@ export function HistoryView({
                           Economia de{' '}
                           <AnimatedMoney
                             centavos={Math.abs(latestMonth.deltaFromPrevCentavos)}
-                            className="font-semibold text-[var(--gold-bright)]"
+                            className="font-semibold text-[var(--market-green-bright)]"
                           />{' '}
                           em relação a {formatMonthKeyPtBr(previousMonth.monthKey)}.
                         </>
@@ -252,7 +256,7 @@ export function HistoryView({
                         <>
                           <AnimatedMoney
                             centavos={latestMonth.deltaFromPrevCentavos}
-                            className="font-semibold text-[#F7A39C]"
+                            className="font-semibold text-[var(--market-orange-bright)]"
                           />{' '}
                           a mais que em {formatMonthKeyPtBr(previousMonth.monthKey)}.
                         </>
@@ -347,9 +351,9 @@ export function HistoryView({
                           <span
                             className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
                               entry.deltaFromPrevBps > 0
-                                ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
+                                ? 'bg-[var(--market-orange-soft)] text-[var(--market-orange-ink)]'
                                 : entry.deltaFromPrevBps < 0
-                                  ? 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
+                                  ? 'bg-[var(--market-green-soft)] text-[var(--market-green-ink)]'
                                   : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                             }`}
                           >
@@ -373,8 +377,8 @@ export function HistoryView({
                           ratio={spentRatio}
                           colorClass={
                             isOverBudget
-                              ? 'bg-[var(--status-estouro)]'
-                              : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
+                              ? 'bg-[var(--market-orange)]'
+                              : 'bg-gradient-to-r from-[var(--market-green)] to-[var(--market-green-bright)]'
                           }
                           trackClass="bg-[var(--surface-secundaria)]"
                           heightClass="h-3"
@@ -430,12 +434,12 @@ export function HistoryView({
                       ? 'produto repetido'
                       : 'produtos repetidos'}
                     ,{' '}
-                    <strong className="font-bold text-[var(--status-estouro)] tabular-nums">
+                    <strong className="font-bold text-[var(--market-orange)] tabular-nums">
                       {summary.wentUpCount}{' '}
                       {summary.wentUpCount === 1 ? 'subiu' : 'subiram'}
                     </strong>{' '}
                     e{' '}
-                    <strong className="font-bold text-[var(--status-saudavel)] tabular-nums">
+                    <strong className="font-bold text-[var(--market-green)] tabular-nums">
                       {summary.wentDownCount}{' '}
                       {summary.wentDownCount === 1 ? 'baixou' : 'baixaram'}
                     </strong>
@@ -450,9 +454,9 @@ export function HistoryView({
                     <span
                       className={`shrink-0 rounded-2xl px-3 py-1.5 text-xs font-bold tabular-nums ${
                         summary.averageDeltaBps > 0
-                          ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
+                          ? 'bg-[var(--market-orange-soft)] text-[var(--market-orange-ink)]'
                           : summary.averageDeltaBps < 0
-                            ? 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]'
+                            ? 'bg-[var(--market-green-soft)] text-[var(--market-green-ink)]'
                             : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                       }`}
                     >
@@ -521,8 +525,16 @@ export function HistoryView({
                           <span
                             className={`relative z-10 rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                               active
-                                ? 'bg-[var(--gold-bright)]/20 text-[var(--gold-bright)]'
-                                : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
+                                ? chip.id === 'down'
+                                  ? 'bg-[var(--market-green)]/25 text-[var(--market-green-bright)]'
+                                  : chip.id === 'up'
+                                    ? 'bg-[var(--market-orange)]/25 text-[var(--market-orange-bright)]'
+                                    : 'bg-[var(--gold-bright)]/20 text-[var(--gold-bright)]'
+                                : chip.id === 'down'
+                                  ? 'bg-[var(--market-green-soft)] text-[var(--market-green-ink)]'
+                                  : chip.id === 'up'
+                                    ? 'bg-[var(--market-orange-soft)] text-[var(--market-orange-ink)]'
+                                    : 'bg-[var(--surface-secundaria)] text-[var(--ink-apoio)]'
                             }`}
                           >
                             {chip.count}
@@ -610,13 +622,13 @@ function ProductPriceCard({
     if (item.deltaCentavos !== null && item.deltaCentavos > 0) {
       return {
         label: formatDeltaBps(item.deltaBps),
-        className: 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]',
+        className: 'bg-[var(--market-orange-soft)] text-[var(--market-orange-ink)]',
       };
     }
     if (item.deltaCentavos !== null && item.deltaCentavos < 0) {
       return {
         label: formatDeltaBps(item.deltaBps),
-        className: 'bg-[var(--status-saudavel-bg)] text-[var(--status-saudavel)]',
+        className: 'bg-[var(--market-green-soft)] text-[var(--market-green-ink)]',
       };
     }
     return {
@@ -629,8 +641,13 @@ function ProductPriceCard({
     <motion.article
       variants={STAGGER_ITEM}
       whileTap={{ scale: 0.985 }}
-      className="rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] p-5 shadow-warm-sm space-y-3.5"
+      className="relative overflow-hidden rounded-3xl border border-[var(--border-etiqueta)] bg-[var(--surface-folha)] pl-5.5 pr-5 py-5 shadow-warm-sm space-y-3.5"
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[3.5px]"
+        style={{ backgroundColor: getCategoryAccentVar(item.categoryId) }}
+      />
       <div className="flex items-start justify-between gap-3.5">
         <div className="flex min-w-0 items-center gap-3">
           <div

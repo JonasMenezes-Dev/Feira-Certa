@@ -36,7 +36,11 @@ import {
   importBackupJson,
 } from '../storage/share';
 import type { AiTab } from './AiAssistantSheet';
-import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
+import {
+  CategoryIcon,
+  getCategoryAccentVar,
+  getCategoryBgVar,
+} from './CategoryIcon';
 import {
   AnimatedMoney,
   AnimatedProgressBar,
@@ -368,10 +372,10 @@ export function RaioXView({
             ratio={budgetRatio}
             colorClass={
               diff < 0
-                ? 'bg-[#DF6359]'
+                ? 'bg-[#E0554B]'
                 : pctBudgetUsed >= 85
-                  ? 'bg-[#E5A037]'
-                  : 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]'
+                  ? 'bg-gradient-to-r from-[var(--market-orange)] to-[var(--market-orange-bright)]'
+                  : 'bg-gradient-to-r from-[var(--market-green)] to-[var(--market-green-bright)]'
             }
             trackClass="bg-white/12"
             heightClass="h-2.5"
@@ -391,7 +395,7 @@ export function RaioXView({
                 Você usou {pctBudgetUsed}% do orçamento e ainda sobram{' '}
                 <AnimatedMoney
                   centavos={diff}
-                  className="font-semibold text-[var(--gold-bright)]"
+                  className="font-semibold text-[var(--market-green-bright)]"
                 />{' '}
                 para a compra.
               </>
@@ -472,7 +476,7 @@ export function RaioXView({
             className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--market-green-soft)] text-[var(--market-green)]">
                 <ShoppingBasket size={15} />
               </span>
               <span>Média por produto</span>
@@ -494,7 +498,7 @@ export function RaioXView({
             className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--market-orange-soft)] text-[var(--market-orange)]">
                 <Users size={15} />
               </span>
               <span>Custo por pessoa</span>
@@ -555,7 +559,13 @@ export function RaioXView({
             className="rounded-3xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] p-4 space-y-2 shadow-warm-sm"
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-apoio)]">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[var(--gold)]">
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                  data.projectedTotalCentavos > budgetTotal
+                    ? 'bg-[var(--status-estouro-bg)] text-[var(--status-estouro)]'
+                    : 'bg-[var(--cat-limpeza-bg)] text-[var(--cat-limpeza-ink)]'
+                }`}
+              >
                 <Calculator size={15} />
               </span>
               <span>Previsão no caixa</span>
@@ -606,12 +616,8 @@ export function RaioXView({
                 : row.spent > 0
                   ? 1
                   : 0;
-            const barColor =
-              row.status === 'over'
-                ? 'bg-[var(--status-estouro)]'
-                : row.status === 'warning' || row.status === 'critical'
-                  ? 'bg-[var(--status-atencao)]'
-                  : 'bg-gradient-to-r from-[var(--gold)] to-[var(--status-saudavel)]';
+            const isOver = row.status === 'over';
+            const aisleColor = getCategoryAccentVar(row.catId);
 
             return (
               <motion.li
@@ -623,8 +629,17 @@ export function RaioXView({
                   delay: index * 0.04,
                   ease: EASE_SMOOTH,
                 }}
-                className="rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] px-4 py-3.5 space-y-2.5 shadow-warm-sm"
+                className="relative overflow-hidden rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--surface-folha)] pl-4.5 pr-4 py-3.5 space-y-2.5 shadow-warm-sm"
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-[3.5px]"
+                  style={{
+                    backgroundColor: isOver
+                      ? 'var(--status-estouro)'
+                      : aisleColor,
+                  }}
+                />
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -654,7 +669,8 @@ export function RaioXView({
 
                 <AnimatedProgressBar
                   ratio={barRatio}
-                  colorClass={barColor}
+                  colorClass={isOver ? 'bg-[var(--status-estouro)]' : undefined}
+                  colorStyle={isOver ? undefined : aisleColor}
                   trackClass="bg-[var(--surface-secundaria)]"
                   heightClass="h-2"
                   delay={index * 0.04}
@@ -760,7 +776,7 @@ export function RaioXView({
           className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors ${
             activeSession.status === 'completed'
               ? 'border border-[var(--border-etiqueta)]/80 bg-[var(--surface-secundaria)] text-[var(--ink-cupom)]'
-              : 'bg-[var(--espresso)] text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]'
+              : 'bg-[var(--market-green)] text-[var(--market-green-on)] shadow-warm-sm active:opacity-90'
           }`}
         >
           {activeSession.status === 'completed' ? (
@@ -770,7 +786,7 @@ export function RaioXView({
             </>
           ) : (
             <>
-              <CheckCircle2 size={17} className="text-[var(--gold-bright)]" />
+              <CheckCircle2 size={17} />
               <span>Encerrar compra e salvar preços</span>
             </>
           )}
@@ -781,7 +797,7 @@ export function RaioXView({
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={handleShareSummaryWhatsApp}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 text-sm font-semibold text-[var(--gold-soft-ink)]"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--market-green)]/35 bg-[var(--market-green-soft)] px-4 text-sm font-semibold text-[var(--market-green-ink)]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {copiedAction === 'whatsapp' ? (
@@ -805,7 +821,7 @@ export function RaioXView({
                 transition={{ duration: 0.14 }}
                 className="inline-flex items-center gap-2"
               >
-                <MessageCircle size={17} className="text-[var(--gold)]" />
+                <MessageCircle size={17} className="text-[var(--market-green)]" />
                 <span>Enviar resumo no WhatsApp</span>
               </motion.span>
             )}

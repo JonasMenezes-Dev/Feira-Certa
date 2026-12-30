@@ -45,7 +45,11 @@ import {
   updateSessionPlan,
 } from '../storage/sessionRepo';
 import type { AiTab } from './AiAssistantSheet';
-import { CategoryIcon, getCategoryBgVar } from './CategoryIcon';
+import {
+  CategoryIcon,
+  getCategoryAccentVar,
+  getCategoryBgVar,
+} from './CategoryIcon';
 import {
   AnimatedMoney,
   AnimatedProgressBar,
@@ -393,9 +397,9 @@ export function PlanView({
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_SNAPPY}
                 onClick={openCreateForm}
-                className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-4 py-2 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
+                className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--market-orange)]/40 bg-[var(--market-orange-soft)] px-4 py-2 text-sm font-semibold text-[var(--market-orange-ink)] shadow-warm-sm"
               >
-                <Plus size={16} className="text-[var(--gold)]" />
+                <Plus size={16} className="text-[var(--market-orange)]" />
                 <span>Nova compra</span>
               </motion.button>
             </motion.header>
@@ -467,7 +471,7 @@ export function PlanView({
                     whileTap={{ scale: 0.94 }}
                     transition={SPRING_SNAPPY}
                     onClick={onGoToMarket}
-                    className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--gold)] px-4 py-2.5 font-semibold text-[var(--espresso)] shadow-warm-sm active:opacity-90"
+                    className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--market-green)] px-4 py-2.5 font-semibold text-[var(--market-green-on)] shadow-warm-sm active:opacity-90"
                   >
                     <ShoppingCart size={18} />
                     <span>Abrir modo mercado</span>
@@ -636,7 +640,7 @@ export function PlanView({
                           </div>
                           <AnimatedProgressBar
                             ratio={ratio}
-                            colorClass="bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]"
+                            colorStyle={getCategoryAccentVar(cat.id)}
                             trackClass="bg-[var(--surface-secundaria)]"
                             heightClass="h-1.5"
                             delay={idx * 0.03}
@@ -991,7 +995,8 @@ export function PlanView({
                                   const val = Number.parseInt(e.target.value, 10);
                                   setCustomWeightsMap((prev) => ({ ...prev, [cat.id]: val * 100 }));
                                 }}
-                                className="w-full accent-[var(--gold)]"
+                                style={{ accentColor: getCategoryAccentVar(cat.id) }}
+                                className="w-full"
                               />
                             </div>
                           ))}
@@ -1145,7 +1150,7 @@ export function PlanView({
                           </div>
                           <AnimatedProgressBar
                             ratio={ratio}
-                            colorClass="bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]"
+                            colorStyle={getCategoryAccentVar(cat.id)}
                             trackClass="bg-[var(--surface-secundaria)]"
                             heightClass="h-1.5"
                             delay={idx * 0.03}
@@ -1167,11 +1172,18 @@ export function PlanView({
                   </h3>
                   <ul className="space-y-2.5 text-xs leading-relaxed text-[var(--ink-apoio)]">
                     {physicalHints.map((hint) => (
-                      <li key={hint.categoryId}>
-                        <strong className="text-[var(--ink-cupom)]">
-                          {CATEGORY_MAP[hint.categoryId].shortName}:
-                        </strong>{' '}
-                        {hint.summary}
+                      <li key={hint.categoryId} className="flex items-start gap-2.5">
+                        <CategoryIcon
+                          categoryId={hint.categoryId}
+                          size={14}
+                          className="mt-0.5 shrink-0"
+                        />
+                        <span>
+                          <strong className="text-[var(--ink-cupom)]">
+                            {CATEGORY_MAP[hint.categoryId].shortName}:
+                          </strong>{' '}
+                          {hint.summary}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -1192,9 +1204,9 @@ export function PlanView({
               transition={SPRING_SNAPPY}
               disabled={isSaving}
               onClick={() => void handleSubmitForm()}
-              className="flex min-h-14 w-full md:max-w-md md:mx-auto items-center justify-center gap-2.5 rounded-2xl bg-[var(--espresso)] px-5 font-display text-base font-bold text-[var(--ink-sobre-escuro)] shadow-warm-hero active:bg-[var(--espresso-soft)] disabled:opacity-50"
+              className="flex min-h-14 w-full md:max-w-md md:mx-auto items-center justify-center gap-2.5 rounded-2xl bg-[var(--market-green)] px-5 font-display text-base font-bold text-[var(--market-green-on)] shadow-warm-hero active:opacity-90 disabled:opacity-50"
             >
-              <Check size={20} className="text-[var(--gold-bright)]" />
+              <Check size={20} strokeWidth={2.5} />
               <span>{isEditing ? 'Salvar alterações do plano' : 'Começar compra do mês'}</span>
             </motion.button>
           </motion.div>

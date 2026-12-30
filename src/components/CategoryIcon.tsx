@@ -15,6 +15,20 @@ interface CategoryIconProps {
   readonly className?: string;
 }
 
+export const CATEGORY_ACCENT_VAR: Readonly<Record<CategoryId, string>> = {
+  acougue: 'var(--cat-acougue)',
+  laticinios: 'var(--cat-laticinios)',
+  hortifruti: 'var(--cat-hortifruti)',
+  limpeza: 'var(--cat-limpeza)',
+  higiene: 'var(--cat-higiene)',
+  outros: 'var(--cat-outros)',
+};
+
+export function getCategoryAccentVar(categoryId: CategoryId): string {
+  const safeId = normalizeCategoryId(categoryId);
+  return CATEGORY_ACCENT_VAR[safeId];
+}
+
 export function getCategoryBgVar(categoryId: CategoryId): string {
   const safeId = normalizeCategoryId(categoryId);
   return `var(--cat-${safeId}-bg)`;

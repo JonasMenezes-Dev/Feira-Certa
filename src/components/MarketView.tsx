@@ -53,7 +53,12 @@ import {
   updateItem,
 } from '../storage/sessionRepo';
 import type { AiTab } from './AiAssistantSheet';
-import { CategoryIcon } from './CategoryIcon';
+import {
+  CategoryIcon,
+  getCategoryAccentVar,
+  getCategoryBgVar,
+  getCategoryInkVar,
+} from './CategoryIcon';
 import {
   AnimatedCheck,
   AnimatedMoney,
@@ -157,22 +162,22 @@ interface MarketViewProps {
 function getHeroProgressColor(status: BudgetStatus): string {
   switch (status) {
     case 'healthy':
-      return 'bg-gradient-to-r from-[var(--gold)] to-[var(--gold-bright)]';
+      return 'bg-gradient-to-r from-[var(--market-green)] to-[var(--market-green-bright)]';
     case 'warning':
     case 'critical':
-      return 'bg-[#E5A037]';
+      return 'bg-gradient-to-r from-[var(--market-orange)] to-[var(--market-orange-bright)]';
     case 'over':
-      return 'bg-[#DF6359]';
+      return 'bg-[#E0554B]';
   }
 }
 
 function getHeroRemainingColor(status: BudgetStatus): string {
   switch (status) {
     case 'healthy':
-      return 'text-[var(--gold-bright)]';
+      return 'text-[var(--market-green-bright)]';
     case 'warning':
     case 'critical':
-      return 'text-[#F5C16C]';
+      return 'text-[var(--market-orange-bright)]';
     case 'over':
       return 'text-[#FF9A92]';
   }
@@ -231,18 +236,28 @@ const MarketItemCard = memo(function MarketItemCard({
   onDelete,
 }: MarketItemCardProps) {
   const isInCart = variant === 'in_cart';
+  const accentColor = getCategoryAccentVar(item.categoryId);
+  const badgeBg = getCategoryBgVar(item.categoryId);
+  const badgeInk = getCategoryInkVar(item.categoryId);
+
   return (
     <motion.li
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: EASE_SMOOTH }}
       whileTap={{ scale: 0.985 }}
-      className={`flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 px-3.5 py-3.5 ${
+      className={`relative overflow-hidden flex items-center gap-2.5 rounded-2xl border border-[var(--border-etiqueta)]/80 pl-4 pr-3.5 py-3.5 ${
         isInCart
-          ? 'bg-[var(--check-badge-bg)]/50'
+          ? 'bg-[var(--market-green-soft)]/40'
           : 'bg-[var(--surface-folha)] shadow-warm-sm'
       }`}
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[3.5px]"
+        style={{ backgroundColor: accentColor }}
+      />
+
       <motion.button
         type="button"
         aria-label={
@@ -260,8 +275,8 @@ const MarketItemCard = memo(function MarketItemCard({
         }}
         className={
           isInCart
-            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--check-done-bg)] text-[var(--check-done-ink)] ring-1 ring-[var(--gold)]/35 shadow-warm-sm'
-            : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-[var(--check-done-ink)] transition-colors hover:border-[var(--check-done-bg)] hover:bg-[var(--surface-secundaria)]/60'
+            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--market-green)] text-[var(--market-green-on)] ring-1 ring-[var(--market-green)]/35 shadow-warm-sm'
+            : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--check-pending-border)] bg-[var(--bg-gondola)]/70 text-[var(--market-green-on)] transition-colors hover:border-[var(--market-green)] hover:bg-[var(--market-green-soft)]/45'
         }
       >
         <AnimatedCheck checked={isInCart} size={18} />
@@ -285,13 +300,16 @@ const MarketItemCard = memo(function MarketItemCard({
           <div className="flex items-center gap-2 text-xs text-[var(--ink-apoio)]">
             <span className="tabular-nums">{formatItemMeasure(item)}</span>
             <span
-              className={
-                isInCart
-                  ? 'rounded-md bg-[var(--surface-secundaria)]/80 px-2 py-0.5 text-[11px]'
-                  : 'rounded-md bg-[var(--surface-secundaria)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-apoio)]'
-              }
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                isInCart ? 'opacity-80' : ''
+              }`}
+              style={{
+                backgroundColor: badgeBg,
+                color: badgeInk,
+              }}
             >
-              {CATEGORY_MAP[item.categoryId]?.shortName ?? 'Outros'}
+              <CategoryIcon categoryId={item.categoryId} size={11} />
+              <span>{CATEGORY_MAP[item.categoryId]?.shortName ?? 'Outros'}</span>
             </span>
           </div>
         </div>
@@ -302,7 +320,7 @@ const MarketItemCard = memo(function MarketItemCard({
               {formatBRL(item.totalCentavos)}
             </div>
           ) : (
-            <span className="inline-flex items-center rounded-xl bg-[var(--gold-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--gold-soft-ink)]">
+            <span className="inline-flex items-center rounded-xl bg-[var(--market-orange-soft)] px-2.5 py-1.5 text-xs font-semibold text-[var(--market-orange-ink)]">
               + Preço
             </span>
           )}
@@ -817,7 +835,7 @@ export function MarketView({
                         aria-checked={wakeLock.isActive}
                         onClick={() => void wakeLock.toggle()}
                         className={`relative h-7 w-12 rounded-full transition-colors ${
-                          wakeLock.isActive ? 'bg-[var(--gold)]' : 'bg-white/20'
+                          wakeLock.isActive ? 'bg-[var(--market-green)]' : 'bg-white/20'
                         }`}
                       >
                         <span
@@ -887,9 +905,9 @@ export function MarketView({
             whileTap={{ scale: 0.94 }}
             transition={SPRING_SNAPPY}
             onClick={() => setPasteModalOpen(true)}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--gold)]/35 bg-[var(--gold-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--gold-soft-ink)] shadow-warm-sm"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border border-[var(--market-green)]/35 bg-[var(--market-green-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--market-green-ink)] shadow-warm-sm"
           >
-            <ClipboardList size={15} className="text-[var(--gold)]" />
+            <ClipboardList size={15} className="text-[var(--market-green)]" />
             <span>Colar lista</span>
           </motion.button>
 
@@ -1020,7 +1038,12 @@ export function MarketView({
               className="flex items-center justify-between rounded-2xl border border-[var(--gold)]/30 bg-[var(--surface-folha)] px-4 py-3 text-xs tabular-nums shadow-warm-sm"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <CategoryIcon categoryId={selectedCategory} size={15} />
+                <span
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: getCategoryBgVar(selectedCategory) }}
+                >
+                  <CategoryIcon categoryId={selectedCategory} size={14} />
+                </span>
                 <span className="truncate font-semibold text-[var(--ink-cupom)]">
                   {CATEGORY_MAP[selectedCategory].name}
                 </span>
@@ -1062,7 +1085,7 @@ export function MarketView({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setPasteModalOpen(true)}
-                className="min-h-12 rounded-2xl bg-[var(--espresso)] px-5 text-sm font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-sm"
+                className="min-h-12 rounded-2xl border border-[var(--market-green)]/40 bg-[var(--market-green-soft)] px-5 text-sm font-semibold text-[var(--market-green-ink)] shadow-warm-sm"
               >
                 Colar lista
               </motion.button>
@@ -1077,7 +1100,7 @@ export function MarketView({
                     draft: null,
                   })
                 }
-                className="min-h-12 rounded-2xl border border-[var(--gold)]/45 bg-[var(--gold-soft)] px-5 text-sm font-semibold text-[var(--gold-soft-ink)]"
+                className="min-h-12 rounded-2xl bg-[var(--market-orange)] px-5 text-sm font-semibold text-[var(--market-orange-on)] shadow-warm-sm"
               >
                 + Novo item
               </motion.button>
@@ -1134,11 +1157,11 @@ export function MarketView({
             <button
               type="button"
               onClick={() => setInCartCollapsed((c) => !c)}
-              className="mb-3 flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--check-badge-ink)]"
+              className="mb-3 flex min-h-10 w-full items-center justify-between px-1 font-display text-sm font-bold text-[var(--market-green-ink)]"
             >
               <span className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gold)]/35 bg-[var(--check-badge-bg)] px-3 py-1 text-xs font-bold text-[var(--check-badge-ink)]">
-                  <Check size={13} strokeWidth={2.8} className="text-[var(--gold)]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--market-green)]/35 bg-[var(--market-green-soft)] px-3 py-1 text-xs font-bold text-[var(--market-green-ink)]">
+                  <Check size={13} strokeWidth={2.8} className="text-[var(--market-green)]" />
                   <span>No carrinho</span>
                 </span>
                 <span className="text-xs font-semibold tabular-nums text-[var(--ink-apoio)]">
@@ -1414,14 +1437,14 @@ export function MarketView({
                         })
                       }
                       aria-label="Adicionar novo item"
-                      className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--gold)]/35 bg-[var(--espresso)] px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--ink-sobre-escuro)] shadow-warm-sm active:bg-[var(--espresso-soft)]"
+                      className="flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--market-orange)] bg-[var(--market-orange)] px-1.5 py-1.5 text-[11px] font-bold tracking-[0.015em] leading-snug whitespace-nowrap text-[var(--market-orange-on)] shadow-warm-sm active:opacity-90"
                     >
                       <motion.span
                         variants={DOCK_ICON_RIGHT_VARIANTS}
                         transition={SPRING_BOUNCY}
                         className="inline-flex"
                       >
-                        <Plus size={17} className="shrink-0 text-[var(--gold-bright)]" />
+                        <Plus size={18} strokeWidth={2.5} className="shrink-0" />
                       </motion.span>
                       <span>+ Item</span>
                     </motion.button>
@@ -1462,7 +1485,7 @@ export function MarketView({
                       aria-pressed={voice.isListening}
                       className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] leading-snug whitespace-nowrap transition-colors ${
                         voice.isListening
-                          ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)]'
+                          ? 'border-[var(--market-green)] bg-[var(--market-green)] text-[var(--market-green-on)] shadow-warm-sm'
                           : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:bg-[var(--surface-secundaria)]'
                       }`}
                     >
@@ -1475,8 +1498,8 @@ export function MarketView({
                           size={17}
                           className={
                             voice.isListening
-                              ? 'text-[var(--gold-bright)]'
-                              : 'text-[var(--gold)]'
+                              ? 'text-[var(--market-green-on)]'
+                              : 'text-[var(--market-green)]'
                           }
                         />
                       </motion.span>
@@ -1500,9 +1523,9 @@ export function MarketView({
                         className="inline-flex"
                       >
                         {isIdentifyingPhoto ? (
-                          <Loader2 size={17} className="animate-spin text-[var(--gold)]" />
+                          <Loader2 size={17} className="animate-spin text-[var(--market-orange)]" />
                         ) : (
-                          <Camera size={17} className="text-[var(--gold)]" />
+                          <Camera size={17} className="text-[var(--market-orange)]" />
                         )}
                       </motion.span>
                       <span>Foto</span>
@@ -1626,7 +1649,12 @@ export function MarketView({
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
                               <span className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`} />
-                              <CategoryIcon categoryId={cat.id} size={16} />
+                              <span
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                                style={{ backgroundColor: getCategoryBgVar(cat.id) }}
+                              >
+                                <CategoryIcon categoryId={cat.id} size={15} />
+                              </span>
                               <span className="truncate font-medium">{cat.name}</span>
                             </span>
                             <span
@@ -1671,7 +1699,12 @@ export function MarketView({
                                 : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)]/55 text-[var(--ink-apoio)]'
                             }`}
                           >
-                            <CategoryIcon categoryId={cat.id} size={14} />
+                            <span
+                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
+                              style={{ backgroundColor: getCategoryBgVar(cat.id) }}
+                            >
+                              <CategoryIcon categoryId={cat.id} size={13} />
+                            </span>
                             <span className="truncate">{cat.shortName}</span>
                           </motion.button>
                         );

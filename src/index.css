@@ -31,37 +31,56 @@
   --gold-soft: #FBF0DC;
   --gold-soft-ink: #24150D;
 
-  /* Checklist Marrom da Paleta */
-  --check-done-bg: #3A2316;
-  --check-done-ink: #FCF7F0;
+  /* Cores Vivas de Supermercado — Verde Folha Fresca & Laranja Tangerina (WCAG AA+) */
+  --market-green: #1D8256;
+  --market-green-on: #FFFFFF;
+  --market-green-bright: #48D18E;
+  --market-green-soft: #E3F5EC;
+  --market-green-ink: #135D3C;
+
+  --market-orange: #C55314;
+  --market-orange-on: #FFFFFF;
+  --market-orange-bright: #F48C48;
+  --market-orange-soft: #FCECE2;
+  --market-orange-ink: #9E4412;
+
+  /* Checklist Verde Mercado harmonizado com a Paleta */
+  --check-done-bg: #1D8256;
+  --check-done-ink: #FFFFFF;
   --check-pending-border: #9E7F69;
-  --check-badge-bg: #EFE5D8;
-  --check-badge-ink: #24150D;
+  --check-badge-bg: #E3F5EC;
+  --check-badge-ink: #135D3C;
 
   /* Estados semânticos harmonizados (WCAG AA+) */
-  --status-saudavel: #236B42;
-  --status-saudavel-soft: #E3F4EA;
-  --status-saudavel-bg: #E3F4EA;
-  --status-atencao: #B86F10;
-  --status-atencao-soft: #FDF0D5;
-  --status-atencao-bg: #FDF0D5;
+  --status-saudavel: #1D8256;
+  --status-saudavel-soft: #E3F5EC;
+  --status-saudavel-bg: #E3F5EC;
+  --status-atencao: #C55314;
+  --status-atencao-soft: #FCECE2;
+  --status-atencao-bg: #FCECE2;
   --status-estouro: #B42820;
   --status-estouro-soft: #FCE5E3;
   --status-estouro-bg: #FCE5E3;
 
-  /* 6 Categorias Canônicas (Claro — harmoniosas, vivas e distintas) */
+  /* 6 Categorias Canônicas — Placas vivas de corredor (Claro) */
+  --cat-acougue: #C93B3B;
   --cat-acougue-ink: #A32A29;
   --cat-acougue-bg: #FDE7E5;
-  --cat-laticinios-ink: #B37212;
+  --cat-laticinios: #D68F18;
+  --cat-laticinios-ink: #9E650B;
   --cat-laticinios-bg: #FEF2D6;
-  --cat-hortifruti-ink: #2E6F3A;
-  --cat-hortifruti-bg: #E3F5E6;
-  --cat-limpeza-ink: #0F6E78;
-  --cat-limpeza-bg: #DFF4F6;
-  --cat-higiene-ink: #6D3D8F;
+  --cat-hortifruti: #1F8A5B;
+  --cat-hortifruti-ink: #135D3C;
+  --cat-hortifruti-bg: #E3F5EC;
+  --cat-limpeza: #1E7FA3;
+  --cat-limpeza-ink: #14607D;
+  --cat-limpeza-bg: #DFF2F8;
+  --cat-higiene: #834BA8;
+  --cat-higiene-ink: #663687;
   --cat-higiene-bg: #F1E8F9;
-  --cat-outros-ink: #8C5832;
-  --cat-outros-bg: #F4E8DC;
+  --cat-outros: #E06D2B;
+  --cat-outros-ink: #9E4412;
+  --cat-outros-bg: #FCECE2;
 
   /* Sombras quentes suaves para clareza e profundidade dos cartões */
   --shadow-warm-sm: 0 2px 8px rgba(36, 21, 13, 0.05), 0 1px 2px rgba(36, 21, 13, 0.03);
@@ -110,37 +129,56 @@
   --gold-soft: rgba(235, 185, 94, 0.18);
   --gold-soft-ink: #F8D895;
 
-  /* Checklist dourado elegante sobre Mocha */
-  --check-done-bg: #EBB95E;
-  --check-done-ink: #221914;
+  /* Cores Vivas de Supermercado sobre Mocha Escuro (WCAG AA+) */
+  --market-green: #3CC482;
+  --market-green-on: #12241B;
+  --market-green-bright: #5BE09E;
+  --market-green-soft: rgba(60, 196, 130, 0.18);
+  --market-green-ink: #7BE8B2;
+
+  --market-orange: #F48C48;
+  --market-orange-on: #24140B;
+  --market-orange-bright: #FFA161;
+  --market-orange-soft: rgba(244, 140, 72, 0.20);
+  --market-orange-ink: #FFB685;
+
+  /* Checklist verde mercado fresco sobre Mocha */
+  --check-done-bg: #3CC482;
+  --check-done-ink: #12241B;
   --check-pending-border: #A88D77;
-  --check-badge-bg: #3D2E25;
-  --check-badge-ink: #F6CF80;
+  --check-badge-bg: rgba(60, 196, 130, 0.16);
+  --check-badge-ink: #7BE8B2;
 
   /* Semânticas luminosas e agradáveis sobre #2F231C */
-  --status-saudavel: #5EC987;
-  --status-saudavel-soft: rgba(94, 201, 135, 0.18);
-  --status-saudavel-bg: rgba(94, 201, 135, 0.18);
-  --status-atencao: #F0B252;
-  --status-atencao-soft: rgba(240, 178, 82, 0.18);
-  --status-atencao-bg: rgba(240, 178, 82, 0.18);
-  --status-estouro: #F0746B;
-  --status-estouro-soft: rgba(240, 116, 107, 0.18);
-  --status-estouro-bg: rgba(240, 116, 107, 0.18);
+  --status-saudavel: #3CC482;
+  --status-saudavel-soft: rgba(60, 196, 130, 0.18);
+  --status-saudavel-bg: rgba(60, 196, 130, 0.18);
+  --status-atencao: #F48C48;
+  --status-atencao-soft: rgba(244, 140, 72, 0.20);
+  --status-atencao-bg: rgba(244, 140, 72, 0.20);
+  --status-estouro: #F26D6D;
+  --status-estouro-soft: rgba(242, 109, 109, 0.18);
+  --status-estouro-bg: rgba(242, 109, 109, 0.18);
 
-  /* 6 Categorias Canônicas (Mocha — brilho suave e legível sobre #2F231C) */
-  --cat-acougue-ink: #FF9A92;
-  --cat-acougue-bg: rgba(255, 154, 146, 0.2);
-  --cat-laticinios-ink: #F8CE76;
-  --cat-laticinios-bg: rgba(248, 206, 118, 0.2);
-  --cat-hortifruti-ink: #7CE09C;
-  --cat-hortifruti-bg: rgba(124, 224, 156, 0.2);
-  --cat-limpeza-ink: #6CE0EC;
-  --cat-limpeza-bg: rgba(108, 224, 236, 0.2);
-  --cat-higiene-ink: #D8B4FA;
-  --cat-higiene-bg: rgba(216, 180, 250, 0.2);
-  --cat-outros-ink: #EBB88C;
-  --cat-outros-bg: rgba(235, 184, 140, 0.2);
+  /* 6 Categorias Canônicas — Placas vivas de corredor (Mocha Escuro) */
+  --cat-acougue: #F26D6D;
+  --cat-acougue-ink: #FF9A9A;
+  --cat-acougue-bg: rgba(242, 109, 109, 0.20);
+  --cat-laticinios: #F5BE52;
+  --cat-laticinios-ink: #FAD27E;
+  --cat-laticinios-bg: rgba(245, 190, 82, 0.20);
+  --cat-hortifruti: #3CC482;
+  --cat-hortifruti-ink: #7BE8B2;
+  --cat-hortifruti-bg: rgba(60, 196, 130, 0.20);
+  --cat-limpeza: #4EBCE6;
+  --cat-limpeza-ink: #8CD9F5;
+  --cat-limpeza-bg: rgba(78, 188, 230, 0.20);
+  --cat-higiene: #BD8AE3;
+  --cat-higiene-ink: #D8B4F5;
+  --cat-higiene-bg: rgba(189, 138, 227, 0.20);
+  --cat-outros: #F48C48;
+  --cat-outros-ink: #FFB685;
+  --cat-outros-bg: rgba(244, 140, 72, 0.20);
 
   /* Sombras quentes suaves para o Mocha */
   --shadow-warm-sm: 0 2px 10px rgba(12, 7, 4, 0.28), 0 1px 2px rgba(12, 7, 4, 0.18);

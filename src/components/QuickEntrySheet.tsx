@@ -54,7 +54,12 @@ import {
   updateItem,
 } from '../storage/sessionRepo';
 import { saveBarcodeProduct } from '../services/barcodeLookup';
-import { CategoryIcon } from './CategoryIcon';
+import {
+  CategoryIcon,
+  getCategoryAccentVar,
+  getCategoryBgVar,
+  getCategoryInkVar,
+} from './CategoryIcon';
 import {
   AnimatedMoney,
   EASE_SMOOTH,
@@ -690,7 +695,7 @@ export function QuickEntrySheet({
                     title="Ditar item por voz"
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]"
                   >
-                    <Mic size={16} className="text-[var(--gold)]" />
+                    <Mic size={16} className="text-[var(--market-green)]" />
                   </motion.button>
                 )}
                 {onTriggerPhoto && (
@@ -703,7 +708,7 @@ export function QuickEntrySheet({
                     title="Foto Express"
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]"
                   >
-                    <Camera size={16} className="text-[var(--gold)]" />
+                    <Camera size={16} className="text-[var(--market-orange)]" />
                   </motion.button>
                 )}
                 <motion.button
@@ -841,13 +846,24 @@ export function QuickEntrySheet({
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.88 }}
                       transition={SPRING_BOUNCY}
-                      className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] px-3 py-1.5 text-xs text-[var(--ink-cupom)]"
+                      style={{
+                        backgroundColor: getCategoryBgVar(productCategoryId),
+                        color: getCategoryInkVar(productCategoryId),
+                      }}
+                      className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
                     >
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: getCategoryAccentVar(productCategoryId),
+                        }}
+                      />
                       <CategoryIcon categoryId={productCategoryId} size={14} />
                       <span className="truncate font-semibold">
                         {CATEGORY_MAP[productCategoryId].name}
                       </span>
-                      <span className="shrink-0 text-[var(--ink-apoio)]">
+                      <span className="shrink-0 opacity-75">
                         · {categoryBadgeLabel}
                       </span>
                     </motion.div>
@@ -890,15 +906,22 @@ export function QuickEntrySheet({
                                   void saveLearnedCategory(trimmed, cat.id);
                                 }
                               }}
+                              style={
+                                selected
+                                  ? {
+                                      backgroundColor: getCategoryBgVar(cat.id),
+                                      borderColor: getCategoryAccentVar(cat.id),
+                                      color: getCategoryInkVar(cat.id),
+                                    }
+                                  : undefined
+                              }
                               className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                                 selected
-                                  ? 'border-[var(--espresso)] bg-[var(--espresso)] text-[var(--gold-bright)]'
+                                  ? 'shadow-warm-sm'
                                   : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
                               }`}
                             >
-                              {!selected && (
-                                <CategoryIcon categoryId={cat.id} size={13} />
-                              )}
+                              <CategoryIcon categoryId={cat.id} size={13} />
                               <span className="truncate">{cat.shortName}</span>
                             </motion.button>
                           );
@@ -1297,9 +1320,18 @@ export function QuickEntrySheet({
                       whileTap={{ scale: 0.94 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => setQuickCategoryId(cat.id)}
+                      style={
+                        selected
+                          ? {
+                              backgroundColor: getCategoryBgVar(cat.id),
+                              borderColor: getCategoryAccentVar(cat.id),
+                              color: getCategoryInkVar(cat.id),
+                            }
+                          : undefined
+                      }
                       className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors ${
                         selected
-                          ? 'border-[var(--gold)] bg-[var(--espresso)] text-[var(--gold-bright)] shadow-warm-sm'
+                          ? 'shadow-warm-sm'
                           : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)]'
                       }`}
                     >
@@ -1330,26 +1362,33 @@ export function QuickEntrySheet({
                 : ''
             }`}
           >
-            {KEYPAD_ROWS.flat().map((key) => (
-              <motion.button
-                key={key}
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                transition={SPRING_SNAPPY}
-                onClick={() => handleKeypadPress(key)}
-                className="flex h-[52px] items-center justify-center rounded-2xl border border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] font-display text-xl font-bold text-[var(--ink-cupom)] shadow-warm-sm active:bg-[var(--surface-secundaria)]"
-              >
-                {key === 'back' ? (
-                  <Delete size={20} aria-label="Apagar dígito" />
-                ) : key === 'clear' ? (
-                  <span className="font-sans text-sm font-semibold text-[var(--ink-apoio)]">
-                    Limpar
-                  </span>
-                ) : (
-                  key
-                )}
-              </motion.button>
-            ))}
+            {KEYPAD_ROWS.flat().map((key) => {
+              const isActionKey = key === 'clear' || key === 'back';
+              return (
+                <motion.button
+                  key={key}
+                  type="button"
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_SNAPPY}
+                  onClick={() => handleKeypadPress(key)}
+                  className={`flex h-[52px] items-center justify-center rounded-2xl border font-display text-xl font-bold shadow-warm-sm transition-colors ${
+                    isActionKey
+                      ? 'border-[var(--market-orange)]/30 bg-[var(--market-orange-soft)]/70 text-[var(--market-orange-ink)] active:bg-[var(--market-orange-soft)]'
+                      : 'border-[var(--border-etiqueta)]/80 bg-[var(--bg-gondola)] text-[var(--ink-cupom)] active:bg-[var(--surface-secundaria)]'
+                  }`}
+                >
+                  {key === 'back' ? (
+                    <Delete size={20} aria-label="Apagar dígito" />
+                  ) : key === 'clear' ? (
+                    <span className="font-sans text-sm font-semibold">
+                      Limpar
+                    </span>
+                  ) : (
+                    key
+                  )}
+                </motion.button>
+              );
+            })}
           </div>
         </div>
 
@@ -1370,9 +1409,9 @@ export function QuickEntrySheet({
             transition={SPRING_SNAPPY}
             disabled={isSaving}
             onClick={() => void handleSave('in_cart')}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--espresso)] px-4 font-semibold text-[var(--ink-sobre-escuro)] shadow-warm-md active:bg-[var(--espresso-soft)] disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--market-green)] px-4 font-semibold text-[var(--market-green-on)] shadow-warm-md active:opacity-90 disabled:opacity-50"
           >
-            <Check size={18} className="text-[var(--gold-bright)]" />
+            <Check size={18} strokeWidth={2.5} />
             <span>Colocar no carrinho</span>
           </motion.button>
 
